@@ -6,6 +6,13 @@
 **Branch:** `claude/nice-brahmagupta-72unmh`, pushed; final checkpoint approved (§8, 4 Dec 2026); a pull request to `main` opened by the session on the author's answer, to be merged by the author.
 **Read first:** **Done on 4 Dec 2026 (§8, the rows of that day; reading notes `docs/COVERAGE-READING-2026-12-04.md`):** `ai-act` re-read against the milestone of 2 Dec 2026 — `status:partly-applicable` kept, `status_as_of` and `last_verified` 2026-12-04, the four corrigenda **not read**; `gdpr-procedural`, `eprivacy`, `cloud-ai-development-act` have an objective and a page (20 instrument pages), the proposal's CELEX `52026PC0502` rests on a retrieval, not on metadata; `eprivacy` has one event (2002-07-31); three `selftest` pins moved on the author's word. **Not done:** the glossary (C.3), the browser suite and the adversarial gate not run, the unread texts. **The next session** runs on `docs/prompts/v2-coverage-reading-2.md` (written here, approved with the work): Track M first — `pld` 9 Dec, `eidas2` 24 Dec 2026 — then the browser suite, the glossary, the unread texts. Unregistered branch: `scout/digest-digest-2026-11-30T19-22-15Z`.
 
+## Fix outside the session sequence: the regulator acknowledgement and the "Other" group (4 Dec 2026)
+
+- **Asked by the author** in a chat, after an external consistency review of `network.html`. **Done:** the words saying regulators acknowledge the duplication of the three assessments removed from the brief (Part II), the it/es/fr strings, `clm-three-impact-assessments` and `rel-ai-act-gdpr-impact-assessments`, with dated notes; `enables` and `defers-to` added to `KIND_ORDER` in `js/interactions.js`.
+- **Open:** the `it` review of `part-2.p4` is stale, so `/it/` is generated noindex until the author reviews it and the pages are regenerated.
+- **Not done:** no source read again; no review recorded; no §8 row written; the browser suite and the adversarial gate not run; the header above not rewritten.
+- **Branch register:** `claude/fix-impact-assessment-wording`, disposition: a pull request to `main`, opened on the author's word, to be merged by the author.
+
 ## Documentation session D7 — the buffer: `docs/PHASE-5-SETUP.md` aligned, this header's rule, §5 re-measured; the programme ends (26–27 Nov 2026)
 
 **Authority:** `docs/ROADMAP-v2.md` §8, the rows «The scope of the documentation session D7» («START D7»), «D7, D7.2 question 1: what the header of `docs/HANDOVER.md` keeps», «D7, D7.2 question 2: where that rule is written» and «Checkpoint D7.3 of the documentation session D7: §5 re-measured, and the next session»; the prompt `docs/prompts/v2-docs-buffer.md`.
