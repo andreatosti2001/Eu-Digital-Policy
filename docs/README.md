@@ -146,6 +146,7 @@ Columns, fixed for a tool (D3, `tools/docs-check.mjs`): **document**; **domain**
 | `docs/prompts/v2-v2c-17-19-map-nodes.md` | evidence | prompt | closed | canonical | the session's instructions | scope «The scope of the V2C-17…19 session» → closed by «Final checkpoint of the V2C-17…19 session» |
 | `docs/prompts/v2-v2c-21-eidas2-actors.md` | evidence | prompt | closed | canonical | the session's instructions | scope «The scope of the V2C-21 session» → closed by «Final checkpoint of the V2C-21 session approved: `eidas2`'s regulated actors and the prompt of V2C-21b» |
 | `docs/prompts/v2-v2c-21b-eidas2-provisions.md` | evidence | prompt | closed | canonical | the session's instructions | scope «The scope of the V2C-21b session» → closed by «Final checkpoint of the V2C-21b session approved: `eidas2`'s provisions and the prompt of V2C-12» |
+| `docs/prompts/v2-coverage-reading-2.md` | evidence | prompt | active | canonical | the session's instructions | no scope row: not yet run |
 | `docs/prompts/v2-visible-coverage-reading.md` | evidence | prompt | active | canonical | the session's instructions | no scope row: not yet run (where Cellar answers) |
 | `docs/prompts/v2-visible-coverage.md` | frontend | prompt | closed | canonical | the session's instructions | scope «The scope of the coverage session» → closed by «Final checkpoint of the coverage session» |
 | `docs/prompts/v2-visible-network-map.md` | frontend | prompt | closed | canonical | the session's instructions | scope «The scope of the network-map session» → closed by «Final checkpoint of the network-map session» |
@@ -208,11 +209,11 @@ names documents, not what is true in them: where a reference document disagrees 
 
 Recounted from the table, not written to be believed; D3's check derives them again and fails if they differ.
 
-- **documents:** 152
-- **domain:** agents 26 · control-room 4 · decisions 22 · docs 20 · evidence 41 · frontend 15 · i18n 3 · publishing 5 · rules 16
-- **kind:** account 1 · archive 3 · audit 15 · catalogue 2 · design 5 · entry 2 · generated 3 · handover 1 · plan 9 · policy 12 · prompt 55 · reading 11 · run 5 · spec 28
-- **lifecycle:** active 61 · closed 87 · historical 3 · uncertain 1
-- **authority:** canonical 109 · normative 15 · reference 28
+- **documents:** 153
+- **domain:** agents 26 · control-room 4 · decisions 22 · docs 20 · evidence 42 · frontend 15 · i18n 3 · publishing 5 · rules 16
+- **kind:** account 1 · archive 3 · audit 15 · catalogue 2 · design 5 · entry 2 · generated 3 · handover 1 · plan 9 · policy 12 · prompt 56 · reading 11 · run 5 · spec 28
+- **lifecycle:** active 62 · closed 87 · historical 3 · uncertain 1
+- **authority:** canonical 110 · normative 15 · reference 28
 
 ## 5 · What this catalogue does not establish
 
