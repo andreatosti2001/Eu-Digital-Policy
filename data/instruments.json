@@ -815,8 +815,8 @@
       "scope_class": "scope:core",
       "brief_part": "part-5",
       "legislative_status": "status:partly-applicable",
-      "status_as_of": "2026-10-21",
-      "status_note": "In force since 2024. Prohibitions, AI-literacy, GPAI duties and governance apply; the high-risk tier does not yet. The scalar alone is insufficient — read the milestones. Re-evaluated 21 Oct 2026 (audit item 9): in force with no end of validity, per the Publications Office's metadata (Cellar SPARQL, read 21 Oct 2026), which records one amending act, Regulation (EU) 2026/1744 of 8 July 2026 (the AI Omnibus, amended_by); its application dates are the milestones, re-read against the amended Art. 113 on 14 Oct 2026. Still partly applicable: the high-risk tier applies from 2 December 2027 and 2 August 2028. Only the status was re-read on 21 Oct 2026; the other fields were last re-read on 27 Aug 2026.",
+      "status_as_of": "2026-12-04",
+      "status_note": "In force since 2024. Prohibitions, AI-literacy, GPAI duties and governance apply; the high-risk tier does not yet. The scalar alone is insufficient — read the milestones. Re-evaluated 21 Oct 2026 (audit item 9): in force with no end of validity, per the Publications Office's metadata (Cellar SPARQL, read 21 Oct 2026), which records one amending act, Regulation (EU) 2026/1744 of 8 July 2026 (the AI Omnibus, amended_by); its application dates are the milestones, re-read against the amended Art. 113 on 14 Oct 2026. Still partly applicable: the high-risk tier applies from 2 December 2027 and 2 August 2028. Only the status was re-read on 21 Oct 2026; the other fields were last re-read on 27 Aug 2026. Re-read on 4 Dec 2026 (Track M, after the milestone of 2 Dec 2026), in the text of Regulation (EU) 2026/1744 art. 1 point (40) retrieved from Cellar that day: the new Art. 5(1) points (ba) and (bb) and Art. 5(1a), (1b) apply from 2 December 2026, as does the Art. 50(2) date for systems placed on the market before 2 August 2026; Chapter III Sections 1 to 3 apply from 2 December 2027 (Annex III) and 2 August 2028 (Annex I), so the status stays partly applicable. The four corrigenda to Regulation (EU) 2024/1689 listed by the Publications Office were not read.",
       "milestones": [
         "tl-ai-act-2024-06-13-adoption",
         "tl-ai-act-2024-07-12-publication",
@@ -1095,7 +1095,7 @@
       "sources": [
         "src-eurlex-ai-act"
       ],
-      "last_verified": "2026-10-21",
+      "last_verified": "2026-12-04",
       "legal_basis": [
         "tfeu:art-114"
       ]
