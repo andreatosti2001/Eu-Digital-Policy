@@ -122,6 +122,8 @@ On the model of E-1…E-6. **The decision to open Phase 5 is the author's.**
 
 E5-5 gates only changes to rules. The design (S27) can be done under E5-1…E5-4 alone, and is what makes E5-3 and E5-4 true.
 
+**4 Dec 2026 (a dated note; the row E5-5 above stays as written):** E5-5 now holds when the rules round of February 2027 (`docs/prompts/v2-track-m-rules-round-2027-02.md`) has its final checkpoint approved in roadmap §8 and `node tools/freshness.mjs --as-of` its date reports 0 `RULE_STALE`; that round stands in for «v2 Sessions 25 and 26 have closed their readings», and the date 2027-02-03 no longer applies (the rules lapse on 16, 17 and 22 Feb 2027, measured 4 Dec 2026). Roadmap §8, «E5-5 after the re-attestations of 17–23 Nov 2026».
+
 ## 4 · Exit criteria that can fail (a proposal)
 
 Phase 5 is concluded when each holds. **The decision is the author's** (§8 row), as it was for Phase 4.

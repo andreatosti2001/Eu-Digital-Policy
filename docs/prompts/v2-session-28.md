@@ -28,6 +28,10 @@ chiedi.**
 2. **E5-5: le letture delle sessioni 25 e 26 sono chiuse**: §8 ha i loro checkpoint finali, e
    `node tools/freshness.mjs --as-of 2027-02-03` riporta **0 `RULE_STALE`**. Se una regola non è stata riletta, nessuna regola
    di questa sessione si chiude (E5-5; `docs/PHASE-5-SETUP.md` §5.1, regola d'arresto 2).
+   **Nota datata del 4 dicembre 2026 (la condizione sopra resta come scritta):** E5-5 si soddisfa ora con la chiusura del giro di
+   riattestazione di febbraio 2027 (`docs/prompts/v2-track-m-rules-round-2027-02.md`): il suo checkpoint finale in §8 e
+   `node tools/freshness.mjs --as-of <la sua data>` a **0 `RULE_STALE`**, al posto delle letture delle sessioni 25 e 26 e della
+   data 2027-02-03 (`docs/ROADMAP-v2.md` §8, «E5-5 after the re-attestations of 17–23 Nov 2026»).
 3. **La Traccia R prima della 29**: non blocca la 28, ma segnala se V2C-21 (gli attori regolati di `eidas2`) non è ancora
    stato fatto (`docs/PHASE-5-SETUP.md` §5.2).
 
