@@ -1553,7 +1553,7 @@
     {
       "id": "clm-three-impact-assessments",
       "type": "claim-type:interpretation",
-      "statement": "GDPR Art. 35 DPIAs, DSA Art. 34 systemic risk assessment and AI Act Art. 27 fundamental rights impact assessment are three overlapping assessment duties; an organisation running all three separately duplicates work regulators themselves acknowledge is duplicated.",
+      "statement": "GDPR Art. 35 DPIAs, DSA Art. 34 systemic risk assessment and AI Act Art. 27 fundamental rights impact assessment are three overlapping assessment duties; an organisation running all three separately duplicates work.",
       "instruments": [
         "gdpr",
         "dsa",
@@ -1581,7 +1581,7 @@
       "brief_part": "part-2",
       "published": "2026-08-19",
       "last_verified": "2026-08-27",
-      "verification_note": "The existence of all three provisions is verified; the claim that regulators acknowledge the duplication is not sourced."
+      "verification_note": "The existence of all three provisions is verified; that running all three separately duplicates work is not sourced. 4 Dec 2026, on the author's instruction: the unsourced statement that regulators acknowledge the duplication was removed."
     },
     {
       "id": "clm-gdpr-art-5-principles",
