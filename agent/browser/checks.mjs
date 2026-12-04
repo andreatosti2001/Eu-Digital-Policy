@@ -961,7 +961,7 @@ export async function checkSeo(page, origin, { pages = SEO_PAGES } = {}) {
     ? ok('seo:compat:forward', area, 'instrument.html?id=dsa#sec-enforcement forwards to instruments/dsa/ and keeps the fragment', { landed })
     : bad('seo:compat:forward', area, 'instrument.html?id=… does not forward to the instrument\'s own page', { landed }));
 
-  await page.goto(`${origin}/instrument.html?id=eprivacy`);
+  await page.goto(`${origin}/instrument.html?id=open-internet-regulation`);
   const thinOk = await waitFor(page, `document.querySelector('meta[name="robots"]')?.content === 'noindex, follow' && !document.querySelector('link[rel="canonical"]') && document.querySelectorAll('h1').length === 1`);
   out.push(thinOk
     ? ok('seo:compat:thin', area, 'a record below the gate still renders at instrument.html?id=…, marked noindex with no canonical')
