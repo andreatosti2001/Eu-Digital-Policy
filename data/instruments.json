@@ -815,8 +815,8 @@
       "scope_class": "scope:core",
       "brief_part": "part-5",
       "legislative_status": "status:partly-applicable",
-      "status_as_of": "2026-10-21",
-      "status_note": "In force since 2024. Prohibitions, AI-literacy, GPAI duties and governance apply; the high-risk tier does not yet. The scalar alone is insufficient — read the milestones. Re-evaluated 21 Oct 2026 (audit item 9): in force with no end of validity, per the Publications Office's metadata (Cellar SPARQL, read 21 Oct 2026), which records one amending act, Regulation (EU) 2026/1744 of 8 July 2026 (the AI Omnibus, amended_by); its application dates are the milestones, re-read against the amended Art. 113 on 14 Oct 2026. Still partly applicable: the high-risk tier applies from 2 December 2027 and 2 August 2028. Only the status was re-read on 21 Oct 2026; the other fields were last re-read on 27 Aug 2026.",
+      "status_as_of": "2026-12-04",
+      "status_note": "In force since 2024. Prohibitions, AI-literacy, GPAI duties and governance apply; the high-risk tier does not yet. The scalar alone is insufficient — read the milestones. Re-evaluated 21 Oct 2026 (audit item 9): in force with no end of validity, per the Publications Office's metadata (Cellar SPARQL, read 21 Oct 2026), which records one amending act, Regulation (EU) 2026/1744 of 8 July 2026 (the AI Omnibus, amended_by); its application dates are the milestones, re-read against the amended Art. 113 on 14 Oct 2026. Still partly applicable: the high-risk tier applies from 2 December 2027 and 2 August 2028. Only the status was re-read on 21 Oct 2026; the other fields were last re-read on 27 Aug 2026. Re-read on 4 Dec 2026 (Track M, after the milestone of 2 Dec 2026), in the text of Regulation (EU) 2026/1744 art. 1 point (40) retrieved from Cellar that day: the new Art. 5(1) points (ba) and (bb) and Art. 5(1a), (1b) apply from 2 December 2026, as does the Art. 50(2) date for systems placed on the market before 2 August 2026; Chapter III Sections 1 to 3 apply from 2 December 2027 (Annex III) and 2 August 2028 (Annex I), so the status stays partly applicable. The four corrigenda to Regulation (EU) 2024/1689 listed by the Publications Office were not read.",
       "milestones": [
         "tl-ai-act-2024-06-13-adoption",
         "tl-ai-act-2024-07-12-publication",
@@ -1095,7 +1095,7 @@
       "sources": [
         "src-eurlex-ai-act"
       ],
-      "last_verified": "2026-10-21",
+      "last_verified": "2026-12-04",
       "legal_basis": [
         "tfeu:art-114"
       ]
@@ -2138,7 +2138,22 @@
         "tl-gdpr-procedural-2027-04-02-application"
       ],
       "transposition": null,
-      "dna": null,
+      "dna": {
+        "regulated_actor": [],
+        "protected_party": [],
+        "objective": "Procedural rules for the handling of complaints and the conduct of investigations by supervisory authorities in cross-border cases of enforcement of the GDPR (Art. 1).",
+        "risk_logic": null,
+        "obligation_anchor": [],
+        "enforcement_mechanism": null,
+        "sanction_ceiling": {
+          "pct_global_turnover": null,
+          "fixed_eur": null,
+          "basis": null,
+          "note": null
+        },
+        "territorial_scope": [],
+        "implementation_model": null
+      },
       "provisions": [],
       "claims": [
         "clm-gdpr-procedural-regulation"
@@ -2223,9 +2238,26 @@
       "legislative_status": "status:in-force",
       "status_as_of": "2026-09-27",
       "status_note": "In force since its publication on 31 July 2002 (Art. 20; OJ L 201, 31.7.2002); transposition was due before 31 October 2003 (Art. 17(1)). Amended by Directive 2009/136/EC, as the Court of Justice's judgments cite it (e.g. C-623/17, operative part); the amending directive itself was not read here. Read on 27 Sep 2026 in the Official Journal text retrieved from the Publications Office's Cellar; the Publications Office's metadata records the instrument as in force.",
-      "milestones": [],
+      "milestones": [
+        "tl-eprivacy-2002-07-31-entry-into-force"
+      ],
       "transposition": null,
-      "dna": null,
+      "dna": {
+        "regulated_actor": [],
+        "protected_party": [],
+        "objective": "Harmonised Member State rules for an equivalent level of protection of the right to privacy in the processing of personal data in the electronic communication sector, and the free movement of such data and of electronic communication equipment and services (Art. 1(1)).",
+        "risk_logic": null,
+        "obligation_anchor": [],
+        "enforcement_mechanism": null,
+        "sanction_ceiling": {
+          "pct_global_turnover": null,
+          "fixed_eur": null,
+          "basis": null,
+          "note": null
+        },
+        "territorial_scope": [],
+        "implementation_model": null
+      },
       "provisions": [],
       "claims": [
         "clm-eprivacy-miscounted-fines"
@@ -3065,7 +3097,7 @@
       "aliases": [
         "com-2026-502"
       ],
-      "celex": null,
+      "celex": "52026PC0502",
       "short_name": "Cloud and AI Development Act",
       "full_name": "COM(2026) 502 final — Cloud and AI Development Act (proposal)",
       "kind": "kind:proposal",
@@ -3078,7 +3110,22 @@
         "tl-cloud-ai-act-2026-06-03-proposal"
       ],
       "transposition": null,
-      "dna": null,
+      "dna": {
+        "regulated_actor": [],
+        "protected_party": [],
+        "objective": "Proposed framework to strengthen the Union's cloud and AI ecosystem: Cloud and AI Leadership Initiatives, accelerated data-centre deployment, a sovereign cloud and AI offer, reduced dependencies on critical technologies and public-sector cloud adoption (Art. 1(1) of the proposal).",
+        "risk_logic": null,
+        "obligation_anchor": [],
+        "enforcement_mechanism": null,
+        "sanction_ceiling": {
+          "pct_global_turnover": null,
+          "fixed_eur": null,
+          "basis": null,
+          "note": null
+        },
+        "territorial_scope": [],
+        "implementation_model": null
+      },
       "provisions": [],
       "claims": [
         "clm-cloud-ai-act-dual-basis",

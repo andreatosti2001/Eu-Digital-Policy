@@ -1188,9 +1188,9 @@ test('S3 · the gate is derived from the record, and every page it admits meets 
     assert.ok(ROUTES.gateReport(inst, ix).every((g) => g.met), inst.id);
     assert.equal(ROUTES.instrumentHref(inst, ix, '../../'), `../../instruments/${inst.id}/`);
   }
-  const thin = ix.instrument.get('eprivacy');
+  const thin = ix.instrument.get('open-internet-regulation');
   assert.equal(ROUTES.hasEntityPage(thin, ix), false);
-  assert.equal(ROUTES.instrumentHref(thin, ix, ''), 'instrument.html?id=eprivacy');
+  assert.equal(ROUTES.instrumentHref(thin, ix, ''), 'instrument.html?id=open-internet-regulation');
   /* a record that loses its objective loses its page */
   const gdpr = { ...ix.instrument.get('gdpr'), dna: { ...ix.instrument.get('gdpr').dna, objective: '' } };
   assert.equal(ROUTES.hasEntityPage(gdpr, ix), false);
@@ -3959,7 +3959,7 @@ test('MC18 · I0, the control: the instruments card holds MC-1…MC-15 on this t
     { 'status:applicable': 6, 'status:partly-applicable': 3, 'status:in-force': 6, 'status:transposition-pending': 1, 'status:transposition-overdue': 2, 'status:proposal': 3 });
   assert.equal(Object.values(f.parts).reduce((a, p) => a + p.records.length, 0), 21, 'the parts add back to the population');
   assert.deepEqual(Object.fromEntries(Object.entries(f.excluded).map(([k, v]) => [k, v.length])), { 'scope:referenced': 17, 'scope:out-of-scope': 6 }, 'named as excluded, not dropped');
-  assert.deepEqual(f.weak.map((w) => w.id), ['eprivacy']);
+  assert.deepEqual(f.weak.map((w) => w.id), [], 'eprivacy had the only unsupported status until 4 Dec 2026, when its entry into force was recorded');
   assert.deepEqual(instrumentsByStatus(loadData().instruments.instruments, { asOf: '2026-11-09' }).past_interval.map((x) => x.id).sort(), ['cloud-ai-development-act', 'data-act', 'pld'], '§8.1 "Updating", as of 9 Nov 2026');
   /* every status term of the taxonomy is a part, so the vocabulary and the function cannot drift apart unseen */
   assert.deepEqual(Object.keys(f.parts), [...STATUS_ORDER]);
@@ -4021,7 +4021,10 @@ test('MC21 · I3, I4, I5 and the rest: a double count, a dropped caveat, a hidde
   assert.ok(mcOf(await ei({}, { db: undated, compute: hide })).includes('MC-9'));
   assert.deepEqual((await ei({}, { db: undated })).result.as_of.undated, ['pld'], 'the real function names it');
   /* MC-11: the unsupported status left unnamed */
-  assert.deepEqual(mcOf(await ei({}, { compute: (xs, o) => ({ ...real(xs, o), weak: [] }) })), ['MC-11']);
+  /* (eprivacy had the only unsupported status until 4 Dec 2026, so the planted record is made unsupported here) */
+  const unsupported = loadData(); instIn(unsupported, 'eprivacy').milestones = [];
+  assert.deepEqual((await ei({}, { db: unsupported })).result.weak.map((w) => w.id), ['eprivacy'], 'the real function names it');
+  assert.deepEqual(mcOf(await ei({}, { db: unsupported, compute: (xs, o) => ({ ...real(xs, o), weak: [] }) })), ['MC-11']);
   /* MC-10: the interval computed against no date, or not at all */
   assert.deepEqual(mcOf(await ei({}, { compute: (xs, o) => ({ ...real(xs, o), past_interval: [] }) })), ['MC-10']);
   /* MC-9: a function that reads the clock */
