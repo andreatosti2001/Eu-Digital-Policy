@@ -42,6 +42,12 @@
     "img/og/pld.png": {
       "input_sha256": "2dd9c86b47431e648d3fe88ab95a29f48bf319810fa935e4dcf06b50b0991170"
     },
+    "img/og/gdpr-procedural.png": {
+      "input_sha256": "1c6208d55eacaae10e411f4d835186cdefc1cafe900cb74c2bcaa45f4ccf199d"
+    },
+    "img/og/eprivacy.png": {
+      "input_sha256": "3bc3bcbd570eea55ef37978d2d03f147f59155559c521f787643f00d88d79c42"
+    },
     "img/og/eidas2.png": {
       "input_sha256": "f4e9b6962cb29bfd4d8a5b42828ff2f63f585498ad3c35105fe01938a9e39194"
     },
@@ -56,6 +62,9 @@
     },
     "img/og/digital-networks-act.png": {
       "input_sha256": "088480511b9e5a8d424edb142e9bc2dd3e29342790f9a9b33a65f67f69730c4e"
+    },
+    "img/og/cloud-ai-development-act.png": {
+      "input_sha256": "ac2e7941aaf1be9951210f50b6e44218f96b906186d6cc0163c26b5769292da7"
     }
   }
 }

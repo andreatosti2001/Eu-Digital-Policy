@@ -56,6 +56,7 @@ Columns, fixed for a tool (D3, `tools/docs-check.mjs`): **document**; **domain**
 | `docs/CONTENT-FRESHNESS-POLICY.md` | evidence | policy | active | normative | when content is stale |  |
 | `docs/CONTINUOUS-IMPROVEMENT.md` | agents | spec | active | reference | points to `agent/improve/`: the improvement loop and its first run | declares itself binding and says the code governs; reference by «D2, D2.2 question 2: the authority of `docs/CONTINUOUS-IMPROVEMENT.md`» |
 | `docs/CONTROL-ROOM.md` | control-room | spec | active | normative | what `.control-room/` is; §12, what it may never do | declares itself binding; §5 is read by `.control-room/selftest.mjs` |
+| `docs/COVERAGE-READING-2026-12-04.md` | evidence | reading | active | canonical | the texts read for the three coverage records and `ai-act`, 4 Dec 2026 |  |
 | `docs/CURRENT-ARCHITECTURE.md` | docs | spec | active | canonical | the architecture; §12 the validator baseline | §5 and §12 are read by code |
 | `docs/DATA-DEPTH.md` | agents | spec | active | reference | points to the code of Agent 4 |  |
 | `docs/DATA-GOVERNANCE.md` | evidence | policy | active | normative | one home per fact; derivation over storage |  |
@@ -207,11 +208,11 @@ names documents, not what is true in them: where a reference document disagrees 
 
 Recounted from the table, not written to be believed; D3's check derives them again and fails if they differ.
 
-- **documents:** 151
-- **domain:** agents 26 · control-room 4 · decisions 22 · docs 20 · evidence 40 · frontend 15 · i18n 3 · publishing 5 · rules 16
-- **kind:** account 1 · archive 3 · audit 15 · catalogue 2 · design 5 · entry 2 · generated 3 · handover 1 · plan 9 · policy 12 · prompt 55 · reading 10 · run 5 · spec 28
-- **lifecycle:** active 60 · closed 87 · historical 3 · uncertain 1
-- **authority:** canonical 108 · normative 15 · reference 28
+- **documents:** 152
+- **domain:** agents 26 · control-room 4 · decisions 22 · docs 20 · evidence 41 · frontend 15 · i18n 3 · publishing 5 · rules 16
+- **kind:** account 1 · archive 3 · audit 15 · catalogue 2 · design 5 · entry 2 · generated 3 · handover 1 · plan 9 · policy 12 · prompt 55 · reading 11 · run 5 · spec 28
+- **lifecycle:** active 61 · closed 87 · historical 3 · uncertain 1
+- **authority:** canonical 109 · normative 15 · reference 28
 
 ## 5 · What this catalogue does not establish
 

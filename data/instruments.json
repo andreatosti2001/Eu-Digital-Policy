@@ -2138,7 +2138,22 @@
         "tl-gdpr-procedural-2027-04-02-application"
       ],
       "transposition": null,
-      "dna": null,
+      "dna": {
+        "regulated_actor": [],
+        "protected_party": [],
+        "objective": "Procedural rules for the handling of complaints and the conduct of investigations by supervisory authorities in cross-border cases of enforcement of the GDPR (Art. 1).",
+        "risk_logic": null,
+        "obligation_anchor": [],
+        "enforcement_mechanism": null,
+        "sanction_ceiling": {
+          "pct_global_turnover": null,
+          "fixed_eur": null,
+          "basis": null,
+          "note": null
+        },
+        "territorial_scope": [],
+        "implementation_model": null
+      },
       "provisions": [],
       "claims": [
         "clm-gdpr-procedural-regulation"
@@ -2223,9 +2238,26 @@
       "legislative_status": "status:in-force",
       "status_as_of": "2026-09-27",
       "status_note": "In force since its publication on 31 July 2002 (Art. 20; OJ L 201, 31.7.2002); transposition was due before 31 October 2003 (Art. 17(1)). Amended by Directive 2009/136/EC, as the Court of Justice's judgments cite it (e.g. C-623/17, operative part); the amending directive itself was not read here. Read on 27 Sep 2026 in the Official Journal text retrieved from the Publications Office's Cellar; the Publications Office's metadata records the instrument as in force.",
-      "milestones": [],
+      "milestones": [
+        "tl-eprivacy-2002-07-31-entry-into-force"
+      ],
       "transposition": null,
-      "dna": null,
+      "dna": {
+        "regulated_actor": [],
+        "protected_party": [],
+        "objective": "Harmonised Member State rules for an equivalent level of protection of the right to privacy in the processing of personal data in the electronic communication sector, and the free movement of such data and of electronic communication equipment and services (Art. 1(1)).",
+        "risk_logic": null,
+        "obligation_anchor": [],
+        "enforcement_mechanism": null,
+        "sanction_ceiling": {
+          "pct_global_turnover": null,
+          "fixed_eur": null,
+          "basis": null,
+          "note": null
+        },
+        "territorial_scope": [],
+        "implementation_model": null
+      },
       "provisions": [],
       "claims": [
         "clm-eprivacy-miscounted-fines"
@@ -3065,7 +3097,7 @@
       "aliases": [
         "com-2026-502"
       ],
-      "celex": null,
+      "celex": "52026PC0502",
       "short_name": "Cloud and AI Development Act",
       "full_name": "COM(2026) 502 final — Cloud and AI Development Act (proposal)",
       "kind": "kind:proposal",
@@ -3078,7 +3110,22 @@
         "tl-cloud-ai-act-2026-06-03-proposal"
       ],
       "transposition": null,
-      "dna": null,
+      "dna": {
+        "regulated_actor": [],
+        "protected_party": [],
+        "objective": "Proposed framework to strengthen the Union's cloud and AI ecosystem: Cloud and AI Leadership Initiatives, accelerated data-centre deployment, a sovereign cloud and AI offer, reduced dependencies on critical technologies and public-sector cloud adoption (Art. 1(1) of the proposal).",
+        "risk_logic": null,
+        "obligation_anchor": [],
+        "enforcement_mechanism": null,
+        "sanction_ceiling": {
+          "pct_global_turnover": null,
+          "fixed_eur": null,
+          "basis": null,
+          "note": null
+        },
+        "territorial_scope": [],
+        "implementation_model": null
+      },
       "provisions": [],
       "claims": [
         "clm-cloud-ai-act-dual-basis",
