@@ -28,6 +28,7 @@ import { basisIndex, checkFineBasis } from './fine-basis.mjs';
 import { auditReadings } from './register-reading.mjs';
 import { contractAudit } from './metric-contract.mjs';
 import { EDGE_BASES } from './map-audit.mjs';
+import { conformance, taxonomyProblems, danglingTermLiterals, consumerFiles, readContract, CONTRACT_PATH, repoPath } from './data-contract.mjs';
 
 const DATA = 'data';
 const errors = [];
@@ -375,6 +376,10 @@ function checkRefs(ids) {
   for (const x of arr(db.timeline?.events)) {
     const w = `timeline/${x.id}`;
     checkOne(w, 'instrument', x.instrument);
+    /* the amending instrument (js/regulatory-model.js, js/instrument-view.js
+       read it); unresolved until 5 Dec 2026, when a dangling id rendered as
+       nothing at all rather than failing */
+    checkOne(w, 'instrument', x.introduced_by);
     checkOne(w, 'taxonomy', x.event_type);
     checkOne(w, 'taxonomy', x.date_precision);
     check(w, 'provision', x.provisions);
@@ -574,6 +579,28 @@ function checkAttestations() {
   n.warnings.forEach(warn);
 }
 
+/* ---------- 5b. the accepted shape, and the readers that hard-code terms ----------
+   5 Dec 2026 (docs/SCHEMA-EVOLUTION.md; tools/data-contract.mjs). §3 asks
+   whether a reference RESOLVES; nothing asked whether a field has the TYPE
+   its readers were written for, whether every record still carries a field
+   every record carried, whether an enum value is a term of the right
+   DIMENSION rather than of any, or whether `$schema_version` names the shape
+   the file has (docs/DATA-GOVERNANCE.md §4). Those are the contract's. */
+function checkContract() {
+  let contract = null;
+  try { contract = readContract(); } catch (e) { return err(`DATA-CONTRACT ${CONTRACT_PATH}: ${e.message}`); }
+  if (!contract) return err('DATA-CONTRACT tools/data-contract.json is missing — no dataset has an accepted shape (node tools/data-contract.mjs accept --all)');
+  conformance(db, contract, { files: files.map((f) => f.replace(/\.json$/, '')) }).forEach(err);
+  taxonomyProblems(db.taxonomy).forEach(err);
+  /* A term written into a reader as a literal resolves against nothing when
+     the term is renamed or never existed: the branch it guards goes dead and
+     every check stays green (agent/health/knowledge.mjs named a "prediction"
+     claim type, which the vocabulary calls a forecast, until this date). */
+  const sources = consumerFiles().map((path) => ({ path: repoPath(path), text: readFileSync(path, 'utf8') }));
+  for (const d of danglingTermLiterals(sources, db.taxonomy))
+    err(`DANGLING TERM LITERAL "${d.literal}" in ${d.path}:${d.line} — no dimension of data/taxonomy.json has it; a reader comparing against it never matches (tools/data-contract.mjs NOT_TERMS lists the literals that are deliberately not terms)`);
+}
+
 /* ---------- 6. unverified data report ---------- */
 /* The rule itself lives in js/evidence-model.js openBacklog(), shared with
    the Evidence page so the site and CI count the same thing. */
@@ -586,6 +613,7 @@ checkRefs(ids);
 checkCanonicalFacts();
 checkStatusModel();
 checkAttestations();
+checkContract();
 const unverified = unverifiedReport();
 
 function report() {
