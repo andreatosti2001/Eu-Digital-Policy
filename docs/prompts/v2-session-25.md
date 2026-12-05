@@ -18,6 +18,8 @@ prompts are. The author may change it before use.
 SESSION 25 — La lettura del 3 febbraio 2027, prima tornata: 14 regole (GDPR, trasversale, DSA, DMA) nella forma, gli stati
 giunti alle loro tappe, e il prompt della sessione 26, per EU Digital Policy v2.0
 
+**Nota datata del 4 dicembre 2026 (il testo che segue resta come scritto):** il «3 febbraio 2027» di questo prompt non è più la data in cui le regole scadono: dopo le riattestazioni del 17–23 novembre 2026 scadono il 16 febbraio 2027 (`ap-dma-01`), il 17 febbraio (31 regole) e il 22 febbraio (`ap-eidas2-01`), misurato il 4 dicembre con `node tools/freshness.mjs --as-of <data>`, da rimisurare. Le letture delle regole sono ora del giro di febbraio (`docs/prompts/v2-track-m-rules-round-2027-02.md`), ed E5-5 si soddisfa con la sua chiusura (`docs/ROADMAP-v2.md` §8, «E5-5 after the re-attestations of 17–23 Nov 2026»).
+
 ## Prima di iniziare
 
 Esegui `git status --short --branch`, `git fetch --all --prune` e `git branch -a`. Poi

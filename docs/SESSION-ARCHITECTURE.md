@@ -64,6 +64,8 @@ stage, and only the author opens one, by a row in roadmap §8. Sessions on no ar
 may run in either order. The two tracks are not stages: they run when their own conditions say so, and the arrows from them
 are the only places they hold a stage back.
 
+**4 Dec 2026 (a dated note; the text above and §3 stay as written):** «before 3 Feb 2027» and «when all 33 rules lapse» on 3 Feb 2027 are no longer true: the re-attestations of 17–23 Nov 2026 moved the lapse to 16 Feb 2027 (`ap-dma-01`), 17 Feb 2027 (31 rules) and 22 Feb 2027 (`ap-eidas2-01`), measured on 4 Dec 2026 with `node tools/freshness.mjs --as-of <date>`, which is where these dates are read, not here. The readings are now the rules round of February 2027 (`docs/prompts/v2-track-m-rules-round-2027-02.md`), and the arrow «S25 + S26 closed ══► E5-5» reads «the February round closed ══► E5-5» (roadmap §8, «E5-5 after the re-attestations of 17–23 Nov 2026»).
+
 ## 2 · The gates
 
 | Gate | Opens | Holds when | Decided by |
