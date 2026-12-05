@@ -164,8 +164,8 @@ bundler, no service worker, no third-party requests.** All of this is deliberate
 - Read a dataset's `$description` and `$note` before editing it — the non-obvious invariant
   lives in the `$note`.
 
-`docs/CURRENT-ARCHITECTURE.md` §9 has the full dependency map, and its closing section lists
-exactly what must not be rebuilt and why.
+`docs/CURRENT-ARCHITECTURE.md` §9 has the full dependency map; what must not be rebuilt, and why,
+is this section.
 
 ## Running it
 
@@ -193,7 +193,7 @@ node --test tools/selftest.mjs # the validators' own suite (SESSION 30)
 Zero-dependency Node scripts; run from the repository root.
 
 **Baseline** (`docs/CURRENT-ARCHITECTURE.md` §12 records this in full): 0 errors across all
-four, 104 unverified records, and 0 `design-qa` warnings (five until 27 Sep 2026; §12 names
+four, the unverified records counted there, and 0 `design-qa` warnings (five until 27 Sep 2026; §12 names
 them and how each was closed). `tools/evidence-audit.mjs` must report 0 errors: every
 substantive passage of the brief registered or classified. **A new warning is a finding, not
 noise.**
