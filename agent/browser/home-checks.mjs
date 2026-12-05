@@ -236,7 +236,11 @@ export async function checkHome(browser, origin, { root = REPO_ROOT } = {}) {
 
   /* ---- the opening waits for the reader (19 Nov 2026): on a phone the figure is below the fold, and the opening used to run
      there unseen and then mark itself seen. It must not start, nor write its key, until the figure is on screen; and the touch
-     that begins a scroll (a pointerdown) must not end it. */
+     that begins a scroll (a pointerdown) must not end it.
+     (5 Dec 2026) What the serpent draws after the scroll is recorded IN the page, and the check waits for the start rather than
+     sampling once 700 ms after the call: html{scroll-behavior:smooth} makes the scroll an animation whose pace is the runner's,
+     and the serpent's pictures are above 0.05 only for its first ~1.2 s, so one sample could land before the start or after the
+     pictures went. The deadline bounds a failure; a pass records how long the start took (startedAfterMs). */
   {
     const id = 'home:opening-waits-in-view';
     const page = await openHome(browser, origin, { seen: false, viewport: { width: 390, height: 844, mobile: true } });
@@ -245,18 +249,25 @@ export async function checkHome(browser, origin, { root = REPO_ROOT } = {}) {
         const r = document.getElementById('homeFig').getBoundingClientRect();
         const vis = Math.min(innerHeight, r.bottom) - Math.max(0, r.top);
         return { below: vis < Math.min(0.6 * r.height, 0.85 * innerHeight) - 1, shown: Math.max(0, ...im), images: im.length,
-          seen: localStorage.getItem('eupolicy:home-intro-seen-v2') }; })()`;
+          seen: localStorage.getItem('eupolicy:home-intro-seen-v2'), visibility: document.visibilityState, scrollY: Math.round(scrollY) }; })()`;
       await sleep(1500);
       const before = await page.evaluate(state);
+      await page.evaluate(`window.__hpDrawn = 0; new MutationObserver(() => { for (const n of document.querySelectorAll('#homeFig .hp-mark image')) window.__hpDrawn = Math.max(window.__hpDrawn, parseFloat(n.getAttribute('opacity')) || 0); })
+        .observe(document.getElementById('homeFig'), { attributes: true, attributeFilter: ['opacity'], subtree: true });`);
+      const t0 = Date.now();
       await page.evaluate(`window.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); document.getElementById('homeFig').scrollIntoView({ block: 'center' })`);
-      await sleep(700);
-      const after = await page.evaluate(state);
+      const started = await page.waitFor(`localStorage.getItem('eupolicy:home-intro-seen-v2') === '1' && window.__hpDrawn > 0.05`, { timeoutMs: 3000, everyMs: 25 });
+      const startedAfterMs = started ? Date.now() - t0 : null;
+      const after = { ...(await page.evaluate(state)), drawn: await page.evaluate('window.__hpDrawn'), startedAfterMs };
+      /* on a failure only: is the page drawing frames at all? It tells "never started" from "nothing was rendered" */
+      if (!started) after.framesIn300ms = await page.evaluate(`new Promise((done) => { let n = 0; const t = performance.now();
+        const f = () => { n++; if (performance.now() - t < 300) requestAnimationFrame(f); else done(n); }; requestAnimationFrame(f); setTimeout(() => done(n), 1000); })`);
       const r = { before, after };
       out.push(!before.below
         ? undecidable(id, 'at 390 × 844 most of the figure was already on screen on load', 'the layout changed: there is no below-the-fold opening to wait for', r)
-        : before.shown === 0 && before.seen === null && before.images > 0 && after.shown > 0.05 && after.seen === '1'
-          ? ok(id, 'at 390 × 844, on a first visit, the opening holds its first frame and writes no key while the figure is below the fold for 1.5 s; a pointerdown then a scroll to the figure starts it (the serpent drawn, the key written) instead of ending it', r)
-          : bad(id, `at 390 × 844: before the scroll, picture opacity ${before.shown} and key ${before.seen}; after it, picture opacity ${after.shown} and key ${after.seen}`, r));
+        : before.shown === 0 && before.seen === null && before.images > 0 && after.drawn > 0.05 && after.seen === '1'
+          ? ok(id, `at 390 × 844, on a first visit, the opening holds its first frame and writes no key while the figure is below the fold for 1.5 s; a pointerdown then a scroll to the figure starts it (the serpent drawn, the key written, ${startedAfterMs} ms after the scroll began) instead of ending it — not a timing measure`, r)
+          : bad(id, `at 390 × 844: before the scroll, picture opacity ${before.shown} and key ${before.seen}; within 3 s of it, the most the serpent was drawn is ${after.drawn} and the key is ${after.seen} (figure below the fold: ${after.below}, page ${after.visibility})`, r));
     } finally { await page.close(); }
   }
 
