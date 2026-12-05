@@ -158,6 +158,7 @@ Columns, fixed for a tool (D3, `tools/docs-check.mjs`): **document**; **domain**
 | `docs/RULE-MAINTENANCE.md` | rules | spec | active | canonical | the manual process of rule maintenance |  |
 | `docs/RULES-MAINTENANCE-A-READING.md` | rules | reading | closed | canonical | rules maintenance group (a), 17 Nov 2026 | Final checkpoint of the rules-maintenance session, group (a) |
 | `docs/RULES-MAINTENANCE-B-READING.md` | rules | reading | closed | canonical | rules maintenance group (b), 18 Nov 2026 | Final checkpoint of the rules-maintenance session, group (b) |
+| `docs/SCHEMA-EVOLUTION.md` | evidence | spec | active | normative | §4, how a change to a dataset's shape is made and what version it costs (the code governs where it implements it); the other sections are reference | written 5 Dec 2026 by the schema-evolution session (P2); §4 `normative` by the author's §8 row of 5 Dec 2026 |
 | `docs/SECURITY-VERIFICATION-2026-09-08.md` | control-room | audit | closed | canonical | the adversarial gate of 8 Sep 2026 | on `main` `8f1b411` (no §8 row closes its session; closed by the rule of «D2, D2.2 question 1: the dated records whose session no row of this section closes») |
 | `docs/SEO-AUDIT-2026-09-27.md` | publishing | audit | closed | canonical | what a crawler saw, 27 Sep 2026 | on `main` `cc1f7d0` (no §8 row closes its session; closed by the rule of «D2, D2.2 question 1: the dated records whose session no row of this section closes») |
 | `docs/SEO-OPERATIONS.md` | publishing | spec | active | reference | what the repository controls in search, and the owner's steps |  |
@@ -190,7 +191,7 @@ names documents, not what is true in them: where a reference document disagrees 
 
 | Domain | A task here reads | And, when the task touches it |
 |---|---|---|
-| `evidence` | `docs/DATA-GOVERNANCE.md`, `docs/SOURCE-POLICY.md`, `docs/VERIFICATION-POLICY.md`, `docs/EVIDENCE-MODEL.md` | `docs/CONTENT-FRESHNESS-POLICY.md` (staleness); `docs/DATA-READINESS.md` (a metric or a dataset card); `docs/V2-DATA-DESIGN.md` (the map, the registers, triggers, status labels); `docs/CURRENT-ARCHITECTURE.md` §5 (which page reads which dataset) |
+| `evidence` | `docs/DATA-GOVERNANCE.md`, `docs/SOURCE-POLICY.md`, `docs/VERIFICATION-POLICY.md`, `docs/EVIDENCE-MODEL.md` | `docs/CONTENT-FRESHNESS-POLICY.md` (staleness); `docs/DATA-READINESS.md` (a metric or a dataset card); `docs/SCHEMA-EVOLUTION.md` (a change to a dataset's shape or its `$schema_version`); `docs/V2-DATA-DESIGN.md` (the map, the registers, triggers, status labels); `docs/CURRENT-ARCHITECTURE.md` §5 (which page reads which dataset) |
 | `i18n` | `docs/DATA-GOVERNANCE.md` §6, `docs/SEO-OPERATIONS.md` §6 | `docs/i18n-review/<code>.md` (generate, never record: `docs/AI-SAFE-BOUNDARIES.md` §3) |
 | `publishing` | `docs/DEPLOYMENT.md`, `docs/SEO-OPERATIONS.md`, `docs/CURRENT-ARCHITECTURE.md` | `docs/DISCOVERABILITY-STRATEGY.md` (what a page is for); `agent/release/README.md` (the release dispatcher, outside the perimeter) |
 | `decisions` | `docs/ROADMAP-v2.md` §8 (the rows the task cites), `docs/SESSION-ARCHITECTURE.md`, `docs/BRIEF-v2.md` | `docs/POST-V2.md`, `docs/PHASE-5-SETUP.md` (the plan ahead); `docs/DEPLOYMENT.md` §2a–§3b and `docs/AUTONOMY-POLICY.md` (a release or a decision in the ledger); `docs/HANDOVER.md` beyond its header (an earlier session's entry) |
@@ -210,11 +211,11 @@ names documents, not what is true in them: where a reference document disagrees 
 
 Recounted from the table, not written to be believed; D3's check derives them again and fails if they differ.
 
-- **documents:** 154
-- **domain:** agents 26 · control-room 4 · decisions 22 · docs 20 · evidence 43 · frontend 15 · i18n 3 · publishing 5 · rules 16
-- **kind:** account 1 · archive 3 · audit 15 · catalogue 2 · design 5 · entry 2 · generated 3 · handover 1 · plan 9 · policy 12 · prompt 56 · reading 12 · run 5 · spec 28
-- **lifecycle:** active 63 · closed 87 · historical 3 · uncertain 1
-- **authority:** canonical 111 · normative 15 · reference 28
+- **documents:** 155
+- **domain:** agents 26 · control-room 4 · decisions 22 · docs 20 · evidence 44 · frontend 15 · i18n 3 · publishing 5 · rules 16
+- **kind:** account 1 · archive 3 · audit 15 · catalogue 2 · design 5 · entry 2 · generated 3 · handover 1 · plan 9 · policy 12 · prompt 56 · reading 12 · run 5 · spec 29
+- **lifecycle:** active 64 · closed 87 · historical 3 · uncertain 1
+- **authority:** canonical 111 · normative 16 · reference 28
 
 ## 5 · What this catalogue does not establish
 

@@ -29,6 +29,11 @@
    5. Every locale's entity overlay uses exactly the same canonical
       entity IDs. This is the guarantee that a translation is attached
       to a fact rather than to a position in a table.
+      And (5 Dec 2026, docs/SCHEMA-EVOLUTION.md) every key names an
+      entity that EXISTS in data/ and a field a reader translates:
+      comparing the overlays with each other could not see a timeline
+      event renamed or removed, because all three overlays would keep
+      the old id together and agree.
 
    6. No source file builds an i18n path by string concatenation.
       Paths must come from the register.
@@ -69,6 +74,37 @@ const locales = reg.locales || [];
 ok(locales.length + ' locales declared, default "' + reg.default + '"');
 
 const overlays = new Map();
+
+/* --- 5a. the grammar a reader looks overlay keys up by ---
+   js/calendar.js: <instrument>.short_name, <event>.obligation, <event>.date_label
+   js/dna.js:      <instrument>.short_name, <instrument>.dna.<dimension>, <term>.label
+   and one key that names no entity: the DNA table's header cell. A key outside
+   this grammar is never read; one whose entity is gone is a translation of a
+   record that no longer exists. */
+const OVERLAY_UI_KEYS = new Set(['dna:slot.label']);
+const dataIds = (() => {
+  const j = (f) => { try { return read(f); } catch { return {}; } };
+  const inst = new Set((j('data/instruments.json').instruments || []).map((i) => i.id));
+  const events = new Set((j('data/timeline.json').events || []).map((e) => e.id));
+  const terms = new Set();
+  for (const [k, v] of Object.entries(j('data/taxonomy.json'))) if (!meta(k) && Array.isArray(v)) for (const t of v) terms.add(t.id);
+  return { inst, events, terms };
+})();
+function overlayKeyProblem(key, ids = dataIds) {
+  if (OVERLAY_UI_KEYS.has(key)) return null;
+  const dot = key.indexOf('.');
+  const entity = dot < 0 ? key : key.slice(0, dot);
+  const field = dot < 0 ? '' : key.slice(dot + 1);
+  if (ids.inst.has(entity)) {
+    if (field === 'short_name') return null;
+    if (field.startsWith('dna.') && ids.terms.has('dna:' + field.slice(4))) return null;
+    return `"${key}": an instrument's overlay field is short_name or dna.<a dna_dimension term> — no reader looks up "${field}"`;
+  }
+  if (ids.events.has(entity)) return ['obligation', 'date_label'].includes(field) ? null
+    : `"${key}": a timeline event's overlay field is obligation or date_label — no reader looks up "${field}"`;
+  if (ids.terms.has(entity)) return field === 'label' ? null : `"${key}": a term's overlay field is label — no reader looks up "${field}"`;
+  return `"${key}": "${entity}" is no instrument, timeline event or taxonomy term in data/ — a translation of a record that does not exist`;
+}
 
 for (const l of locales) {
   console.log('\nLOCALE ' + l.code + '  (' + l.label + ')');
@@ -122,6 +158,9 @@ for (const l of locales) {
   if (l.data && existsSync(l.data)) {
     const ovKeys = Object.keys(read(l.data)).filter((k) => !meta(k));
     overlays.set(l.code, new Set(ovKeys));
+    const unresolved = ovKeys.map((k) => overlayKeyProblem(k)).filter(Boolean);
+    if (unresolved.length) bad(unresolved.length + ' overlay key(s) resolve to nothing a reader reads: ' + unresolved.slice(0, 4).join('; '));
+    else ok('every overlay key names a record in data/ and a field a reader translates');
     if (l.entity_keys !== undefined && l.entity_keys !== ovKeys.length) {
       bad('register says ' + l.entity_keys + ' entity keys, overlay has ' + ovKeys.length);
     } else ok(ovKeys.length + ' entity keys');

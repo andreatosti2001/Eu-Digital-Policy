@@ -118,6 +118,12 @@ constitution requires that any new view preserves it.
 
 - Every dataset carries `$schema_version`, `$description`, `$last_verified`.
   A structural change bumps `$schema_version`.
+  *5 Dec 2026, a dated note: until this date nothing checked either sentence, and all ten files said
+  `1.0.0` through changes a reader of the old shape could not survive. What "structural" and "bump"
+  mean — which change costs a major version and which a minor, and why the reader's side decides — is
+  `docs/SCHEMA-EVOLUTION.md`; `tools/validate.mjs` now fails a file missing a header field, a field
+  outside the shape accepted in `tools/data-contract.json`, and a `$schema_version` other than the one
+  that shape was accepted at.*
 - IDs are stable and namespaced. A provision ID **must** begin with its
   instrument's ID plus `:` — `validate.mjs` errors otherwise (`gdpr:art-3`).
 - IDs are global: `validate.mjs` errors on any duplicate across all datasets.
@@ -215,8 +221,12 @@ New datasets are rare and are Class C. A new `data/*.json` file must:
    `checkDuplicates`, `checkRefs` — or it enters the repository unvalidated;
 3. be added to `EXPECTED` in `tools/freshness.mjs` with a stated interval and a
    reason;
-4. reference other datasets by ID, never by restating their fields.
+4. reference other datasets by ID, never by restating their fields;
+5. have its shape accepted: `node tools/data-contract.mjs accept <name>` (5 Dec 2026, `docs/SCHEMA-EVOLUTION.md`).
 
 `validate.mjs` parses every `.json` in `data/` but only *checks* the shapes it
 knows by name. A new file with an unrecognised name **passes silently**. State
 this in the change description.
+*5 Dec 2026, a dated note: no longer silently. A file in `data/` with no accepted shape is now an error
+(`DATA-CONTRACT … no accepted shape`), and once accepted its types, presence and enum dimensions are
+checked; its references are still checked only once it is added to the loops of point 2.*

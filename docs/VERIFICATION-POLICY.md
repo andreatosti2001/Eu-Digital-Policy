@@ -35,8 +35,8 @@ node tools/design-qa.mjs     # markup and stylesheets
 
 | Script | Proves | Does **not** prove |
 |---|---|---|
-| `validate.mjs` | IDs unique; references resolve; no stored dates on instruments; status-model rules hold; every claim has ≥1 source | that any value is **true**; that a source says what the record claims; anything about `index.html` or `__CONTENT__` |
-| `i18n-audit.mjs` | key sets match the register; absent keys are declared; entity IDs align across locales | that any translation is **accurate**; that a `superseded` declaration is correct; that a *present* key is not stale |
+| `validate.mjs` | IDs unique; references resolve; no stored dates on instruments; status-model rules hold; every claim has ≥1 source; since 5 Dec 2026, every dataset conforms to the shape accepted in `tools/data-contract.json` — types, fields on every record, enum terms from the right dimension, `$schema_version` — and no module hard-codes a taxonomy term that does not exist (`docs/SCHEMA-EVOLUTION.md`) | that any value is **true**; that a source says what the record claims; anything about `index.html` or `__CONTENT__`; that a change which keeps a field's shape kept its **meaning** |
+| `i18n-audit.mjs` | key sets match the register; absent keys are declared; entity IDs align across locales; since 5 Dec 2026, every overlay key names a record in `data/` and a field a reader translates | that any translation is **accurate**; that a `superseded` declaration is correct; that a *present* key is not stale |
 | `freshness.mjs` | how old the stated dates are, against asserted intervals | that any URL is reachable (**it performs no network I/O**); that a record is correct |
 | `design-qa.mjs` | heading order, duplicate ids, skip-link targets, dead internal links, missing `alt`, token discipline, footer/notice drift, no third-party resources | that a page **looks** right, or is usable with a screen reader |
 

@@ -1,6 +1,14 @@
 /* ============================================================
-   The single point at which a dataset is fetched, shape-checked,
+   The single point at which a dataset is fetched, parsed,
    indexed and cached. No renderer ever calls fetch() itself.
+
+   Nothing here checks a dataset's SHAPE (until 5 Dec 2026 this header
+   said it did): the readers are tolerant — `arr()` turns a missing list
+   into an empty one — so a field that vanished would render as absence
+   rather than fail. The shape is checked before a deploy instead, by
+   tools/validate.mjs against tools/data-contract.json; what a change to
+   it is called, and why a module cached by the browser for 600 s must
+   survive the next version of the data, is docs/SCHEMA-EVOLUTION.md.
    ============================================================ */
 
 const CACHE = new Map();          // name -> Promise<parsed>

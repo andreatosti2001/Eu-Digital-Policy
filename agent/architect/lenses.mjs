@@ -786,7 +786,7 @@ export const versioningLens = {
         operations: [{
           op: 'add',
           target: 'data/ — a shape that records a value having changed',
-          current: `${verified} last_verified date(s), no prior state anywhere, $schema_version ${versions.join('/')} on every dataset.`,
+          current: `${verified} last_verified date(s), no prior state anywhere, ${versions.length === 1 ? `$schema_version ${versions[0]} on every dataset` : `$schema_version ${versions.join(', ')} across the datasets (a version names a SHAPE, docs/SCHEMA-EVOLUTION.md — not a record's history)`}.`,
           proposed: null,
           rationale: `Where it lives is the decision, and it is a large one. A history array on every record would put a second copy of every superseded value beside the current one; a change container per dataset keeps one home and needs a reference shape; git already holds the history and is not queryable by a renderer, which is why "git blame answers nothing" is a recorded finding (docs/AUDIT-2026-09-01.md F-06). THE OPTIONS ARE NAMED AND NONE IS CHOSEN.`,
         }],

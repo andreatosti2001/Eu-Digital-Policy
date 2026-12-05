@@ -34,7 +34,7 @@ const esc = (s) => String(s == null ? '' : s)
 const TIERS = [
   { key: 'intermediary', label: 'All intermediary services',
     sub: 'no general monitoring · liability exemptions · Arts. 4–15',
-    actors: ['actor:intermediary', 'actor:intermediary-service'],
+    actors: ['actor:intermediary'],
     who: 'Every intermediary offering a service in the Union.' },
   { key: 'hosting', label: 'Hosting services',
     sub: 'notice-and-action · Arts. 16–18',
