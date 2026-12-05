@@ -6,7 +6,11 @@
 approved and built — the Cellar connector, `agent/cellar/`, and the contract `DocumentSnapshot` (`docs/CELLAR-CONNECTOR.md`; §8, «The
 scope of the Track M automation session S1»). The rest of this document — S2–S6, the evidence branch, scheduling, every tier of §E.2 —
 is still a proposal awaiting the author's review. G1 is closed, G2 is closed for the connector, G3 is closed for the connector and not
-for the Scout, and G14 is implemented in the resolver.)* Written on 5 Dec 2026 in the Track M automation audit
+for the Scout, and G14 is implemented in the resolver.)* *(5 Dec 2026, later still: S2 alone was approved and built — the snapshot
+store and the diff, `agent/snapshots/` (`docs/SNAPSHOT-STORE.md`; §8, «The scope of the Track M automation session S2»), in a local,
+git-ignored store; nothing pushed. The `RegulatoryChange.source_snapshot` extension of §C.3 was deferred to S3 by the author. S3–S6, the
+evidence branch, scheduling and every tier of §E.2 are still a proposal. G13 is handled by the extractors' two paths and `unparsed`; G5 is closed for Cellar's documents in a local store that is not durable (S5)
+and that the detector does not yet read (S3).)* Written on 5 Dec 2026 in the Track M automation audit
 («Session 0»), on `claude/eu-digital-policy-audit-quw1f8`, from `main` `e29d117` (#152 merged), at the author's request (`docs/ROADMAP-v2.md`
 §8, «The scope of the Track M automation audit (Session 0)» and «The Track M automation audit, the author's two answers»). It changes no
 policy, no permission, no dataset and no published page. Every sentence below that names a policy change names it as a change **to be
@@ -274,6 +278,13 @@ runs/<run_id>.json                          the watchlist, the outcomes, the gap
 CI recomputes every object's name from its bytes and re-walks every chain. **Size, estimated and not measured:** on the order of a hundred
 manifestations of 0.06–1.3 MB, so tens of MB uncompressed; growth only on change. **Not established, and to be read before the first push
 (S2):** the reuse terms under which Official Journal texts may be stored in a public repository licensed CC BY 4.0.
+
+*5 Dec 2026, a dated note (Track M automation S2): the reuse terms were read and are quoted, with addresses and SHA-256, in
+`docs/SNAPSHOT-STORE.md` §8, with five points they do not settle — among them that the Publications Office publishes no condition for
+Cellar's content and names an address instead. **They block the first push until the author decides.** Two differences of the store from
+the layout above, both for one home per fact: a SPARQL history line carries the row count and the object, not the rows, which are
+regenerated from the object; a run record carries the CELEX asked about, not the watchlist, which `docs/CELLAR-CONNECTOR.md` §3 derives on
+every run and never saves.*
 
 ---
 

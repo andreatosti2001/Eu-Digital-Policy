@@ -46,6 +46,9 @@ export const AGENT_SUITES = [
   /* Track M automation S1 (5 Dec 2026): the Cellar connector, added
      WITH its suite. */
   'agent/cellar/selftest.mjs',
+  /* Track M automation S2 (5 Dec 2026): the snapshot store, added
+     WITH its suite. */
+  'agent/snapshots/selftest.mjs',
   'agent/verifier/selftest.mjs',
   'agent/integrate/selftest.mjs',
   'agent/detector/selftest.mjs',

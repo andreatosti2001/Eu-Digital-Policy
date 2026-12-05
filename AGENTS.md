@@ -215,6 +215,7 @@ node --test agent/schemas/selftest.mjs         # the contracts
 node --test agent/scout/selftest.mjs           # Agent 1
 node --test agent/scout/schedule/selftest.mjs
 node --test agent/cellar/selftest.mjs          # Track M S1, the Cellar connector, against a scripted Publications Office
+node --test agent/snapshots/selftest.mjs       # Track M S2, the snapshot store and the diff, against a scripted world in temporary stores
 node --test agent/verifier/selftest.mjs        # Agent 2
 node --test agent/integrate/selftest.mjs       # the adapter, against the real data/
 node --test agent/detector/selftest.mjs        # Agent 3, against the real data/

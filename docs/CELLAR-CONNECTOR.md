@@ -29,6 +29,8 @@ node --test agent/cellar/selftest.mjs                       # the suite; no netw
 CELEX that is not on the watchlist is refused, because the watchlist is the only source of one. Without `--dry`, records go to
 `agent/records/<trace_id>.jsonl` and the trace to `agent/observability/runs/`, both git-ignored. **No bytes of any document are kept**:
 their length and SHA-256 are. Keeping them, and the history a `previous_sha256` would be read from, is S2's.
+*(5 Dec 2026, a dated note: S2 built it — `agent/snapshots/`, `docs/SNAPSHOT-STORE.md`. This command still keeps no bytes;
+`node agent/snapshots/cli.mjs acquire` runs the same agent handed a history, and keeps them in a git-ignored store.)*
 
 ## 2 · The modules
 
@@ -178,7 +180,10 @@ nothing, and the history that would make them comparable is S2's.
 
 - **What any text says.** No byte of any retrieved document was read by this connector or by this session; the counts are of bytes and
   rows.
-- **That anything is unchanged.** `previous_sha256` is null on every snapshot until S2 keeps a history.
+- **That anything is unchanged.** `previous_sha256` is null on every snapshot until S2 keeps a history. *(5 Dec 2026, a dated note:
+  S2 keeps one — `docs/SNAPSHOT-STORE.md`. A snapshot taken through `agent/snapshots/` carries the previous check's SHA-256 where the
+  history holds one; through this command, still null. Equal hashes say the same bytes came back, not that the law is unchanged:
+  `docs/SNAPSHOT-STORE.md` §11.)*
 - **That the watchlist is complete.** It is what `data/` cites; an act nobody recorded is not on it, and an amending act SPARQL names is
   reported in rows, not added to it.
 - **That the two queries ask everything P-09 asks.** Entry into force, the languages of every expression and proposals to amend are not

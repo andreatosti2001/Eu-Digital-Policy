@@ -175,6 +175,16 @@ hashes; `agent/scout/digests/` holds previews and says so; `agent/records/`
 holds contract records, and the gateway deliberately puts only a pointer into
 the trace.
 
+*5 Dec 2026, a dated note (Track M automation S2; `docs/SNAPSHOT-STORE.md`):
+«Nothing in this repository stores a document's bytes» stopped being true of
+the code that day. `agent/snapshots/` keeps the bytes of the manifestations and
+SPARQL answers the Cellar connector retrieves, in a local, git-ignored store
+(`agent/records/snapshots/`), and compares each with the one before it, Article
+by Article. **This detector does not read that store**: the documents it
+compares are the ones its VerificationRecords name, none of which the store
+holds, so for this detector what follows still holds. Connecting the two is
+S3's (`docs/TRACK-M-AUTOMATION-ARCHITECTURE.md` §F).*
+
 So a snapshot here is **the sha256 an earlier retrieval recorded, plus the
 values that retrieval read**. That supports exactly two questions:
 

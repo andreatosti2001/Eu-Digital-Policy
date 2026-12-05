@@ -84,8 +84,10 @@ export const DocumentSnapshot = defineContract({
     byte_length: F.int('The length of the complete body, in bytes.'),
     sha256: F.hex(64, 'SHA-256 of the complete body. The bytes themselves are not in the record.'),
     truncated: F.bool('Whether the body was cut at the transport\'s limit. Always false in a valid snapshot: a cut body is a DataGap.'),
-    previous_sha256: F.hex(64, 'The SHA-256 of the previous snapshot of the same CELEX, language and format. Null until S2 builds the history — and null means there is nothing to compare with, never that nothing changed.', { nullable: true }),
-    structure: F.enum(SNAPSHOT_STRUCTURES, 'What the article extractor found (S2): ELI article ids, a legacy layout, or nothing it could parse. Null until S2 exists.', { nullable: true }),
+    /* 5 Dec 2026, Track M S2 (docs/SNAPSHOT-STORE.md): the two descriptions below said «Null until S2 builds the history» and
+       «Null until S2 exists». S2 exists; they now say when each is null. Text only — the fields and the rules are unchanged. */
+    previous_sha256: F.hex(64, 'The SHA-256 of the previous snapshot of the same CELEX, language and format, read from the snapshot store\'s history (agent/snapshots/). Null when the run was given no history or the history holds no earlier check — and null means there is nothing to compare with, never that nothing changed.', { nullable: true }),
+    structure: F.enum(SNAPSHOT_STRUCTURES, 'What the article extractor (agent/snapshots/extract.mjs) found: ELI article ids, a legacy layout, or nothing it could parse. Null for a SPARQL answer, and for a manifestation taken by a run given no history.', { nullable: true }),
     rows: F.array(F.data('One row of the CSV answer, keyed by its header.'), 'The parsed rows of a SPARQL answer. Null for a manifestation.', { nullable: true }),
   },
   forbidden: {
