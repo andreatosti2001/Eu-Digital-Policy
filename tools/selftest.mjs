@@ -4489,3 +4489,199 @@ test('S9 · an instrument description leads with its status and the date it was 
     assert.doesNotMatch(desc, / in short: who it /, `${d.name}: the old list-of-sections lead is back`);
   }
 });
+
+/* ============================================================
+   SE · schema evolution (5 Dec 2026; docs/SCHEMA-EVOLUTION.md)
+
+   tools/data-contract.mjs holds data/ to the shape last accepted in
+   tools/data-contract.json and names what a change to that shape does to
+   a READER. These plant each kind of change and check that the breaking
+   ones are refused by name — file, field, record — that the compatible
+   ones are called compatible, and that the edits the data is MEANT to
+   receive (a new term, a value where there was null, an optional field
+   added or dropped) are not blocked.
+   ============================================================ */
+
+import {
+  shapeOf, classify, bump, widen, conformance, fingerprint, termDimensions, taxonomyProblems,
+  danglingTermLiterals, consumerFiles, readContract, loadData as loadDataDir, NOT_TERMS, HEADER_FIELDS, unobserved, ADMITTED,
+} from './data-contract.mjs';
+
+const seDb = () => loadDataDir(join(ROOT, "data"));
+const seContract = () => readContract();
+
+test('SE1 · this tree conforms to its accepted shape, every file at the version it was accepted at', () => {
+  const db = seDb(); const c = seContract();
+  assert.deepEqual(conformance(db, c), []);
+  assert.deepEqual(Object.keys(c.datasets).sort(), Object.keys(db).sort(), 'every dataset in data/ has an accepted shape, and no other');
+  for (const [n, d] of Object.entries(c.datasets)) {
+    assert.equal(db[n].$schema_version, d.version, `${n}`);
+    assert.equal(fingerprint(d.paths), d.fingerprint, `${n}: the contract was edited by hand`);
+    for (const h of HEADER_FIELDS) assert.ok(h in db[n], `${n} carries ${h}`);
+  }
+  assert.deepEqual(taxonomyProblems(db.taxonomy), []);
+});
+
+test('SE2 · the accepted shape is the data\'s shape — nothing in data/ is outside it, nothing was narrowed by hand', () => {
+  const db = seDb(); const c = seContract(); const T = termDimensions(db.taxonomy);
+  for (const [n, d] of Object.entries(c.datasets)) {
+    assert.deepEqual(classify(d.paths, widen(d.paths, shapeOf(n, db[n], T))), [], `${n}: data/ holds structure the contract never accepted`);
+  }
+});
+
+test('SE3 · what each kind of change does to a reader, and the version it costs', () => {
+  const S = (types, required, e) => ({ types, ...(required === undefined ? {} : { required }), ...(e ? { enum: e } : {}) });
+  const one = (before, after) => classify(before, after);
+  const brk = (before, after) => { const c = one(before, after); assert.equal(c.length, 1, JSON.stringify(c)); return c[0].breaking; };
+  assert.equal(brk({}, { 'x.a': S(['string'], false) }), false, 'an optional field added');
+  assert.equal(brk({}, { 'x.a': S(['string'], true) }), false, 'a field added on every record');
+  assert.equal(brk({ 'x.a': S(['string'], false) }, {}), false, 'an optional field removed: every reader already handled its absence');
+  assert.equal(brk({ 'x.a': S(['string'], true) }, {}), true, 'a required field removed');
+  assert.equal(brk({ 'x.a': S(['string'], true) }, { 'x.a': S(['object', 'string'], true) }), true, 'a type added: string → string|object, the v2 reference objects');
+  assert.equal(brk({ 'x.a': S(['array'], true) }, { 'x.a': S(['array', 'null'], true) }), true, 'null admitted where a reader expected a list');
+  assert.equal(brk({ 'x.a': S(['null', 'string'], true) }, { 'x.a': S(['string'], true) }), false, 'a type removed');
+  assert.equal(brk({ 'x.a': S(['string'], true) }, { 'x.a': S(['string'], false) }), true, 'no longer on every record');
+  assert.equal(brk({ 'x.a': S(['string'], false) }, { 'x.a': S(['string'], true) }), false, 'now on every record');
+  assert.equal(brk({ 'x.a': S(['string'], true, 'actor') }, { 'x.a': S(['string'], true) }), true, 'an enum dimension lost');
+  assert.equal(brk({ 'x.a': S(['string'], true, 'actor') }, { 'x.a': S(['string'], true, 'sector') }), true, 'an enum dimension changed');
+  assert.equal(brk({ 'x.a': S(['string'], true) }, { 'x.a': S(['string'], true, 'actor') }), false, 'an enum dimension gained');
+  assert.equal(brk({ 'x.a': S(['null'], true) }, { 'x.a': S(['null', 'string'], true) }), false, 'the first value in a field that was only ever null — null is "not researched", and filling it is the field\'s designed life');
+  assert.ok(unobserved(S(['null'], true)) && !unobserved(S(['null', 'string'], true)));
+
+  assert.equal(bump('1.4.2', [{ breaking: true }, { breaking: false }]), '2.0.0');
+  assert.equal(bump('1.4.2', [{ breaking: false }]), '1.5.0');
+  assert.equal(bump('1.4.2', []), '1.4.2', 'no change, no new version');
+});
+
+test('SE4 · widening an accepted shape never narrows it, so accepting a data change refuses nothing the contract allowed', () => {
+  const a = { 'x.a': { types: ['string'], required: true, enum: 'actor' }, 'x.b': { types: ['number'], required: false } };
+  const b = { 'x.a': { types: ['null', 'string'], required: false } };
+  const w = widen(a, b);
+  assert.deepEqual(w['x.a'], { types: ['null', 'string'], required: false });
+  assert.deepEqual(w['x.b'], a['x.b'], 'a declared path the data no longer carries is kept');
+});
+
+/** Plant into a copy of data/ and run validate.mjs there; return its output. */
+function sePlant(mutate) {
+  const dir = dataScratch();
+  try {
+    const dbs = {};
+    for (const f of readdirSync(join(dir, 'data')).filter((x) => x.endsWith('.json'))) dbs[f.replace('.json', '')] = JSON.parse(readFileSync(join(dir, 'data', f), 'utf8'));
+    const extra = mutate(dbs) || {};
+    for (const [n, d] of Object.entries({ ...dbs, ...extra })) writeFileSync(join(dir, 'data', `${n}.json`), JSON.stringify(d, null, 1));
+    return runValidator('validate.mjs', [], dir);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+}
+
+test('SE5 · validate.mjs refuses each breaking change by file, field and record — and an untouched copy carries no such finding', () => {
+  const control = sePlant(() => {});
+  assert.doesNotMatch(control.out, /DATA-CONTRACT|DANGLING TERM LITERAL/, 'the control has no contract finding');
+
+  const cases = [
+    ['a type a reader was not written for', (d) => { d.claims.claims[0].statement = 42; },
+      /DATA-CONTRACT data\/claims\.json claims\.claims\[\]\.statement: number where the accepted shape admits string .*BREAKING.*\(1 record\(s\): clm-/],
+    ['a field nobody accepted', (d) => { d.timeline.events[0].weight = 1; },
+      /DATA-CONTRACT data\/timeline\.json timeline\.events\[\]\.weight: a field the accepted shape does not have .*compatible change \(next minor version\)/],
+    ['a field every record carried, removed from one', (d) => { delete d.timeline.events[3].status; },
+      new RegExp(`DATA-CONTRACT data/timeline\\.json timeline\\.events\\[\\]\\.status: missing, .*BREAKING`)],
+    ['a term of the wrong dimension — it resolves, so §3 alone passed it', (d) => { d.claims.claims[0].type = 'tier:1'; },
+      /DATA-CONTRACT data\/claims\.json claims\.claims\[\]\.type: "tier:1" is a term of source_tier, and this field holds terms of claim_type/],
+    ['a version that is not the accepted one', (d) => { d.glossary.$schema_version = '9.9.9'; },
+      /DATA-CONTRACT data\/glossary\.json: \$schema_version is "9\.9\.9", but the shape was accepted at/],
+    ['a header field gone', (d) => { delete d.institutions.$last_verified; },
+      /DATA-CONTRACT data\/institutions\.json: no \$last_verified in the file header/],
+    ['a dataset nobody declared', () => ({ annex: { $schema_version: '1.0.0', $description: 'x', $last_verified: '2026-12-05', items: [] } }),
+      /DATA-CONTRACT data\/annex\.json: no accepted shape/],
+    ['a taxonomy term whose parent is from another dimension', (d) => { d.taxonomy.sector[0].parent = 'actor:intermediary'; },
+      /TAXONOMY sector\/sector:[a-z-]+: parent "actor:intermediary" is a term of actor/],
+    ['an amending instrument that does not exist', (d) => { d.timeline.events.find((e) => e.introduced_by).introduced_by = 'no-such-act'; },
+      /DANGLING instrument ref "no-such-act" in timeline\//],
+  ];
+  for (const [what, mutate, re] of cases) {
+    const r = sePlant(mutate);
+    assert.equal(r.exit, 1, what);
+    assert.match(r.out, re, what);
+  }
+});
+
+test('SE6 · the edits the data is meant to receive are not blocked', () => {
+  const c = seContract();
+  const legit = [
+    ['a new term in an existing dimension', (d) => { d.taxonomy.sector.push({ id: 'sector:se6-test', label: 'Test', note: null }); }],
+    ['a value recorded where there had only been null', (d) => {
+      const r = d.enforcement.enforcement.find((x) => x.fine_eur_basis); r.fine_eur_basis.gap = 'stated in the decision only as a range'; }],
+    ['an optional field added to a record that lacked it', (d) => { d.instruments.instruments.find((i) => !('status_note' in i)).status_note = 'x'; }],
+    ['an optional field dropped from a record', (d) => { delete d.instruments.instruments.find((i) => 'status_note' in i).status_note; }],
+    ['null where null was already admitted', (d) => { d.instruments.instruments[0].celex = null; }],
+    ['a new record of the accepted shape', (d) => { d.glossary.terms.push({ ...d.glossary.terms[0], id: 'gl-se6-test' }); }],
+  ];
+  for (const [what, mutate] of legit) {
+    const db = seDb(); mutate(db);
+    assert.deepEqual(conformance(db, c), [], what);
+  }
+});
+
+test('SE7 · a hand edit to the accepted shape is caught: its version must move with it', () => {
+  const c = JSON.parse(JSON.stringify(seContract()));
+  c.datasets.claims.paths['claims.claims[].type'].types.push('null');
+  assert.ok(conformance(seDb(), c).some((e) => /tools\/data-contract\.json claims: the shape was edited without being accepted/.test(e)));
+});
+
+test('SE8 · a reader that hard-codes a term that does not exist is found — and the deliberate non-terms are listed with what they are', () => {
+  const tax = seDb().taxonomy;
+  const hits = danglingTermLiterals([{ path: 'js/x.js', text: "const A = ['claim-type:critique', 'claim-type:prediction'];\nif (s === \"actor:no-such\") f();" }], tax);
+  assert.deepEqual(hits.map((h) => [h.literal, h.line]), [['claim-type:prediction', 1], ['actor:no-such', 2]]);
+  assert.deepEqual(danglingTermLiterals([{ path: 'js/y.js', text: "dispatch('evidence:ready')" }], tax), []);
+  for (const [k, why] of Object.entries(NOT_TERMS)) assert.ok(why.length > 10 && !termDimensions(tax).has(k), k);
+  const real = consumerFiles().map((p) => ({ path: p, text: readFileSync(p, 'utf8') }));
+  assert.ok(real.some((f) => /js[\\/]pyramid\.js$/.test(f.path)) && real.some((f) => /agent[\\/]health[\\/]knowledge\.mjs$/.test(f.path)), 'the scan reaches js/ and agent/');
+  assert.deepEqual(danglingTermLiterals(real, tax), [], 'no reader on this tree hard-codes a term the vocabulary lacks');
+});
+
+test('SE9 · an agent cannot write a sources.json field the contract silently admits', () => {
+  /* agent/policy/governance/grants.jsonl allowlists fields on data/sources.json
+     for limited autonomy. Each must be either in the accepted shape or one of
+     the fields tools/source-contract.mjs refuses BY NAME — never a third case
+     where an autonomous write would be undeclared and unexplained. */
+  const accepted = new Set(Object.keys(seContract().datasets.sources.paths).filter((p) => p.startsWith('sources.sources[].')).map((p) => p.split('.')[2].replace(/\[\]$/, '')));
+  const lines = readFileSync(join(ROOT, 'agent', 'policy', 'governance', 'grants.jsonl'), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
+  const fields = lines.flatMap((g) => g.field_allowlist?.['data/sources.json'] ?? []);
+  assert.ok(fields.length, 'the grant allowlists fields on data/sources.json');
+  for (const f of fields) assert.ok(accepted.has(f) || ABSENT_BY_DESIGN.includes(f), `${f}: allowlisted for an agent, neither accepted nor refused by name`);
+});
+
+test('SE10 · i18n-audit.mjs refuses an overlay key whose record is gone, though all three overlays still agree', () => {
+  const dir = scratch('overlay');
+  try {
+    for (const p of readdirSync(ROOT).filter((f) => f.endsWith('.html'))) cpSync(join(ROOT, p), join(dir, p));
+    for (const d of ['i18n', 'js', 'data']) cpSync(join(ROOT, d), join(dir, d), { recursive: true });
+    cpSync(join(ROOT, 'app.js'), join(dir, 'app.js'));
+    assert.equal(runValidator('i18n-audit.mjs', [], dir).exit, 0, 'the control passes');
+    const p = join(dir, 'data', 'timeline.json');
+    writeFileSync(p, readFileSync(p, 'utf8').replace('"id": "tl-pld-2026-12-09-application"', '"id": "tl-pld-2026-12-09-applied"'));
+    const r = runValidator('i18n-audit.mjs', [], dir);
+    assert.equal(r.exit, 1);
+    assert.match(r.out, /"tl-pld-2026-12-09-application\.[a-z_]+": "tl-pld-2026-12-09-application" is no instrument, timeline event or taxonomy term in data\//);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('SE11 · a form the repository decided to keep accepting is in the accepted shape, though no record uses it today', () => {
+  /* Inference sees only the records. Y1 holds validate.mjs to accepting the v1 forms (a bare source id, a string exemption, a
+     reference without `for`); the first acceptance, inferred from data that uses only v2 forms, refused them. ADMITTED carries
+     each such decision into every `accept`, and this holds the lock to it. */
+  const c = seContract();
+  for (const [n, a] of Object.entries(ADMITTED)) {
+    assert.match(a.decision, /§|M-\d+/, `${n}: an admitted form names its decision`);
+    for (const [p, spec] of Object.entries(a.paths)) {
+      const got = c.datasets[n].paths[p];
+      assert.ok(got, `${n} ${p} is in the accepted shape`);
+      for (const t of spec.types) assert.ok(got.types.includes(t), `${n} ${p} admits ${t}`);
+      if (spec.required === false) assert.equal(got.required, false, `${n} ${p} is optional`);
+    }
+  }
+  const db = seDb();
+  const r = db.applicability.rules[0];
+  r.sources.push('src-eurlex-gdpr'); r.exemptions.push('A v1 string exemption.'); delete r.sources[0].for; r.sources[0].locator = null;
+  db.instruments.relationships[0].sources.push('src-eurlex-gdpr');
+  assert.deepEqual(conformance(db, c), []);
+});

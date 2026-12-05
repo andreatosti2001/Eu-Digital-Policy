@@ -35,7 +35,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { defineMetric, measured, unmeasurable } from './model.mjs';
-import { openBacklog } from '../../js/evidence-model.js';
+import { openBacklog, CLAIM_KINDS } from '../../js/evidence-model.js';
 import { proseCopies } from '../../tools/prose-homes.mjs';
 import {
   claimsOf, sourcesOf, instrumentsOf, relationshipsOf, institutionsOf,
@@ -51,7 +51,14 @@ const CITES = (s) => s.supports === 'supports:direct' || s.supports === 'support
  *  by definition unverified and the dataset says so in its own note. */
 const SELF_SOURCE = 'src-brief-original';
 
-const ARGUMENT_TYPES = ['claim-type:interpretation', 'claim-type:critique', 'claim-type:prediction'];
+/* Derived from the one table of claim kinds, not listed: until 5 Dec 2026
+   this was a hand-written list naming a `prediction` type the vocabulary has
+   never had, so a forecast claim — the third argument kind — would have been
+   counted here as a fact. None existed, so no figure moved; the next one
+   would have. tools/validate.mjs now fails a term literal that resolves to
+   nothing (tools/data-contract.mjs danglingTermLiterals). */
+const ARGUMENT_TYPES = Object.entries(CLAIM_KINDS)
+  .filter(([, k]) => k.family === 'argument').map(([kind]) => `claim-type:${kind}`);
 
 export const KNOWLEDGE_METRICS = [
 
@@ -452,7 +459,7 @@ export const KNOWLEDGE_METRICS = [
     source: 'data/claims.json, data/taxonomy.json (claim_type)',
     calculation: 'Claims whose type is a fact-family claim_type and which have no source entry with supports:direct or supports:partial pointing at anything other than src-brief-original.',
     frequency: 'per_commit',
-    interpretation: 'This is the single highest-consequence number in this domain. A claim TYPED as a fact renders as law on the site; one whose evidence is context or self-reference is a statement about EU law resting on nothing a reader could check. Argument-family claims — interpretation, critique, prediction — are excluded deliberately: they are not gradeable by sourcing, and the Knowledge Architect role exists partly to keep that boundary.',
+    interpretation: 'This is the single highest-consequence number in this domain. A claim TYPED as a fact renders as law on the site; one whose evidence is context or self-reference is a statement about EU law resting on nothing a reader could check. Argument-family claims — interpretation, critique, forecast — are excluded deliberately: they are not gradeable by sourcing, and the Knowledge Architect role exists partly to keep that boundary.',
     limitations: 'It checks the SHAPE of the evidence, not what the source says. A claim typed as a fact with a tier:1 primary source that does not actually support it passes this check and is exactly as wrong. Nothing in this repository has opened a source document; agent/verifier/ is the role that would, and it produces proposals rather than checks.',
     visibility: 'public',
     direction: 'lower_is_better',

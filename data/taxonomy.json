@@ -1,5 +1,5 @@
 {
-  "$schema_version": "1.0.0",
+  "$schema_version": "1.1.0",
   "$description": "Controlled vocabularies. Every enum-valued field in every other dataset resolves to a term here. IDs are namespaced <dimension>:<slug> and are never renamed.",
   "$last_verified": "2026-08-27",
   "actor": [
