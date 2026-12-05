@@ -226,7 +226,7 @@ governance change, and this session does not make those.
 `agent/proposals/governance/` — six modules, a README, **45 tests**.
 
 **The records are not on the inter-agent bus, and `contract` is `null`.** The eighteen
-contracts in `agent/schemas/` are for records that pass between agents; a governance proposal
+contracts in `agent/schemas/` (nineteen since 5 Dec 2026) are for records that pass between agents; a governance proposal
 passes from this module to a person. Registering a nineteenth to carry it would have put a
 governance record on the agent-to-agent bus and changed the gate every other record goes
 through — a `schema_change`, a category no policy may ever automate. **The cost is real and
@@ -250,7 +250,9 @@ can apply one is that reservation on the honour system.
 ## 6 · Two live drifts, found and deliberately not fixed
 
 **`agent/schemas/cli.mjs:28` prints `FOURTEEN CONTRACTS` and the registry holds eighteen.** The
-banner is printed immediately above the list it disagrees with.
+banner is printed immediately above the list it disagrees with. *(5 Dec 2026: the registry holds
+nineteen since Track M automation S1 added `DocumentSnapshot`; the banner was left as it is, and the
+measure still reads `drifted`.)*
 
 **And the SESSION 26 handover records the boundary scan at 225 files under `agent/` where
 every SESSION 26 commit holds 226.** This one was not looked for: it surfaced while re-running

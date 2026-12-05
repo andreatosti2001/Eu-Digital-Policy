@@ -84,7 +84,7 @@ export function toJsonSchema(name) {
   };
 }
 
-/** All eighteen, keyed by name. */
+/** All nineteen, keyed by name. */
 export function allJsonSchemas() {
   return Object.fromEntries(CONTRACT_LIST.map((c) => [c.name, toJsonSchema(c.name)]));
 }

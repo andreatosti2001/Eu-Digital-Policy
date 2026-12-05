@@ -9,7 +9,7 @@
 
    What it holds down, in the order the contract layer would fail:
 
-     · the eighteen contracts exist, are documented, and carry the
+     · the nineteen contracts exist, are documented, and carry the
        envelope the session specified
      · every substantive proposal carries all twelve required fields
      · the vocabularies are the site's and the observability
@@ -60,9 +60,9 @@ function refuses(record, fragment) {
   );
 }
 
-/* -------------------------------------------------------- the eighteen */
+/* -------------------------------------------------------- the nineteen */
 
-test('the eighteen contracts the sessions named all exist', () => {
+test('the nineteen contracts the sessions named all exist', () => {
   const required = [
     'SourceCandidate', 'VerificationRecord', 'ClaimEvidence', 'ChangeRecord', 'DataGap',
     'ArchitectureProposal', 'EditorialProposal', 'UXProposal', 'ImplementationProposal',
@@ -80,9 +80,13 @@ test('the eighteen contracts the sessions named all exist', () => {
        is about EVIDENCE: a concept the model has no place for, not a
        value that exists and is unsupported. */
     'KnowledgeGap',
+    /* Track M automation S1 (5 Dec 2026). DocumentSnapshot is one
+       retrieval from the Publications Office as it happened — never
+       a reading of the text, never "unchanged", never truncated. */
+    'DocumentSnapshot',
   ];
   assert.deepEqual(CONTRACT_NAMES, required);
-  assert.equal(CONTRACT_LIST.length, 18);
+  assert.equal(CONTRACT_LIST.length, 19);
 });
 
 test('every field of every contract is documented and epistemically typed', () => {
@@ -127,7 +131,7 @@ test('every substantive proposal carries all twelve required fields', () => {
 });
 
 test('a contract name is unique and every contract has a fixture', () => {
-  assert.equal(new Set(CONTRACT_NAMES).size, 18);
+  assert.equal(new Set(CONTRACT_NAMES).size, 19);
   for (const name of CONTRACT_NAMES) assert.ok(typeof FIXTURES[name] === 'function', `${name} has no fixture`);
   assert.deepEqual(Object.keys(FIXTURES).sort(), [...CONTRACT_NAMES].sort());
 });

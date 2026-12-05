@@ -30,7 +30,7 @@ binding constraints, then what `docs/README.md` §2 lists for the task's domain,
 | `docs/PROJECT-CONTEXT.md` | What the project is; the seven governing principles |
 | `docs/CURRENT-ARCHITECTURE.md` | Rendering model, module topology, dependency map, tooling baseline |
 | `docs/AI-SAFE-BOUNDARIES.md` | Green / amber / red tiers; the absolute prohibitions |
-| `docs/AGENT-CONTRACTS.md` | The eighteen inter-agent contracts and the gate no record bypasses |
+| `docs/AGENT-CONTRACTS.md` | The nineteen inter-agent contracts and the gate no record bypasses |
 | `docs/OBSERVABILITY.md` | The trace model every agent run is instrumented through |
 | `docs/SOURCE-SCOUT.md` · `docs/LEGAL-VERIFIER.md` · `docs/VERIFICATION-INTEGRATION.md` · `docs/CHANGE-DETECTOR.md` · `docs/DATA-DEPTH.md` · `docs/GAP-PROPOSALS.md` · `docs/KNOWLEDGE-ARCHITECTURE.md` · `docs/EDITORIAL-AGENT.md` · `docs/UX-AUDIT.md` · `docs/IMPLEMENTATION-QA.md` · `docs/HEALTH-MONITOR.md` | The eleven agents that exist, what each refuses, and what none of them may do |
 | `docs/BROWSER-QA.md` · `docs/HEALTH-MONITOR.md` | The browser regression suite and the three health domains — what each measures, and what neither can see |
@@ -214,6 +214,7 @@ The agent layer has its own suites, and a change to `agent/` runs these as well:
 node --test agent/schemas/selftest.mjs         # the contracts
 node --test agent/scout/selftest.mjs           # Agent 1
 node --test agent/scout/schedule/selftest.mjs
+node --test agent/cellar/selftest.mjs          # Track M S1, the Cellar connector, against a scripted Publications Office
 node --test agent/verifier/selftest.mjs        # Agent 2
 node --test agent/integrate/selftest.mjs       # the adapter, against the real data/
 node --test agent/detector/selftest.mjs        # Agent 3, against the real data/

@@ -5,7 +5,7 @@
 **Agent 4, built in SESSION 11.** What important legal and regulatory knowledge is missing
 from the current structured representation.
 
-**Read with:** `docs/AGENT-CONTRACTS.md` (the eighteen contracts), `docs/AI-SAFE-BOUNDARIES.md`
+**Read with:** `docs/AGENT-CONTRACTS.md` (the contracts), `docs/AI-SAFE-BOUNDARIES.md`
 (the tiers), `docs/DATA-GOVERNANCE.md` (one home per fact), `docs/AGENT-ROLES.md` §4 (the Data
 Depth role, and why structural change is never Class B).
 

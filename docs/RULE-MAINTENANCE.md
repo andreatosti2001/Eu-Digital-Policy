@@ -66,10 +66,14 @@ is prose: nothing reads it.
 | **Action** | Query the Publications Office's SPARQL endpoint (`https://publications.europa.eu/webapi/rdf/sparql`, as recorded in the prompts of `docs/prompts/v2-session-7.md` and `v2-session-8.md`) for each CELEX read: the acts that *amend* or *repeal* it, the *corrigenda* and which have an English expression, the dates of entry into force, and proposals to amend. Read what an amending act changes in the cited Articles before deciding it matters; the practice has been to read a corrigendum's English expression and to record which corrigenda have none. **A proposal is not law**: the practice has been to list one and not read it into a rule (`docs/HANDOVER.md`, the Session 16 report). |
 | **Level** | *machine check*: none (a fetch is a network act, `docs/PHASE-4-SETUP.md` §3). *human attestation*: "queried on D; N amending acts; M corrigenda" — today in prose in the roadmap §8 row and the `verification_note`. *human authorship*: what an amendment or a corrigendum means for the rule. |
 | **Trace** | The roadmap §8 row and the `verification_note`. The query text is kept below this table (roadmap §8, v2 Session 21, premise 3); **no answer is kept**: a later reader has the sentence, not the response. |
-| **What no check sees** | **Everything.** No tool in this repository makes a network request, so nothing establishes that the query was run, what it returned, or that it was run at all (`docs/AUDIT-2026-09-01.md` F-12). Whether Cellar is reachable depends on the environment: it was in some sessions and not in others (`docs/HANDOVER.md`, Session 18). When it is not, or when any text the rule cites could not be read, **nothing in `data/` changes**: `last_verified` stays where it is and the published `verification_note` does not record the failure; the roadmap §8 row and the `docs/HANDOVER.md` report say what could not be read, and the prompt or finding stays open (roadmap §8, v2 Session 21, premise 1). Do not close the prompt on a reading that could not be made. |
+| **What no check sees** | **Everything.** No tool in this repository makes a network request, so nothing establishes that the query was run, what it returned, or that it was run at all (`docs/AUDIT-2026-09-01.md` F-12). Whether Cellar is reachable depends on the environment: it was in some sessions and not in others (`docs/HANDOVER.md`, Session 18). *5 Dec 2026: «no tool in this repository makes a network request» stopped being true of this step when `agent/cellar/` was built; what it requests is recorded only in git-ignored records, so the rest of this cell stands.* When it is not, or when any text the rule cites could not be read, **nothing in `data/` changes**: `last_verified` stays where it is and the published `verification_note` does not record the failure; the roadmap §8 row and the `docs/HANDOVER.md` report say what could not be read, and the prompt or finding stays open (roadmap §8, v2 Session 21, premise 1). Do not close the prompt on a reading that could not be made. |
 
 **The query, as a text a person copies and runs** (roadmap §8, v2 Session 21, premise 3). No tool in this repository runs
-it; it is not a command and not a check. Replace the CELEX, and send it to the endpoint above as the form field `query`
+it; it is not a command and not a check. *(5 Dec 2026, Track M automation S1: «no tool runs it» is no longer true.
+`agent/cellar/sparql.mjs` holds this text as the template `relations-v1` — its suite holds the two equal byte for byte — and
+`node agent/cellar/cli.mjs --live --celex <CELEX>` sends it, recording the answer as a `DocumentSnapshot` in the git-ignored
+`agent/records/`. It is still not a check: nothing compares an answer with `data/` or fails on one (S3's), and a person still
+copies and runs it wherever the connector is not used. `docs/CELLAR-CONNECTOR.md` §5.)* Replace the CELEX, and send it to the endpoint above as the form field `query`
 with `Accept: text/csv`. It asks only for the acts that amend, repeal or correct one CELEX; entry-into-force dates, the
 language expressions of a corrigendum and proposals to amend are asked separately. **Last run 4 Nov 2026** (v2 Session
 21), HTTP 200: for `32016R0679` it returned three corrigenda — `32016R0679R(01)` 2016-11-22, `32016R0679R(02)`
@@ -88,7 +92,8 @@ SELECT DISTINCT ?rel ?celex ?date WHERE {
 ```
 
 **Which corrigenda have an English expression** — the same kind of text, copied and run by a person, no tool runs it
-(roadmap §8, v2 Session 21). One row per corrigendum of the CELEX, with the number of its English expressions (0 means
+(roadmap §8, v2 Session 21). *(5 Dec 2026: the template `corrigenda-eng-v1` of the same module runs it; the note above holds
+for it too.)* One row per corrigendum of the CELEX, with the number of its English expressions (0 means
 none). Last run 4 Nov 2026 on 32022L2555, 32024R2847, 32024R1689, 32016R0679, 32022R2065 and 32022R1925.
 
 ```sparql

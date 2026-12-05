@@ -30,7 +30,7 @@ Columns, fixed for a tool (D3, `tools/docs-check.mjs`): **document**; **domain**
 | `CLAUDE.md` | docs | entry | active | normative | points to `AGENTS.md` |  |
 | `docs/AGENTS-ENTRY-MOVES.md` | docs | design | closed | canonical | the moves out of `AGENTS.md` in D4 (D4.1), as of 26 Nov 2026 | Final checkpoint of the documentation session D4 |
 | `docs/RECORDS-MAP.md` | docs | design | closed | canonical | the map of the closed records and their references in D6 (D6.1), a snapshot of `e3b7e28` | Final checkpoint of the documentation session D6 |
-| `docs/AGENT-CONTRACTS.md` | agents | policy | active | normative | the eighteen contracts |  |
+| `docs/AGENT-CONTRACTS.md` | agents | policy | active | normative | the nineteen contracts |  |
 | `docs/AGENT-ROLES.md` | agents | policy | active | normative | the ten agent roles |  |
 | `docs/AGENT-RUNBOOK.md` | agents | spec | active | reference | how the Scout is scheduled and run |  |
 | `docs/AI-SAFE-BOUNDARIES.md` | evidence | policy | active | normative | the tiers and the absolute prohibitions | §0 and §3 are read always |
@@ -53,6 +53,7 @@ Columns, fixed for a tool (D3, `tools/docs-check.mjs`): **document**; **domain**
 | `docs/BRIEF-v2.md` | decisions | policy | active | normative | the BRIEF v2.0, binding on every v2 session | its header sits above the provenance comment, outside the verbatim text («After D2: the standard header on `docs/BRIEF-v2.md`») |
 | `docs/BROWSER-QA.md` | frontend | spec | active | reference | points to `agent/browser/` |  |
 | `docs/CHANGE-DETECTOR.md` | agents | spec | active | reference | points to the code of Agent 3 |  |
+| `docs/CELLAR-CONNECTOR.md` | agents | spec | active | reference | points to the code of the Cellar connector, `agent/cellar/`, and the contract `DocumentSnapshot` | written by Track M automation S1 («The scope of the Track M automation session S1») |
 | `docs/CONTENT-FRESHNESS-POLICY.md` | evidence | policy | active | normative | when content is stale |  |
 | `docs/CONTINUOUS-IMPROVEMENT.md` | agents | spec | active | reference | points to `agent/improve/`: the improvement loop and its first run | declares itself binding and says the code governs; reference by «D2, D2.2 question 2: the authority of `docs/CONTINUOUS-IMPROVEMENT.md`» |
 | `docs/CONTROL-ROOM.md` | control-room | spec | active | normative | what `.control-room/` is; §12, what it may never do | declares itself binding; §5 is read by `.control-room/selftest.mjs` |
@@ -140,7 +141,8 @@ Columns, fixed for a tool (D3, `tools/docs-check.mjs`): **document**; **domain**
 | `docs/prompts/v2-stage-1-operational-closure.md` | decisions | prompt | closed | canonical | the session's instructions | scope «The scope of Stage 1 (Phase 4's operational closure)» → closed by «Stage 1 concluded: the release gate judged a change that cites a signed human decision, in Actions, and passed» |
 | `docs/prompts/v2-track-m-eidas2-milestone.md` | rules | prompt | closed | canonical | the session's instructions | scope «The scope of the Track M session (eidas2 milestone)» → closed by «Final checkpoint of the Track M session (eidas2 milestone)» |
 | `docs/prompts/v2-track-m-rules-round-2027-02.md` | rules | prompt | active | canonical | the session's instructions | no scope row: not yet run (before 16–17 Feb 2027) |
-| `docs/prompts/v2-track-m-automation-s1.md` | agents | prompt | active | canonical | the session's instructions | no scope row: not yet run (after the author's review of `docs/TRACK-M-AUTOMATION-ARCHITECTURE.md`) |
+| `docs/prompts/v2-track-m-automation-s1.md` | agents | prompt | closed | canonical | the session's instructions | scope «The scope of the Track M automation session S1» → closed by «Final checkpoint of the Track M automation session S1» |
+| `docs/prompts/v2-track-m-automation-s2.md` | agents | prompt | active | canonical | the session's instructions | no scope row: not yet run (after the author approves S2) |
 | `docs/prompts/v2-trials-network-map-phone.md` | frontend | prompt | closed | canonical | the session's instructions | scope «The scope of the network-map trials session» → closed by «Final checkpoint of the network-map trials session» |
 | `docs/prompts/v2-v2c-03-05-arrays.md` | evidence | prompt | closed | canonical | the session's instructions | scope «The scope of the V2C-03…05 session» → closed by «Final checkpoint of the V2C-03…05 session» |
 | `docs/prompts/v2-v2c-12-v1-relationships.md` | evidence | prompt | closed | canonical | the session's instructions | scope «The scope of the V2C-12 session» → closed by «Final checkpoint of the V2C-12 session» |
@@ -168,7 +170,7 @@ Columns, fixed for a tool (D3, `tools/docs-check.mjs`): **document**; **domain**
 | `docs/SKILL-MAP.md` | agents | spec | active | reference | the skills in `.agents/skills/` |  |
 | `docs/SOURCE-POLICY.md` | evidence | policy | active | normative | what may be cited |  |
 | `docs/SOURCE-SCOUT.md` | agents | spec | active | reference | points to the code of Agent 1 |  |
-| `docs/TRACK-M-AUTOMATION-ARCHITECTURE.md` | agents | design | active | canonical | the proposed architecture of Track M automation and its six sessions | scope «The scope of the Track M automation audit (Session 0)»; awaiting the author's review |
+| `docs/TRACK-M-AUTOMATION-ARCHITECTURE.md` | agents | design | active | canonical | the proposed architecture of Track M automation and its six sessions | scope «The scope of the Track M automation audit (Session 0)»; awaiting the author's review (S1 alone approved, «The scope of the Track M automation session S1») |
 | `docs/TRACK-M-EIDAS2-READING.md` | rules | reading | closed | canonical | Track M, `eidas2`, 23 Nov 2026 | Final checkpoint of the Track M session (eidas2 milestone) |
 | `docs/UX-AUDIT.md` | agents | spec | active | reference | points to the code of Agent 8 |  |
 | `docs/V2-CLOSURE.md` | decisions | audit | closed | canonical | the v2 measured against the brief, 28 Oct 2026 | The checkpoint of v2 Session 11 = the closing gate of v2 |
@@ -213,11 +215,11 @@ names documents, not what is true in them: where a reference document disagrees 
 
 Recounted from the table, not written to be believed; D3's check derives them again and fails if they differ.
 
-- **documents:** 157
-- **domain:** agents 28 · control-room 4 · decisions 22 · docs 20 · evidence 44 · frontend 15 · i18n 3 · publishing 5 · rules 16
-- **kind:** account 1 · archive 3 · audit 15 · catalogue 2 · design 6 · entry 2 · generated 3 · handover 1 · plan 9 · policy 12 · prompt 57 · reading 12 · run 5 · spec 29
-- **lifecycle:** active 66 · closed 87 · historical 3 · uncertain 1
-- **authority:** canonical 113 · normative 16 · reference 28
+- **documents:** 159
+- **domain:** agents 30 · control-room 4 · decisions 22 · docs 20 · evidence 44 · frontend 15 · i18n 3 · publishing 5 · rules 16
+- **kind:** account 1 · archive 3 · audit 15 · catalogue 2 · design 6 · entry 2 · generated 3 · handover 1 · plan 9 · policy 12 · prompt 58 · reading 12 · run 5 · spec 30
+- **lifecycle:** active 67 · closed 88 · historical 3 · uncertain 1
+- **authority:** canonical 114 · normative 16 · reference 29
 
 ## 5 · What this catalogue does not establish
 

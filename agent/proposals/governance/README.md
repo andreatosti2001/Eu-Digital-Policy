@@ -47,7 +47,7 @@ person had to say more than once.
 ## 3 · Three design decisions worth disagreeing with
 
 **These records are not on the inter-agent bus, and `contract` is `null`.** The eighteen
-contracts in `agent/schemas/` are for records that pass between agents. A governance proposal
+contracts in `agent/schemas/` (nineteen since 5 Dec 2026, `DocumentSnapshot`) are for records that pass between agents. A governance proposal
 passes from this module to a person and nowhere else. Registering a nineteenth contract to
 carry it would have put a governance record on the agent-to-agent bus and changed the gate
 every other record goes through — a schema change, which is a category no policy may ever

@@ -319,7 +319,7 @@ export const DISPATCHABLE = Object.freeze(AGENT_NAMES.filter((a) => CAPABILITIES
    shipped. */
 for (const c of Object.values(CAPABILITIES)) {
   for (const name of c.produces) {
-    if (!CONTRACT_NAMES.includes(name)) throw new Error(`capability register: "${c.agent}" claims to produce "${name}", which is not one of the eighteen contracts`);
+    if (!CONTRACT_NAMES.includes(name)) throw new Error(`capability register: "${c.agent}" claims to produce "${name}", which is not one of the registered contracts`);
   }
   if (!AUTONOMY_CLASSES.includes(c.autonomy_ceiling)) throw new Error(`capability register: "${c.agent}" has autonomy ceiling "${c.autonomy_ceiling}"`);
   if (c.may_decide && c.dispatchable) throw new Error(`capability register: "${c.agent}" is dispatchable AND may decide. No agent may approve; a decision is attributable to a person.`);
