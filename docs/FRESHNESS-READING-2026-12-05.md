@@ -137,9 +137,13 @@ listed by `tools/freshness.mjs` and `tools/evidence-audit.mjs`.
 | `node tools/evidence-audit.mjs` | exit 0 · 0 errors · 11 warnings, identical in kind and number |
 | `node tools/docs-check.mjs` | 0 errors · 4 warnings, the same 4 as on `HEAD` without this file (28 warnings were counted earlier on the shallow clone; the clone was unshallowed during the session) |
 | `node tools/commit-evidence.mjs origin/main HEAD` | every commit complies |
-| the agent suites, `.control-room/`, `tools/selftest.mjs`, `agent/schemas/cli.mjs check` | see `docs/HANDOVER.md`, the entry of 5 Dec 2026 |
+| `node --test tools/selftest.mjs` | 201 · 0 fail |
+| the 25 agent suites and `.control-room/` | 1308 tests · 0 fail · 1 skipped (`.control-room/`). `agent/proposals/governance` failed 5 on the shallow clone and passed 46/46 after `git fetch --unshallow`: it reads the real history |
+| `node --test tools/docs-check-selftest.mjs` · `node agent/schemas/cli.mjs check` | 31 · 0 fail · 18 of 18 contracts satisfiable |
+| `node agent/browser/cli.mjs --require-browser` (the pages served locally, in Chromium) | 408 pass · 0 fail · 2 undecidable (one in accessibility, one on the home page) |
+| `node agent/implement/cli.mjs check --as-of 2026-12-05` | verdict pass, exit 0 |
 
-**Not run:** the browser suite against a served site, the adversarial gate, `agent/release` dispatch, any deploy. `freshness` exit 0
+**Not run:** the adversarial gate, `agent/release` dispatch, any deploy. `freshness` exit 0
 is not evidence of currency; neither is anything above.
 
 ## 8. Residual risks
