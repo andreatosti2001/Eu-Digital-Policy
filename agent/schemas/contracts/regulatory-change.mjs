@@ -68,6 +68,7 @@ import { defineContract } from '../define.mjs';
 import {
   REGULATORY_CHANGE_KINDS, MATERIALITY_LEVELS, MATERIALITY_RANK,
   AUTONOMY_CLASSES, AUTONOMY_RANK, LEGAL_ENTITY_KINDS,
+  SNAPSHOT_COMPARISONS, ARTICLE_CHANGES,
 } from '../types.mjs';
 
 /** Kinds that assert an act reached a state. Each one says something
@@ -102,6 +103,20 @@ export const RegulatoryChange = defineContract({
       bytes_changed: F.bool('Whether the document itself changed. Null where there is no earlier checksum to compare against — which is an absence, and is never reported as "unchanged".', { nullable: true }),
       /* 5 Dec 2026, Track M S2: «This repository stores no document bodies» became «This detector reads no stored document body»: agent/snapshots/ now keeps Cellar's bytes in a git-ignored store, which the detector does not read (S3). Text only. */
       note: F.string('What the comparison could and could not establish. This detector reads no stored document body, so a byte difference says THAT a document changed and never WHERE.', { nullable: true }),
+
+      /* Track M automation S3 (5 Dec 2026), approved by the author with `comparison`
+         (docs/ROADMAP-v2.md §8, «Track M automation S3: the RegulatoryChange.source_snapshot
+         extension»). Null on a detection built from a VerificationRecord; filled from S2's
+         diff (agent/snapshots/diff.mjs) on one built from the snapshot store. */
+      previous_snapshot_id: F.id('The DocumentSnapshot of the earlier check in the snapshot store (agent/snapshots/), where there is one. Null where this detection was not built from the store, or the store held no earlier check.', { nullable: true }),
+      current_snapshot_id: F.id('The DocumentSnapshot of the check this detection was built from, in the snapshot store. Null where this detection was not built from the store.', { nullable: true }),
+      comparison: F.enum(SNAPSHOT_COMPARISONS, 'The outcome of S2\'s diff of the two snapshots (docs/SNAPSHOT-STORE.md §5), carried as the diff gave it. Null where this detection was not built from the store. It is what tells a null article_changes that means «not located» from one that means «not compared».', { nullable: true }),
+      article_changes: F.array(F.object({
+        article: F.string('The Article\'s key in the extractor\'s index — a position in the markup (`art_5`, `legacy:5`), never an article number asserted as a legal fact.'),
+        change: F.enum(ARTICLE_CHANGES, 'added, removed, or its normalised text differs.'),
+        before_sha256: F.string('SHA-256 of the Article\'s normalised text in the earlier snapshot; null where it was added.', { nullable: true }),
+        after_sha256: F.string('SHA-256 of the Article\'s normalised text in the later snapshot; null where it was removed.', { nullable: true }),
+      }, 'One Article that moved.'), 'The Articles whose normalised text moved, as S2\'s diff listed them. NULL WHERE NOT LOCATED: a text_changed_not_located has no list, and an empty list would say «no Article moved», which nobody established.', { nullable: true }),
     }, 'The previous snapshot of the source, where one exists. Null where this detection compares a document against the corpus rather than against an earlier reading of itself.', { nullable: true, epistemic: 'factual' }),
 
     /* ---- what it costs, and how sure ---- */
@@ -170,6 +185,19 @@ export const RegulatoryChange = defineContract({
     (r) => (r.source_snapshot && r.source_snapshot.bytes_changed === false
       && (!r.source_snapshot.previous_checksum || !r.source_snapshot.current_checksum)
       ? ['source_snapshot says bytes_changed is false with a checksum missing on one side: nothing was compared, and an absence of comparison is not a finding of no change']
+      : []),
+
+    /* ---- the snapshot store's comparison (Track M S3, 5 Dec 2026; §8 «Track M
+            automation S3: the RegulatoryChange.source_snapshot extension») ---- */
+
+    (r) => (r.source_snapshot?.comparison === 'metadata_only' && (r.source_snapshot.article_changes ?? []).length > 0
+      ? ['source_snapshot.comparison is "metadata_only" with Article changes listed: metadata_only means the normalised text of the whole body did not move, so no Article\'s text can have']
+      : []),
+    (r) => (r.source_snapshot?.comparison === 'text_changed_not_located' && r.source_snapshot.article_changes !== null
+      ? ['source_snapshot.comparison is "text_changed_not_located" and article_changes is not null: the Articles could not be compared, and a list — an empty one above all — would say which moved or that none did, which nobody established']
+      : []),
+    (r) => (r.source_snapshot && r.source_snapshot.comparison !== null && r.source_snapshot.comparison !== undefined && !r.source_snapshot.current_snapshot_id
+      ? ['source_snapshot.comparison is set with no current_snapshot_id: a comparison of snapshots names the snapshot it was made on']
       : []),
 
     /* ---- materiality, and the two things it turns on ---- */

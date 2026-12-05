@@ -1134,6 +1134,60 @@ test('RegulatoryChange: a detection carries no edit', () => {
   assert.ok(!('autonomy_class' in c.forbidden), 'it does carry an autonomy class — the brief requires one and validate.mjs checks it');
 });
 
+/* Track M automation S3 (5 Dec 2026): the source_snapshot extension the author approved with
+   `comparison` (docs/ROADMAP-v2.md §8, «Track M automation S3: the RegulatoryChange.source_snapshot
+   extension»), and its two rules. */
+test('RegulatoryChange S3: the four snapshot fields, null from a VerificationRecord, filled from the store', () => {
+  const r = fx('RegulatoryChange');
+  for (const k of ['previous_snapshot_id', 'current_snapshot_id', 'comparison', 'article_changes']) {
+    assert.ok(k in r.source_snapshot, `the fixture carries ${k}`);
+    assert.equal(r.source_snapshot[k], null);
+  }
+  assert.deepEqual(V(r), []);
+  const f = fx('RegulatoryChange');
+  Object.assign(f.source_snapshot, {
+    previous_snapshot_id: 'snap-aaaaaaaaaaaa-00000r0001-eng-xhtml',
+    current_snapshot_id: 'snap-bbbbbbbbbbbb-00000r0001-eng-xhtml',
+    comparison: 'text_changed',
+    article_changes: [{ article: 'art_1', change: 'text_changed', before_sha256: 'a'.repeat(64), after_sha256: 'b'.repeat(64) }],
+  });
+  assert.deepEqual(V(f), []);
+  const bad = fx('RegulatoryChange');
+  bad.source_snapshot.comparison = 'unchanged';
+  refuses(bad, 'source_snapshot.comparison');
+  const half = fx('RegulatoryChange');
+  half.source_snapshot.article_changes = [{ article: 'art_1', change: 'rewritten', before_sha256: null, after_sha256: null }];
+  refuses(half, 'article_changes[0].change');
+});
+
+test('RegulatoryChange S3: a metadata_only carries no Article change', () => {
+  const r = fx('RegulatoryChange');
+  Object.assign(r.source_snapshot, {
+    previous_snapshot_id: 'snap-aaaaaaaaaaaa-00000r0001-eng-xhtml', current_snapshot_id: 'snap-bbbbbbbbbbbb-00000r0001-eng-xhtml',
+    comparison: 'metadata_only', article_changes: [{ article: 'art_1', change: 'text_changed', before_sha256: 'a'.repeat(64), after_sha256: 'b'.repeat(64) }],
+  });
+  refuses(r, 'metadata_only means the normalised text of the whole body did not move');
+  r.source_snapshot.article_changes = [];
+  assert.deepEqual(V(r), [], 'an empty list on a metadata_only is what the diff gives, and it is admitted');
+});
+
+test('RegulatoryChange S3: a text_changed_not_located is never «no Article»', () => {
+  const r = fx('RegulatoryChange');
+  Object.assign(r.source_snapshot, {
+    previous_snapshot_id: 'snap-aaaaaaaaaaaa-00000r0001-eng-xhtml', current_snapshot_id: 'snap-bbbbbbbbbbbb-00000r0001-eng-xhtml',
+    comparison: 'text_changed_not_located', article_changes: [],
+  });
+  refuses(r, 'the Articles could not be compared');
+  r.source_snapshot.article_changes = null;
+  assert.deepEqual(V(r), []);
+});
+
+test('RegulatoryChange S3: a comparison names the snapshot it was made on', () => {
+  const r = fx('RegulatoryChange');
+  r.source_snapshot.comparison = 'rows_changed';
+  refuses(r, 'names the snapshot it was made on');
+});
+
 test('RegulatoryChange: a change with no side to it is not a change', () => {
   const r = fx('RegulatoryChange');
   r.old_value = null;

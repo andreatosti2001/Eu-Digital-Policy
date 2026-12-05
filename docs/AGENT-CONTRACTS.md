@@ -104,7 +104,12 @@ the same again.* *5 Dec 2026, Track M automation S1, recomputed the same way:
 **451 top-level fields — 1,479 nested — 113 forbidden fields and 177 rules
 across the nineteen.** The eighteen alone now give 425 / 1,402 / 105 / 169, so
 the figure above had gone stale again before `DocumentSnapshot` was added; it is
-kept as it was written.*
+kept as it was written.* *5 Dec 2026, Track M automation S3, recomputed the same
+way after `RegulatoryChange.source_snapshot` gained four fields and three rules
+(the extension the author approved with `comparison`, `docs/ROADMAP-v2.md` §8,
+«Track M automation S3: the `RegulatoryChange.source_snapshot` extension»):
+**451 top-level fields — 1,487 nested — 113 forbidden fields and 180 rules.** The
+S1 figure above was right for its tree and is kept as written.*
 
 **Amended in SESSION 05**, when the first real agent met them. `SourceCandidate`
 gained `authority_class`, `duplicate_candidate_ids` and `confidence`; `DataGap`
