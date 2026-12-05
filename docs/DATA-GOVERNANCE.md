@@ -141,7 +141,7 @@ patterns to follow (audit F-04, F-14):
 | Duplicate | Canonical | Guarded by |
 |---|---|---|
 | Part titles and deks: `data/brief.json` `parts[]` **and** the headings, tree and spine in `index.html` | neither is generated from the other — **the one second home of the brief's text left** (`docs/CURRENT-ARCHITECTURE.md` §8) | **nothing** keeps them together; `agent/health/` `knowledge.duplicate_facts` counts the pairs |
-| Footer + `<noscript>` × 7 pages | `tools/_footer.mjs` | `design-qa.mjs` (drift is an error) |
+| Footer + `<noscript>` × every hand-written page (seven when this row was written) | `tools/_footer.mjs` | `design-qa.mjs` (drift is an error) |
 | Grade counts in `README.md` prose | derived by `gradeTally()` | **nothing** |
 | "As of" date in README / footer | — | **nothing** |
 | The texts and Articles a rule's reading covered: `attestation.read` **and** the rule's `verification_note` in `data/applicability.json` (v2 Session 22, 4 Nov 2026; `docs/ATTESTATION-FORM.md` §2) | neither: the note is the reader's account, published on `applies.html`; the form is the checks' and is not shown (roadmap §8, v2 Session 22, questions 6 and 7) | `tools/attestation-audit.mjs` A-7, at the level of the **text** only: the note must name the CELEX of each tier-1 text in `read`. **Nothing compares the Articles.** No rule carries the form before Session 23 |
@@ -161,6 +161,13 @@ second home above. The masthead text it used to carry (`meta`, including the
 standfirst `tools/_review10.mjs` corrected in `index.html` only) was removed on
 30 Sep 2026 on the author's instruction: nothing read it, and the markup is what
 the reader sees. See `AUDIT-2026-09-01.md` F-04 for the provenance.
+
+*5 Dec 2026, a dated note (F-A6 of `docs/DATA-READINESS.md`; `docs/ROADMAP-v2.md` §8, «The scope of the
+documentation-alignment session (P2: …)»): «no module fetches it» stopped being true on 22 Oct 2026. Two pages
+load `brief.json` today — `datasets.html`, which shows it raw, and since 23 Nov 2026 `network.html`, which reads
+the parts' ids, kinds and numerals and prints no title or dek. Which page loads which dataset has one home,
+`docs/CURRENT-ARCHITECTURE.md` §5, checked against the code by `agent/detector/selftest.mjs`. The second home
+above is unchanged: no page renders a part's title or dek from `brief.json`.*
 
 The footer duplication is **deliberate and correct**: a non-affiliation
 statement that only appears when JavaScript runs is not a statement of

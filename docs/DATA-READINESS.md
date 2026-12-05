@@ -23,6 +23,25 @@ for a derivation either: where `js/` already derives something, this document na
 rule. Not a second home for the health register (`agent/health/model.mjs`, 44 metrics): where a dataset touches one of its
 metrics, the metric is named and not redefined.
 
+**5 Dec 2026 (a dated note; nothing below is rewritten).** Re-read against `main` `ce000a2` in the documentation-alignment
+session (`docs/ROADMAP-v2.md` §8, «The scope of the documentation-alignment session (P2: …)»). **Every figure in §1–§5.2 and
+in the «Measured on `06d5640`» rows of §8 is the measurement of 9 Nov 2026, not today's**, and it has gone stale as the
+paragraph above says it would: of the `RECORDS` line quoted in §1, instruments, provisions, relationships, sources, claims,
+timeline events and taxonomy terms have all moved since; «today» in §2–§5 means 9 Nov 2026. What is current lives elsewhere,
+and this document does not copy it:
+
+- **the record counts**: `node tools/validate.mjs`, its `RECORDS` line;
+- **whether each declared card holds MC-1…MC-15**: the same command, its `METRICS` line;
+- **the rules of the contract and of an amount's provenance**: the code named in §9 (`tools/metric-contract.mjs`,
+  `tools/fine-basis.mjs`), which this document does not restate;
+- **the cards' figures**: the computing functions, `js/pipeline.js` `finesFigure()` and `js/regulatory-model.js`
+  `instrumentsByStatus()`. No command prints them; that is a stated gap, not one filled here;
+- **which records are past their interval**: `node tools/freshness.mjs --as-of <date>`.
+
+What stays current in this document is what no command holds: the five states of §2, the cards' definitions (§5.1,
+§8.1–§8.3) and the reasons for each property of the contract (§6). F-A6 is corrected in `docs/DATA-GOVERNANCE.md` §5 by the
+same session; F-A8 (the README's grade counts) is unchanged, as the README's limitations are red tier.
+
 ---
 
 ## 1. How it was measured
