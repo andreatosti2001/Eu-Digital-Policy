@@ -324,6 +324,12 @@ map two ways and confirming the suite failed each time.
    a real document — every registered endpoint is refused by this environment's
    egress policy. The *corpus* side of every comparison is real; the document
    side is a fixture.
+   *5 Dec 2026 (a dated note; the words above stay as written):* the egress
+   refusal is no longer the operative cause (`docs/LEGAL-VERIFIER.md`, known
+   limitation 1, the note of the same date). The document side is still a
+   fixture because nothing runs the Verifier, and then this detector, on a
+   live Scout run's records; and §5 still holds: no earlier document bytes are
+   kept, so `bytes_changed` could only be `null` on a real run.
 2. **A checksum says that a document changed, never where.** No document bodies
    are stored, so a metadata-only finding cannot rule out a substantive change
    inside a document whose stated values happen to match. Carried as an open

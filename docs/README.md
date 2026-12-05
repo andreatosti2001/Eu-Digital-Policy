@@ -140,6 +140,7 @@ Columns, fixed for a tool (D3, `tools/docs-check.mjs`): **document**; **domain**
 | `docs/prompts/v2-stage-1-operational-closure.md` | decisions | prompt | closed | canonical | the session's instructions | scope «The scope of Stage 1 (Phase 4's operational closure)» → closed by «Stage 1 concluded: the release gate judged a change that cites a signed human decision, in Actions, and passed» |
 | `docs/prompts/v2-track-m-eidas2-milestone.md` | rules | prompt | closed | canonical | the session's instructions | scope «The scope of the Track M session (eidas2 milestone)» → closed by «Final checkpoint of the Track M session (eidas2 milestone)» |
 | `docs/prompts/v2-track-m-rules-round-2027-02.md` | rules | prompt | active | canonical | the session's instructions | no scope row: not yet run (before 16–17 Feb 2027) |
+| `docs/prompts/v2-track-m-automation-s1.md` | agents | prompt | active | canonical | the session's instructions | no scope row: not yet run (after the author's review of `docs/TRACK-M-AUTOMATION-ARCHITECTURE.md`) |
 | `docs/prompts/v2-trials-network-map-phone.md` | frontend | prompt | closed | canonical | the session's instructions | scope «The scope of the network-map trials session» → closed by «Final checkpoint of the network-map trials session» |
 | `docs/prompts/v2-v2c-03-05-arrays.md` | evidence | prompt | closed | canonical | the session's instructions | scope «The scope of the V2C-03…05 session» → closed by «Final checkpoint of the V2C-03…05 session» |
 | `docs/prompts/v2-v2c-12-v1-relationships.md` | evidence | prompt | closed | canonical | the session's instructions | scope «The scope of the V2C-12 session» → closed by «Final checkpoint of the V2C-12 session» |
@@ -167,6 +168,7 @@ Columns, fixed for a tool (D3, `tools/docs-check.mjs`): **document**; **domain**
 | `docs/SKILL-MAP.md` | agents | spec | active | reference | the skills in `.agents/skills/` |  |
 | `docs/SOURCE-POLICY.md` | evidence | policy | active | normative | what may be cited |  |
 | `docs/SOURCE-SCOUT.md` | agents | spec | active | reference | points to the code of Agent 1 |  |
+| `docs/TRACK-M-AUTOMATION-ARCHITECTURE.md` | agents | design | active | canonical | the proposed architecture of Track M automation and its six sessions | scope «The scope of the Track M automation audit (Session 0)»; awaiting the author's review |
 | `docs/TRACK-M-EIDAS2-READING.md` | rules | reading | closed | canonical | Track M, `eidas2`, 23 Nov 2026 | Final checkpoint of the Track M session (eidas2 milestone) |
 | `docs/UX-AUDIT.md` | agents | spec | active | reference | points to the code of Agent 8 |  |
 | `docs/V2-CLOSURE.md` | decisions | audit | closed | canonical | the v2 measured against the brief, 28 Oct 2026 | The checkpoint of v2 Session 11 = the closing gate of v2 |
@@ -211,11 +213,11 @@ names documents, not what is true in them: where a reference document disagrees 
 
 Recounted from the table, not written to be believed; D3's check derives them again and fails if they differ.
 
-- **documents:** 155
-- **domain:** agents 26 · control-room 4 · decisions 22 · docs 20 · evidence 44 · frontend 15 · i18n 3 · publishing 5 · rules 16
-- **kind:** account 1 · archive 3 · audit 15 · catalogue 2 · design 5 · entry 2 · generated 3 · handover 1 · plan 9 · policy 12 · prompt 56 · reading 12 · run 5 · spec 29
-- **lifecycle:** active 64 · closed 87 · historical 3 · uncertain 1
-- **authority:** canonical 111 · normative 16 · reference 28
+- **documents:** 157
+- **domain:** agents 28 · control-room 4 · decisions 22 · docs 20 · evidence 44 · frontend 15 · i18n 3 · publishing 5 · rules 16
+- **kind:** account 1 · archive 3 · audit 15 · catalogue 2 · design 6 · entry 2 · generated 3 · handover 1 · plan 9 · policy 12 · prompt 57 · reading 12 · run 5 · spec 29
+- **lifecycle:** active 66 · closed 87 · historical 3 · uncertain 1
+- **authority:** canonical 113 · normative 16 · reference 28
 
 ## 5 · What this catalogue does not establish
 

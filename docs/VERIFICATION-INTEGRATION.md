@@ -406,6 +406,10 @@ Recorded because the next session should know the suite earns its keep.
    environment's egress policy — so the fixtures are the only input this layer
    has ever met. The *corpus* it matches against is real; the verifications are
    not.
+   *5 Dec 2026 (a dated note; the words above stay as written):* the egress
+   refusal is no longer the operative cause (`docs/LEGAL-VERIFIER.md`, known
+   limitation 1, the note of the same date). This layer meets only fixtures
+   because no workflow chains a live Scout run through the Verifier to it.
 2. **Matching is English-only and lexical.** The stopword list is English, and
    `overlap` scores two French sentences on their punctuation. A corpus about EU
    law contains documents in twenty-three other languages. Named as a limitation
