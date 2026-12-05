@@ -704,7 +704,10 @@ export async function initHomeFigure(ix) {
     if (!('IntersectionObserver' in window)) { start(); return; }
     let inView = false;
     const tryStart = () => { if (inView && document.visibilityState === 'visible') start(); };
-    const io = new IntersectionObserver(([en]) => {
+    /* the LAST entry is the figure as it is now: one callback may carry several of its entries, oldest first, when their
+       delivery falls behind the frames, and the first of them, read alone, could hold it below the fold for good */
+    const io = new IntersectionObserver((entries) => {
+      const en = entries[entries.length - 1];
       const need = Math.min(IN_VIEW * en.boundingClientRect.height, 0.85 * window.innerHeight);
       inView = en.isIntersecting && en.intersectionRect.height >= need - 1;
       tryStart();
