@@ -568,8 +568,8 @@
     "src-ec-tiktok-addictive-2026"
    ],
    "requires_verification": false,
-   "verification_note": "Preliminary findings are not a decision. Infinite scroll, autoplay and personalised recommenders — platform architecture rather than illegal content. 14 Oct 2026: opening date from IP/26/1679 (24 July 2026), which names these addictive-design findings as part of the formal proceedings opened 19 February 2024; the February 2026 release itself was not re-read.",
-   "last_verified": "2026-10-14",
+   "verification_note": "Preliminary findings are not a decision. Infinite scroll, autoplay and personalised recommenders — platform architecture rather than illegal content. 14 Oct 2026: opening date from IP/26/1679 (24 July 2026), which names these addictive-design findings as part of the formal proceedings opened 19 February 2024; the February 2026 release itself was not re-read. 5 Dec 2026 (data-freshness session): the February 2026 release itself read in full, as IP/26/312 through the Commission's press corner documents API (SHA-256 of the response 044b2d87…; the source's URL is the digital-strategy page of the same announcement): preliminary findings of 6 Feb 2026 on 'infinite scroll, autoplay, push notifications, and its highly personalised recommender system', in the proceedings launched on 19 February 2024; risk assessment and risk mitigation; 'These preliminary findings do not prejudge the outcome of the investigation.' The release names no Article: Arts 34 and 35 are read from those two headings. Still preliminary: the press corner, searched in full text for 'TikTok' from 1 Feb 2026 to 4 Dec 2026, holds no decision or closure on these findings; IP/26/2361 (6 Nov 2026) is a separate preliminary finding in the same proceedings, on the 'rabbit hole effect', not recorded here.",
+   "last_verified": "2026-12-05",
    "appeal": {
     "status": "appeal:none",
     "lodged_by": null,
@@ -606,8 +606,8 @@
     "src-ec-meta-minors-opening-2024"
    ],
    "requires_verification": false,
-   "verification_note": "Registered 21 Oct 2026 (audit item 3) from IP/26/920, read in full that day. Preliminary findings are not a decision. The breach found at this stage: Meta fails 'to diligently identify, assess and mitigate the risks of minors under 13' accessing the services, with no effective check on self-declared birth dates, an ineffective reporting tool and an 'incomplete and arbitrary' risk assessment. The release names no article: the legal basis is the one the opening release IP/24/2664 gives for these proceedings (Arts 28, 34 and 35), which the findings' wording tracks (risk assessment and mitigation; 'a high level of privacy, safety and security for minors'). Not a fine: if confirmed, up to 6% of worldwide turnover.",
-   "last_verified": "2026-10-21",
+   "verification_note": "Registered 21 Oct 2026 (audit item 3) from IP/26/920, read in full that day. Preliminary findings are not a decision. The breach found at this stage: Meta fails 'to diligently identify, assess and mitigate the risks of minors under 13' accessing the services, with no effective check on self-declared birth dates, an ineffective reporting tool and an 'incomplete and arbitrary' risk assessment. The release names no article: the legal basis is the one the opening release IP/24/2664 gives for these proceedings (Arts 28, 34 and 35), which the findings' wording tracks (risk assessment and mitigation; 'a high level of privacy, safety and security for minors'). Not a fine: if confirmed, up to 6% of worldwide turnover. 5 Dec 2026 (data-freshness session): IP/26/920 re-read through the Commission's press corner documents API (SHA-256 of the response 1d53f828…); the values above agree. Still preliminary: the press corner, searched in full text for 'Meta' from 20 Apr 2026 to 4 Dec 2026, holds no decision on these findings; IP/26/2616 (30 Nov 2026, commitments on notice-and-action and complaint handling, following preliminary findings of October 2025) and IP/26/2670 (3 Dec 2026, preliminary findings on scam advertisements) concern other parts of the DSA proceedings and are not recorded here.",
+   "last_verified": "2026-12-05",
    "appeal": {
     "status": "appeal:none",
     "lodged_by": null,
@@ -642,8 +642,8 @@
     "src-ec-meta-addictive-2026"
    ],
    "requires_verification": false,
-   "verification_note": "Preliminary findings are not a decision. Proposed remedies include disabling autoplay and infinite scroll by default. 14 Oct 2026: read with the full press release IP/26/1579. Formal proceedings opened 16 May 2024; 'These preliminary findings do not prejudge the final outcome of the investigation.' The Commission's view at this stage is that Meta needs design changes, for instance disabling autoplay and infinite scroll by default. Not a decision and not a fine: if confirmed, a non-compliance decision could carry a fine of up to 6% of worldwide turnover.",
-   "last_verified": "2026-10-14",
+   "verification_note": "Preliminary findings are not a decision. Proposed remedies include disabling autoplay and infinite scroll by default. 14 Oct 2026: read with the full press release IP/26/1579. Formal proceedings opened 16 May 2024; 'These preliminary findings do not prejudge the final outcome of the investigation.' The Commission's view at this stage is that Meta needs design changes, for instance disabling autoplay and infinite scroll by default. Not a decision and not a fine: if confirmed, a non-compliance decision could carry a fine of up to 6% of worldwide turnover. 5 Dec 2026 (data-freshness session): IP/26/1579 re-read through the Commission's press corner documents API (SHA-256 of the response 7563036e…); the values above agree. Still preliminary: the press corner, searched in full text for 'Meta' from 20 Apr 2026 to 4 Dec 2026, holds no decision on these findings (IP/26/2616 and IP/26/2670 concern other parts of the proceedings and are not recorded here).",
+   "last_verified": "2026-12-05",
    "appeal": {
     "status": "appeal:none",
     "lodged_by": null,
@@ -678,8 +678,8 @@
     "src-ec-tiktok-minors-2026"
    ],
    "requires_verification": false,
-   "verification_note": "Preliminary findings are not a decision. Minors' accounts default to public; 16–17 year-olds' content recommended in the For You feed. 14 Oct 2026: read with the full press release IP/26/1679. Preliminary findings in the formal proceedings opened 19 February 2024 — the same proceedings in which the February 2026 addictive-design findings (enf-tiktok-ec-2026-addictive) were adopted. They are separate findings on separate issues within one proceeding, not a separate investigation, and neither is a decision.",
-   "last_verified": "2026-10-14",
+   "verification_note": "Preliminary findings are not a decision. Minors' accounts default to public; 16–17 year-olds' content recommended in the For You feed. 14 Oct 2026: read with the full press release IP/26/1679. Preliminary findings in the formal proceedings opened 19 February 2024 — the same proceedings in which the February 2026 addictive-design findings (enf-tiktok-ec-2026-addictive) were adopted. They are separate findings on separate issues within one proceeding, not a separate investigation, and neither is a decision. 5 Dec 2026 (data-freshness session): IP/26/1679 re-read in full through the Commission's press corner documents API (SHA-256 of the response b9a90846…); the values above agree, and the findings are still preliminary: the press corner, searched in full text for 'TikTok' to 4 Dec 2026, holds no decision on them. **Named, not changed (the author's decision of 5 Dec 2026):** the release names no Article and describes the obligation 'to ensure a high level of privacy, safety and security for minors', which is the wording of DSA Art. 28(1); the legal basis recorded here is Arts 34 and 35 only, where enf-meta-ec-2026-under13 lists Art. 28. Which basis is right is left for the author.",
+   "last_verified": "2026-12-05",
    "appeal": {
     "status": "appeal:none",
     "lodged_by": null,

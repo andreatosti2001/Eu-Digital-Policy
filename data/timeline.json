@@ -185,8 +185,8 @@
     "src-eucrim-gdpr-procedural-2026"
    ],
    "requires_verification": false,
-   "verification_note": "Art. 37(2): 'This Regulation shall apply from 2 April 2027'; Art. 36 for the investigation chapters. Read on 27 Sep 2026 in the Official Journal text retrieved from the Publications Office's Cellar (CELEX 32025R2518). The Publications Office's metadata records the same date. Earlier: Date confirmed by eucrim, a specialist academic newsletter reporting the Official Journal reference; the EUR-Lex consolidated text could not be retrieved directly by this site.",
-   "last_verified": "2026-09-27"
+   "verification_note": "Art. 37(2): 'This Regulation shall apply from 2 April 2027'; Art. 36 for the investigation chapters. Read on 27 Sep 2026 in the Official Journal text retrieved from the Publications Office's Cellar (CELEX 32025R2518). The Publications Office's metadata records the same date. Earlier: Date confirmed by eucrim, a specialist academic newsletter reporting the Official Journal reference; the EUR-Lex consolidated text could not be retrieved directly by this site. 5 Dec 2026 (data-freshness session): re-read in the Official Journal text retrieved from the Publications Office's Cellar by CELEX (32025R2518, SHA-256 4d44c822…): Art. 37(2) ('This Regulation shall apply from 2 April 2027'), Art. 36 (Chapters III and IV apply to ex officio investigations opened, and complaints lodged, after 2 April 2027) and Art. 12(1) and (6) (15 months; 12 under the simple cooperation procedure); it agrees. SPARQL that day: no amending or repealing act and no corrigendum. The eucrim source was not re-read.",
+   "last_verified": "2026-12-05"
   },
   {
    "id": "tl-dma-2022-11-01-entry-into-force",
@@ -1181,7 +1181,7 @@
    "sectors": [
     "sector:digital-infrastructure"
    ],
-   "obligation": "Commission's target for concluding the AWS and Azure gatekeeper market investigations (within 12 months of their 18 November 2025 opening) — a target, not a legal deadline.",
+   "obligation": "Twelve months from the 18 November 2025 opening of the market investigations into whether Amazon Web Services and Microsoft Azure should be designated: the period within which the Commission 'shall endeavour to conclude' a market investigation for designating gatekeepers (DMA Art. 17(1)), and the Commission's stated aim for these two.",
    "required_action": "If AWS and Azure are designated, Amazon and Microsoft would have six months to bring those services into compliance with the DMA obligations.",
    "authority": [
     "ec"
@@ -1191,11 +1191,12 @@
    "claims": [],
    "sources": [
     "src-ec-dma-cloud-mi-2025",
-    "src-ec-cloud-gatekeeper-preliminary-2026"
+    "src-ec-cloud-gatekeeper-preliminary-2026",
+    "src-eurlex-dma"
    ],
    "requires_verification": false,
-   "verification_note": "The date is derived, not published: IP/25/2717 says the Commission 'aims to conclude' within 12 months of 18 November 2025, hence November 2026 at month precision. It is an administrative target, not a deadline in the Regulation. A preliminary position in favour of designation was reached on 25 June 2026 (IP/26/1444). requires_verification cleared on 2026-09-26 by the author's decision: the date and its status as a target both come from the Commission's own press release.",
-   "last_verified": "2026-09-26"
+   "verification_note": "The date is derived, not published: IP/25/2717 says the Commission 'aims to conclude' within 12 months of 18 November 2025, hence November 2026 at month precision. It is an administrative target, not a deadline in the Regulation. A preliminary position in favour of designation was reached on 25 June 2026 (IP/26/1444). requires_verification cleared on 2026-09-26 by the author's decision: the date and its status as a target both come from the Commission's own press release. 5 Dec 2026 (data-freshness session; the author's decision of that day, roadmap §8, «The data-freshness session, four questions», 2): the phrase 'a target, not a legal deadline' is replaced. Art. 17(1) of Regulation (EU) 2022/1925, read that day in the Official Journal text retrieved from the Publications Office's Cellar by CELEX (32022R1925, SHA-256 d6af21a4…): 'The Commission shall endeavour to conclude its market investigation within 12 months from the date referred to in Article 16(3), point (a)'; the period is in the Regulation, in those words. IP/25/2717 re-read that day through the press corner documents API (8f49651e…, identical to 18 Nov 2026): 'The Commission aims to conclude the market investigations on Microsoft Azure and Amazon Web Services within 12 months'; IP/26/1444 (3dec465b…) re-read: on confirmation the Commission 'will adopt decisions designating Amazon and Microsoft'. **The period has passed and no designation was found:** the press corner searched in full text for 'Azure', 'Amazon Web Services' and 'gatekeeper' (releases to 4 Dec 2026), the DMA website's news list and its Gatekeepers Portal (23 core platform services, none a cloud service), all read 5 Dec 2026. The status stays 'scheduled': the outcome is not recorded, and the event is not counted as met. SPARQL, queried that day, lists no act amending or repealing the DMA; its corrigenda were not re-read.",
+   "last_verified": "2026-12-05"
   },
   {
    "id": "tl-ai-act-2026-12-02-application",
@@ -1218,7 +1219,7 @@
    "authority": [
     "nca-*"
    ],
-   "status": "scheduled",
+   "status": "occurred",
    "supersedes": null,
    "claims": [],
    "sources": [
@@ -1227,8 +1228,8 @@
     "src-nicfab-ai-omnibus-2026"
    ],
    "requires_verification": false,
-   "verification_note": "Split on 27 Sep 2026. This record used to carry two different things that fall on the same date: an application date and a transitional deadline. It now carries only the application of the new Article 5 prohibitions, verified against Regulation (EU) 2026/1744 (the Digital Omnibus on AI), Official Journal text read on 27 Sep 2026 from the Publications Office's Cellar (CELEX 32026R1744): Article 1, point (40)(a), replaces Article 113, third paragraph, point (a), so that Chapters I and II apply from 2 February 2025 \"with the exception of Article 5(1), first subparagraph, points (ba) and (bb), and Article 5(1a) and (1b) which shall apply from 2 December 2026\"; Article 1, point (7), inserts those points. The transitional deadline is tl-ai-act-2026-12-02-transition-end. Previously corrected 26 Sep 2026 on the basis of Hunton's and NicFab's secondary accounts, which the primary text now confirms. Re-read 14 Oct 2026 against the Official Journal text of Regulation (EU) 2026/1744 on EUR-Lex (Art. 1, points (39)-(40); Art. 4); it agrees.",
-   "last_verified": "2026-10-14",
+   "verification_note": "Split on 27 Sep 2026. This record used to carry two different things that fall on the same date: an application date and a transitional deadline. It now carries only the application of the new Article 5 prohibitions, verified against Regulation (EU) 2026/1744 (the Digital Omnibus on AI), Official Journal text read on 27 Sep 2026 from the Publications Office's Cellar (CELEX 32026R1744): Article 1, point (40)(a), replaces Article 113, third paragraph, point (a), so that Chapters I and II apply from 2 February 2025 \"with the exception of Article 5(1), first subparagraph, points (ba) and (bb), and Article 5(1a) and (1b) which shall apply from 2 December 2026\"; Article 1, point (7), inserts those points. The transitional deadline is tl-ai-act-2026-12-02-transition-end. Previously corrected 26 Sep 2026 on the basis of Hunton's and NicFab's secondary accounts, which the primary text now confirms. Re-read 14 Oct 2026 against the Official Journal text of Regulation (EU) 2026/1744 on EUR-Lex (Art. 1, points (39)-(40); Art. 4); it agrees. 5 Dec 2026 (data-freshness session): re-read in the Official Journal text of Regulation (EU) 2026/1744 retrieved from the Publications Office's Cellar by CELEX (32026R1744, SHA-256 9d754652…), Art. 1, points (7) (inserting Art. 5(1), first subparagraph, points (ba) and (bb), and Art. 5(1a) and (1b)) and (40)(a) (Art. 113, third paragraph, point (a): those provisions 'shall apply from 2 December 2026'). The Publications Office's SPARQL endpoint, queried that day, lists no act amending 32024R1689 other than Regulation (EU) 2026/1744 and no act amending 32026R1744; the one corrigendum of 2026/1744, R(01) of 29 Sep 2026, has a German expression only, and the four corrigenda of 32024R1689 none in English. An act published in the last few days might not yet be in that metadata. The date has passed with the text unchanged, so the status is 'occurred' (the author's decision of 5 Dec 2026, roadmap §8, «The data-freshness session, four questions», 1). That a provision applies is what this records; whether anyone has complied with it is not.",
+   "last_verified": "2026-12-05",
    "introduced_by": "ai-omnibus"
   },
   {
@@ -1260,8 +1261,8 @@
     "src-eurlex-pld"
    ],
    "requires_verification": false,
-   "verification_note": "The brief's Annex A gives only 'Dec 2026'. 4 Nov 2026 (v2 Session 24): read in the Official Journal text of Directive (EU) 2024/2853 retrieved from the Publications Office's Cellar by CELEX (32024L2853) and its corrigendum 32024L2853R(01) of 7 May 2026: Art. 2(1), as corrected, applies the Directive to products placed on the market or put into service after 8 December 2026, and Art. 21 repeals Directive 85/374/EEC with effect from 9 December 2026, so the Directive applies from 9 December 2026; 'after this date' became 'from this date' on the author's decision (roadmap §8, v2 Session 24, 24.2: R-9).",
-   "last_verified": "2026-11-04"
+   "verification_note": "The brief's Annex A gives only 'Dec 2026'. 4 Nov 2026 (v2 Session 24): read in the Official Journal text of Directive (EU) 2024/2853 retrieved from the Publications Office's Cellar by CELEX (32024L2853) and its corrigendum 32024L2853R(01) of 7 May 2026: Art. 2(1), as corrected, applies the Directive to products placed on the market or put into service after 8 December 2026, and Art. 21 repeals Directive 85/374/EEC with effect from 9 December 2026, so the Directive applies from 9 December 2026; 'after this date' became 'from this date' on the author's decision (roadmap §8, v2 Session 24, 24.2: R-9). 5 Dec 2026 (data-freshness session): re-read in the Official Journal text of Directive (EU) 2024/2853 retrieved from the Publications Office's Cellar by CELEX (32024L2853, SHA-256 5f20d9d3…), Art. 2(1) and Art. 21 ('Directive 85/374/EEC is repealed with effect from 9 December 2026'), and the corrigendum 32024L2853R(01) (SHA-256 c962c86c…), which replaces 'after 9 December 2026' with 'after 8 December 2026' in Art. 2(1); it agrees. The SPARQL endpoint, queried that day, lists no amending or repealing act and three corrigenda; R(02) (29 Sep 2026) has a Dutch expression only and R(03) (11 Nov 2026) a Swedish one only, so neither changes the English text read here. The event falls on 9 Dec 2026 and is still scheduled.",
+   "last_verified": "2026-12-05"
   },
   {
    "id": "tl-pld-2026-12-09-transposition",
@@ -1288,8 +1289,8 @@
     "src-eurlex-pld"
    ],
    "requires_verification": false,
-   "verification_note": "Art. 22(1) of Directive (EU) 2024/2853: 'by 9 December 2026'. Read on 27 Sep 2026 in the Official Journal text retrieved from the Publications Office's Cellar (CELEX 32024L2853).",
-   "last_verified": "2026-09-27"
+   "verification_note": "Art. 22(1) of Directive (EU) 2024/2853: 'by 9 December 2026'. Read on 27 Sep 2026 in the Official Journal text retrieved from the Publications Office's Cellar (CELEX 32024L2853). 5 Dec 2026 (data-freshness session): Art. 22(1) re-read in the Official Journal text retrieved from the Publications Office's Cellar by CELEX (32024L2853, SHA-256 5f20d9d3…): 'by 9 December 2026'; it agrees. The SPARQL endpoint, queried that day, lists no amending act; of the three corrigenda, R(01) corrects Art. 2(1) and R(02) and R(03) exist in Dutch and in Swedish only. Which Member States have transposed was not read: no per-Member-State record exists for this Directive.",
+   "last_verified": "2026-12-05"
   },
   {
    "id": "tl-data-act-2027-01-12-application",
@@ -1318,8 +1319,8 @@
     "src-eurlex-data-act"
    ],
    "requires_verification": false,
-   "verification_note": "Art. 29(1): 'From 12 January 2027, providers of data processing services shall not impose any switching charges on the customer for the switching process.' Read on 27 Sep 2026 in the Official Journal text retrieved from the Publications Office's Cellar (CELEX 32023R2854). Earlier: Date stated by the brief; not confirmed against the consolidated text in this build. 29 Oct 2026 (v2 Session 17, the author's decision of that day): names data-act:art-29 instead of data-act:art-25. The text is Art. 29(1), re-read that day in the Official Journal text retrieved from the Publications Office's Cellar (CELEX 32023R2854); Art. 25 applies from 12 September 2025 (Art. 50) and has no 2027 tranche.",
-   "last_verified": "2026-09-27"
+   "verification_note": "Art. 29(1): 'From 12 January 2027, providers of data processing services shall not impose any switching charges on the customer for the switching process.' Read on 27 Sep 2026 in the Official Journal text retrieved from the Publications Office's Cellar (CELEX 32023R2854). Earlier: Date stated by the brief; not confirmed against the consolidated text in this build. 29 Oct 2026 (v2 Session 17, the author's decision of that day): names data-act:art-29 instead of data-act:art-25. The text is Art. 29(1), re-read that day in the Official Journal text retrieved from the Publications Office's Cellar (CELEX 32023R2854); Art. 25 applies from 12 September 2025 (Art. 50) and has no 2027 tranche. 5 Dec 2026 (data-freshness session): Art. 29(1) and (2) re-read in the Official Journal text retrieved from the Publications Office's Cellar by CELEX (32023R2854, SHA-256 1085b7fa…, identical to 18 Nov 2026): 'From 12 January 2027, providers of data processing services shall not impose any switching charges'; it agrees. The SPARQL endpoint, queried that day, lists no amending or repealing act and seven corrigenda; R(01) is the only one in English (Art. 48), and R(02) to R(07) exist in one or two other languages each (Spanish; Finnish; German and Dutch; Dutch; Slovenian; Danish), so none changes the English text. The Data Omnibus is a proposal and changes nothing in force.",
+   "last_verified": "2026-12-05"
   },
   {
    "id": "tl-dma-2027-05-01-market-investigation",
@@ -1334,7 +1335,7 @@
    "sectors": [
     "sector:digital-infrastructure"
    ],
-   "obligation": "Commission's target for publishing the final report of the sector-wide cloud market investigation (within 18 months of its 18 November 2025 opening) — a target, not a legal deadline.",
+   "obligation": "Eighteen months from the 18 November 2025 opening of the market investigation into the DMA's application to cloud computing: the Commission 'shall publish its findings in a report' within this period for a market investigation into new services and new practices (DMA Art. 19(3)); the report may propose updating the cloud obligations by delegated act (Arts 12 and 49).",
    "required_action": null,
    "authority": [
     "ec"
@@ -1343,11 +1344,12 @@
    "supersedes": null,
    "claims": [],
    "sources": [
-    "src-ec-dma-cloud-mi-2025"
+    "src-ec-dma-cloud-mi-2025",
+    "src-eurlex-dma"
    ],
    "requires_verification": false,
-   "verification_note": "The date is derived, not published: IP/25/2717 says the final report 'will result' within 18 months of 18 November 2025, hence May 2027 at month precision. It is an administrative target, not a deadline in the Regulation; the report may propose updating the cloud obligations by delegated act (Arts. 12 and 49). requires_verification cleared on 2026-09-26 by the author's decision: the date and its status as a target both come from the Commission's own press release.",
-   "last_verified": "2026-09-26"
+   "verification_note": "The date is derived, not published: IP/25/2717 says the final report 'will result' within 18 months of 18 November 2025, hence May 2027 at month precision. It is an administrative target, not a deadline in the Regulation; the report may propose updating the cloud obligations by delegated act (Arts. 12 and 49). requires_verification cleared on 2026-09-26 by the author's decision: the date and its status as a target both come from the Commission's own press release. 5 Dec 2026 (data-freshness session; the author's decision of that day, roadmap §8, «The data-freshness session, four questions», 2): the phrase 'a target, not a legal deadline' is replaced. Art. 19(3) of Regulation (EU) 2022/1925, read that day in the Official Journal text retrieved from the Publications Office's Cellar by CELEX (32022R1925, SHA-256 d6af21a4…): 'The Commission shall publish its findings in a report within 18 months from the date referred to in Article 16(3), point (a)'. IP/25/2717 (re-read that day, 8f49651e…) does not name Art. 19: that this investigation is one under Art. 19 is read from its stated object, IP/26/1444's description of it ('whether the current obligations under the DMA are effective in addressing practices that limit competitiveness or are unfair in the cloud sector') tracking Art. 19(1)'s wording. The month stays an inference from the opening date at month precision.",
+   "last_verified": "2026-12-05"
   },
   {
    "id": "tl-data-act-2027-09-12-application",
@@ -1379,8 +1381,8 @@
     "src-eurlex-data-act"
    ],
    "requires_verification": false,
-   "verification_note": "Art. 50, sixth paragraph: Chapter IV applies from 12 September 2027 to contracts concluded on or before 12 September 2025 that are of indefinite duration or due to expire at least ten years from 11 January 2024. Read on 27 Sep 2026 in the Official Journal text retrieved from the Publications Office's Cellar (CELEX 32023R2854). The Publications Office's metadata records the same date. Earlier: Date stated by the brief; not confirmed against the consolidated text in this build. 14 Oct 2026: tagged with data-act:chapter-iv. Without a provision it was taken as the Data Act's general application date. Art. 50 re-read on EUR-Lex that day: 'Chapter IV shall apply from 12 September 2027 to contracts concluded on or before 12 September 2025 provided that they are: (a) of indefinite duration; or (b) due to expire at least 10 years from 11 January 2024.'",
-   "last_verified": "2026-10-14"
+   "verification_note": "Art. 50, sixth paragraph: Chapter IV applies from 12 September 2027 to contracts concluded on or before 12 September 2025 that are of indefinite duration or due to expire at least ten years from 11 January 2024. Read on 27 Sep 2026 in the Official Journal text retrieved from the Publications Office's Cellar (CELEX 32023R2854). The Publications Office's metadata records the same date. Earlier: Date stated by the brief; not confirmed against the consolidated text in this build. 14 Oct 2026: tagged with data-act:chapter-iv. Without a provision it was taken as the Data Act's general application date. Art. 50 re-read on EUR-Lex that day: 'Chapter IV shall apply from 12 September 2027 to contracts concluded on or before 12 September 2025 provided that they are: (a) of indefinite duration; or (b) due to expire at least 10 years from 11 January 2024.' 5 Dec 2026 (data-freshness session): Art. 50, sixth paragraph, re-read in the Official Journal text retrieved from the Publications Office's Cellar by CELEX (32023R2854, SHA-256 1085b7fa…): 'Chapter IV shall apply from 12 September 2027 to contracts concluded on or before 12 September 2025'; it agrees. SPARQL that day: no amending act; the corrigenda R(02) to R(07) have no English expression, each existing in other languages only.",
+   "last_verified": "2026-12-05"
   },
   {
    "id": "tl-ai-act-2027-12-02-application",
@@ -1416,8 +1418,8 @@
     "src-ec-ai-omnibus-in-force"
    ],
    "requires_verification": false,
-   "verification_note": "Verified 27 Sep 2026 against Regulation (EU) 2026/1744 (OJ L of 24.7.2026, CELEX 32026R1744, read the same day): Article 1, point (40)(b), replaces Article 113, third paragraph, point (c) — \"Chapter III, Sections 1, 2, and 3, with the exception of Article 6(5), shall apply from\" \"2 December 2027 as regards AI systems classified as high-risk pursuant to Article 6(2) and Annex III\". Articles 6, 9, 25 and 27 are in Chapter III Sections 1 to 3 of Regulation (EU) 2024/1689 as published in the Official Journal (OJ L of 12.7.2024), read on 27 Sep 2026 from the Publications Office's Cellar (CELEX 32024R1689), so all four are linked here. Re-read 14 Oct 2026 against the Official Journal text of Regulation (EU) 2026/1744 on EUR-Lex (Art. 1, points (39)-(40); Art. 4); it agrees.",
-   "last_verified": "2026-10-14"
+   "verification_note": "Verified 27 Sep 2026 against Regulation (EU) 2026/1744 (OJ L of 24.7.2026, CELEX 32026R1744, read the same day): Article 1, point (40)(b), replaces Article 113, third paragraph, point (c) — \"Chapter III, Sections 1, 2, and 3, with the exception of Article 6(5), shall apply from\" \"2 December 2027 as regards AI systems classified as high-risk pursuant to Article 6(2) and Annex III\". Articles 6, 9, 25 and 27 are in Chapter III Sections 1 to 3 of Regulation (EU) 2024/1689 as published in the Official Journal (OJ L of 12.7.2024), read on 27 Sep 2026 from the Publications Office's Cellar (CELEX 32024R1689), so all four are linked here. Re-read 14 Oct 2026 against the Official Journal text of Regulation (EU) 2026/1744 on EUR-Lex (Art. 1, points (39)-(40); Art. 4); it agrees. 5 Dec 2026 (data-freshness session): re-read in the Official Journal text of Regulation (EU) 2026/1744 retrieved from the Publications Office's Cellar by CELEX (32026R1744, SHA-256 9d754652…), Art. 1, points (40)(b) (Art. 113, third paragraph, point (c)(i): '2 December 2027 as regards AI systems classified as high-risk pursuant to Article 6(2) and Annex III'); it agrees. Articles 6, 9, 25 and 27 were not re-read. The Publications Office's SPARQL endpoint, queried that day, lists no act amending 32024R1689 other than Regulation (EU) 2026/1744 and no act amending 32026R1744; the one corrigendum of 2026/1744, R(01) of 29 Sep 2026, has a German expression only, and the four corrigenda of 32024R1689 none in English. An act published in the last few days might not yet be in that metadata.",
+   "last_verified": "2026-12-05"
   },
   {
    "id": "tl-cra-2027-12-11-application",
@@ -1445,8 +1447,8 @@
     "src-ec-cra-reporting"
    ],
    "requires_verification": false,
-   "verification_note": "Art. 71(2), first subparagraph: 'This Regulation shall apply from 11 December 2027.' Read on 27 Sep 2026 in the Official Journal text retrieved from the Publications Office's Cellar (CELEX 32024R2847). The Publications Office's metadata records the same date. Earlier: Date stated by the brief; not confirmed against the consolidated text in this build. 14 Oct 2026: re-read Art. 71(2) on EUR-Lex (headings of Arts 13, 19, 20 and 24 checked the same day); the stewards' reporting date is also stated on the Commission's reporting page. Earlier text: 'Full application of the Cyber Resilience Act.'",
-   "last_verified": "2026-10-14"
+   "verification_note": "Art. 71(2), first subparagraph: 'This Regulation shall apply from 11 December 2027.' Read on 27 Sep 2026 in the Official Journal text retrieved from the Publications Office's Cellar (CELEX 32024R2847). The Publications Office's metadata records the same date. Earlier: Date stated by the brief; not confirmed against the consolidated text in this build. 14 Oct 2026: re-read Art. 71(2) on EUR-Lex (headings of Arts 13, 19, 20 and 24 checked the same day); the stewards' reporting date is also stated on the Commission's reporting page. Earlier text: 'Full application of the Cyber Resilience Act.' 5 Dec 2026 (data-freshness session): Art. 71(2) re-read in the Official Journal text retrieved from the Publications Office's Cellar by CELEX (32024R2847, SHA-256 fe0cca4a…): 'This Regulation shall apply from 11 December 2027'; it agrees. SPARQL that day: one amending act, Regulation (EU) 2025/327 (EHDS), whose Art. 104 (read that day) amends Arts 13(4), 31(3) and 32 of the CRA and not Art. 71; eight corrigenda, of which R(01), R(02) and R(04) have English expressions (the title, Art. 64(10), Art. 67) and R(03), R(05) to R(08) exist in other languages only. The Commission's reporting page (src-ec-cra-reporting) was not re-read.",
+   "last_verified": "2026-12-05"
   },
   {
    "id": "tl-ai-act-2028-08-02-application",
@@ -1481,8 +1483,8 @@
     "src-ec-ai-omnibus-in-force"
    ],
    "requires_verification": false,
-   "verification_note": "Verified 27 Sep 2026 against Regulation (EU) 2026/1744 (OJ L of 24.7.2026, CELEX 32026R1744, read the same day): Article 1, point (40)(b), replaces Article 113, third paragraph, point (c) — \"Chapter III, Sections 1, 2, and 3, with the exception of Article 6(5), shall apply from\" \"2 August 2028 as regards AI systems classified as high-risk pursuant to Article 6(1) and Annex I\". Articles 6, 9, 25 and 27 are in Chapter III Sections 1 to 3 of Regulation (EU) 2024/1689 as published in the Official Journal (OJ L of 12.7.2024), read on 27 Sep 2026 from the Publications Office's Cellar (CELEX 32024R1689), so all four are linked here. Re-read 14 Oct 2026 against the Official Journal text of Regulation (EU) 2026/1744 on EUR-Lex (Art. 1, points (39)-(40); Art. 4); it agrees. 29 Oct 2026 (v2 Session 16): ai-act:art-27 removed from provisions on the author's decision of that day: Art. 27(1) requires the fundamental rights impact assessment \"prior to deploying a high-risk AI system referred to in Article 6(2)\", so it has no addressee among the systems high-risk under Art. 6(1) and Annex I that this date concerns; read that day in the Official Journal text retrieved from the Publications Office's Cellar (CELEX 32024R1689), which Regulation (EU) 2026/1744 (Art. 1 point (13)) leaves unchanged in paragraph 1.",
-   "last_verified": "2026-10-14"
+   "verification_note": "Verified 27 Sep 2026 against Regulation (EU) 2026/1744 (OJ L of 24.7.2026, CELEX 32026R1744, read the same day): Article 1, point (40)(b), replaces Article 113, third paragraph, point (c) — \"Chapter III, Sections 1, 2, and 3, with the exception of Article 6(5), shall apply from\" \"2 August 2028 as regards AI systems classified as high-risk pursuant to Article 6(1) and Annex I\". Articles 6, 9, 25 and 27 are in Chapter III Sections 1 to 3 of Regulation (EU) 2024/1689 as published in the Official Journal (OJ L of 12.7.2024), read on 27 Sep 2026 from the Publications Office's Cellar (CELEX 32024R1689), so all four are linked here. Re-read 14 Oct 2026 against the Official Journal text of Regulation (EU) 2026/1744 on EUR-Lex (Art. 1, points (39)-(40); Art. 4); it agrees. 29 Oct 2026 (v2 Session 16): ai-act:art-27 removed from provisions on the author's decision of that day: Art. 27(1) requires the fundamental rights impact assessment \"prior to deploying a high-risk AI system referred to in Article 6(2)\", so it has no addressee among the systems high-risk under Art. 6(1) and Annex I that this date concerns; read that day in the Official Journal text retrieved from the Publications Office's Cellar (CELEX 32024R1689), which Regulation (EU) 2026/1744 (Art. 1 point (13)) leaves unchanged in paragraph 1. 5 Dec 2026 (data-freshness session): re-read in the Official Journal text of Regulation (EU) 2026/1744 retrieved from the Publications Office's Cellar by CELEX (32026R1744, SHA-256 9d754652…), Art. 1, points (40)(b) (Art. 113, third paragraph, point (c)(ii): '2 August 2028 as regards AI systems classified as high-risk pursuant to Article 6(1) and Annex I'); it agrees. The Articles the record links were not re-read. The Publications Office's SPARQL endpoint, queried that day, lists no act amending 32024R1689 other than Regulation (EU) 2026/1744 and no act amending 32026R1744; the one corrigendum of 2026/1744, R(01) of 29 Sep 2026, has a German expression only, and the four corrigenda of 32024R1689 none in English. An act published in the last few days might not yet be in that metadata.",
+   "last_verified": "2026-12-05"
   },
   {
    "id": "tl-ai-act-2030-08-02-application",
@@ -1510,8 +1512,8 @@
     "src-eurlex-ai-omnibus"
    ],
    "requires_verification": false,
-   "verification_note": "Art. 111(2) of the AI Act as replaced by Regulation (EU) 2026/1744, Art. 1, point (39)(a): providers and deployers of high-risk AI systems intended to be used by public authorities 'shall take the necessary steps to comply ... by 2 August 2030'. Read on 27 Sep 2026 in the Official Journal text retrieved from the Publications Office's Cellar (CELEX 32026R1744), replacing the unofficial explorer relied on until then. Earlier: Added on 2026-09-26 (audit T-29) from Art. 111(2) as amended, read from an unofficial explorer of the text, not the Official Journal. The Digital Omnibus changed the cut-off for 'already on the market' systems; the 2 August 2030 date is unchanged in both versions shown.",
-   "last_verified": "2026-09-27"
+   "verification_note": "Art. 111(2) of the AI Act as replaced by Regulation (EU) 2026/1744, Art. 1, point (39)(a): providers and deployers of high-risk AI systems intended to be used by public authorities 'shall take the necessary steps to comply ... by 2 August 2030'. Read on 27 Sep 2026 in the Official Journal text retrieved from the Publications Office's Cellar (CELEX 32026R1744), replacing the unofficial explorer relied on until then. Earlier: Added on 2026-09-26 (audit T-29) from Art. 111(2) as amended, read from an unofficial explorer of the text, not the Official Journal. The Digital Omnibus changed the cut-off for 'already on the market' systems; the 2 August 2030 date is unchanged in both versions shown. 5 Dec 2026 (data-freshness session): re-read in the Official Journal text of Regulation (EU) 2026/1744 retrieved from the Publications Office's Cellar by CELEX (32026R1744, SHA-256 9d754652…), Art. 1, points (39)(a) (Art. 111(2): providers and deployers of high-risk AI systems intended to be used by public authorities 'shall take the necessary steps to comply … by 2 August 2030'); it agrees. The Publications Office's SPARQL endpoint, queried that day, lists no act amending 32024R1689 other than Regulation (EU) 2026/1744 and no act amending 32026R1744; the one corrigendum of 2026/1744, R(01) of 29 Sep 2026, has a German expression only, and the four corrigenda of 32024R1689 none in English. An act published in the last few days might not yet be in that metadata.",
+   "last_verified": "2026-12-05"
   },
   {
    "id": "tl-gdpr-2016-04-27-adoption",
@@ -2172,7 +2174,7 @@
    "authority": [
     "nca-*"
    ],
-   "status": "scheduled",
+   "status": "occurred",
    "supersedes": null,
    "claims": [],
    "sources": [
@@ -2181,8 +2183,8 @@
     "src-nicfab-ai-omnibus-2026"
    ],
    "requires_verification": false,
-   "verification_note": "Split out of tl-ai-act-2026-12-02-application on 27 Sep 2026 and verified against Regulation (EU) 2026/1744 (the Digital Omnibus on AI), Official Journal text read on 27 Sep 2026 from the Publications Office's Cellar (CELEX 32026R1744): Article 1, point (39)(b), adds Article 111(4) to the AI Act — \"Providers of AI systems, including general-purpose AI systems, generating synthetic audio, image, video or text content, that have been placed on the market before 2 August 2026 shall take the necessary steps in order to comply with Article 50(2) by 2 December 2026.\" Re-read 14 Oct 2026 against the Official Journal text of Regulation (EU) 2026/1744 on EUR-Lex (Art. 1, points (39)-(40); Art. 4); it agrees.",
-   "last_verified": "2026-10-14",
+   "verification_note": "Split out of tl-ai-act-2026-12-02-application on 27 Sep 2026 and verified against Regulation (EU) 2026/1744 (the Digital Omnibus on AI), Official Journal text read on 27 Sep 2026 from the Publications Office's Cellar (CELEX 32026R1744): Article 1, point (39)(b), adds Article 111(4) to the AI Act — \"Providers of AI systems, including general-purpose AI systems, generating synthetic audio, image, video or text content, that have been placed on the market before 2 August 2026 shall take the necessary steps in order to comply with Article 50(2) by 2 December 2026.\" Re-read 14 Oct 2026 against the Official Journal text of Regulation (EU) 2026/1744 on EUR-Lex (Art. 1, points (39)-(40); Art. 4); it agrees. 5 Dec 2026 (data-freshness session): re-read in the Official Journal text of Regulation (EU) 2026/1744 retrieved from the Publications Office's Cellar by CELEX (32026R1744, SHA-256 9d754652…), Art. 1, points (39)(b) (Art. 111(4): providers of systems placed on the market before 2 August 2026 'shall take the necessary steps in order to comply with Article 50(2) by 2 December 2026'). The Publications Office's SPARQL endpoint, queried that day, lists no act amending 32024R1689 other than Regulation (EU) 2026/1744 and no act amending 32026R1744; the one corrigendum of 2026/1744, R(01) of 29 Sep 2026, has a German expression only, and the four corrigenda of 32024R1689 none in English. An act published in the last few days might not yet be in that metadata. The date has passed with the text unchanged, so the status is 'occurred' (the author's decision of 5 Dec 2026, roadmap §8, «The data-freshness session, four questions», 1): the transitional period has ended. Whether providers have complied is not recorded.",
+   "last_verified": "2026-12-05",
    "introduced_by": "ai-omnibus"
   },
   {
@@ -2214,8 +2216,8 @@
     "src-ec-google-dma-specification-2026"
    ],
    "requires_verification": false,
-   "verification_note": "Added 14 Oct 2026 from the Commission press release IP/26/1634 of 16 July 2026, read that day. The Commission gives only the month; the date is stored as the first of that month at month precision. 'Google must start sharing search data with eligible search engine providers from January 2027.'",
-   "last_verified": "2026-10-14"
+   "verification_note": "Added 14 Oct 2026 from the Commission press release IP/26/1634 of 16 July 2026, read that day. The Commission gives only the month; the date is stored as the first of that month at month precision. 'Google must start sharing search data with eligible search engine providers from January 2027.' 5 Dec 2026 (data-freshness session): IP/26/1634 re-read in full through the Commission's press corner documents API (SHA-256 of the response 42d8f461…): 'Google must start sharing search data with eligible search engine providers from January 2027'; it agrees. The press corner, searched in full text for 'Google' that day, holds no later release on these specification decisions, and the DMA website's news list none.",
+   "last_verified": "2026-12-05"
   },
   {
    "id": "tl-dma-2027-07-01-compliance-deadline",
@@ -2246,8 +2248,8 @@
     "src-ec-google-dma-specification-2026"
    ],
    "requires_verification": false,
-   "verification_note": "Added 14 Oct 2026 from the Commission press release IP/26/1634 of 16 July 2026, read that day. The Commission gives only the month; the date is stored as the first of that month at month precision. 'Users will start benefitting from the changes to Android as of July 2027.'",
-   "last_verified": "2026-10-14"
+   "verification_note": "Added 14 Oct 2026 from the Commission press release IP/26/1634 of 16 July 2026, read that day. The Commission gives only the month; the date is stored as the first of that month at month precision. 'Users will start benefitting from the changes to Android as of July 2027.' 5 Dec 2026 (data-freshness session): IP/26/1634 re-read in full through the Commission's press corner documents API (SHA-256 of the response 42d8f461…): 'Users will start benefitting from the changes to Android as of July 2027'; it agrees. No later release on the decision was found that day (press corner full-text search, DMA news list).",
+   "last_verified": "2026-12-05"
   },
   {
    "id": "tl-eidas2-2024-05-20-entry-into-force",
@@ -2304,8 +2306,8 @@
     "src-eurlex-eudi-2024-2981"
    ],
    "requires_verification": false,
-   "verification_note": "Added 14 Oct 2026. The date is the site's arithmetic, read that day in the Official Journal texts: 24 months from 24 December 2024, when Implementing Regulations (EU) 2024/2977 (Art. 5a(23)) and 2024/2981 (Art. 5c(6)) entered into force. The provision sets no EU-level penalty for missing it, and none is recorded. 27 Oct 2026: re-read for item 2.2 in the Official Journal texts retrieved from the Publications Office's Cellar by CELEX (32024R1183, 32024R2977, 32024R2981), with the Publications Office's SPARQL metadata (each implementing regulation in force, entry into force 2024-12-24); unchanged.",
-   "last_verified": "2026-10-27"
+   "verification_note": "Added 14 Oct 2026. The date is the site's arithmetic, read that day in the Official Journal texts: 24 months from 24 December 2024, when Implementing Regulations (EU) 2024/2977 (Art. 5a(23)) and 2024/2981 (Art. 5c(6)) entered into force. The provision sets no EU-level penalty for missing it, and none is recorded. 27 Oct 2026: re-read for item 2.2 in the Official Journal texts retrieved from the Publications Office's Cellar by CELEX (32024R1183, 32024R2977, 32024R2981), with the Publications Office's SPARQL metadata (each implementing regulation in force, entry into force 2024-12-24); unchanged. 5 Dec 2026 (data-freshness session): re-read in the Official Journal texts retrieved from the Publications Office's Cellar by CELEX: Regulation (EU) 2024/1183 (32024R1183, SHA-256 1e0f838b…, identical to 13 and 23 Nov 2026), Art. 5a(1) as inserted ('within 24 months of the date of entry into force of the implementing acts referred to in paragraph 23 of this Article and in Article 5c(6)'); Implementing Regulations (EU) 2024/2977 (e6823fd6…) and 2024/2981 (e45c7c80…), final Articles; SPARQL metadata that day: both in force, entry into force 2024-12-24. The arithmetic holds. **Open, and not decided here (N1, to v2 Session 25 by the author's decision of 23 Nov 2026):** Commission Implementing Regulation (EU) 2026/1731 (32026R1731, 716f17c9…), also adopted 'in particular' under Art. 5a(23), amends 2024/2977 and entered into force on 11 Aug 2026 (SPARQL); its recitals and Articles 1 to 5, read that day, say nothing of the Art. 5a(1) period. Whether it moves the date from which that period runs is a question of law this record does not answer. The corrigenda of 2024/1183 without an English expression are each in other languages only (R(01) Danish and Dutch, R(03) and R(06) French, R(04) Polish, R(05) Maltese, R(07) Slovak); the one corrigendum of 2024/2977 is in Irish only.",
+   "last_verified": "2026-12-05"
   },
   {
    "id": "tl-eidas2-2027-12-24-compliance-deadline",
@@ -2336,8 +2338,8 @@
     "src-eurlex-eudi-2024-2977"
    ],
    "requires_verification": false,
-   "verification_note": "Added 14 Oct 2026. The date is the site's arithmetic, read that day in the Official Journal texts: 36 months from 24 December 2024 (Art. 5f(2), 'no later than 36 months'). actor:sme is listed because medium-sized enterprises are covered; micro and small enterprises are not. No supervising authority is recorded because none was read for this duty. 27 Oct 2026: re-read for item 2.2 in the Official Journal texts retrieved from the Publications Office's Cellar by CELEX (32024R1183, 32024R2977, 32024R2981), with the Publications Office's SPARQL metadata (each implementing regulation in force, entry into force 2024-12-24); unchanged.",
-   "last_verified": "2026-10-27"
+   "verification_note": "Added 14 Oct 2026. The date is the site's arithmetic, read that day in the Official Journal texts: 36 months from 24 December 2024 (Art. 5f(2), 'no later than 36 months'). actor:sme is listed because medium-sized enterprises are covered; micro and small enterprises are not. No supervising authority is recorded because none was read for this duty. 27 Oct 2026: re-read for item 2.2 in the Official Journal texts retrieved from the Publications Office's Cellar by CELEX (32024R1183, 32024R2977, 32024R2981), with the Publications Office's SPARQL metadata (each implementing regulation in force, entry into force 2024-12-24); unchanged. 5 Dec 2026 (data-freshness session): Art. 5f(2) as inserted by Regulation (EU) 2024/1183 re-read in the Official Journal text retrieved from the Publications Office's Cellar by CELEX (32024R1183, SHA-256 1e0f838b…): 'no later than 36 months from the date of entry into force of the implementing acts referred to in Article 5a(23) and Article 5c(6)', with the exception of microenterprises and small enterprises; the implementing acts entered into force on 24 Dec 2024 (SPARQL that day). It agrees. The same open question as tl-eidas2-2026-12-24-compliance-deadline applies (N1, Implementing Regulation (EU) 2026/1731), not decided here.",
+   "last_verified": "2026-12-05"
   },
   {
    "id": "tl-csa-2025-02-04-entry-into-force",
@@ -2408,8 +2410,8 @@
     "src-eurlex-ehds"
    ],
    "requires_verification": false,
-   "verification_note": "Added 28 Oct 2026 for item 2.4. Read that day in the Official Journal text retrieved from the Publications Office's Cellar (CELEX 32025R0327); the Publications Office's SPARQL metadata, read the same day, records this date. Art. 105, second paragraph: 'This Regulation shall apply from 26 March 2027.' The general date: it names no provision.",
-   "last_verified": "2026-10-28"
+   "verification_note": "Added 28 Oct 2026 for item 2.4. Read that day in the Official Journal text retrieved from the Publications Office's Cellar (CELEX 32025R0327); the Publications Office's SPARQL metadata, read the same day, records this date. Art. 105, second paragraph: 'This Regulation shall apply from 26 March 2027.' The general date: it names no provision. 5 Dec 2026 (data-freshness session): Art. 105, second paragraph, re-read in the Official Journal text retrieved from the Publications Office's Cellar by CELEX (32025R0327, SHA-256 bf331ac4…); it agrees. SPARQL that day: no amending or repealing act; three corrigenda, none in English (R(01) French, Croatian and Latvian; R(02) and R(03) Hungarian).",
+   "last_verified": "2026-12-05"
   },
   {
    "id": "tl-ehds-2029-03-26-application",
@@ -2442,8 +2444,8 @@
     "src-eurlex-ehds"
    ],
    "requires_verification": false,
-   "verification_note": "Added 28 Oct 2026 for item 2.4. Read that day in the Official Journal text retrieved from the Publications Office's Cellar (CELEX 32025R0327); the Publications Office's SPARQL metadata, read the same day, records this date. Art. 105, third paragraph, point (a), and fifth paragraph. Tagged with the recorded provisions it governs: Arts 3 and 26 (third paragraph), Arts 60 and 64 (Chapter IV).",
-   "last_verified": "2026-10-28"
+   "verification_note": "Added 28 Oct 2026 for item 2.4. Read that day in the Official Journal text retrieved from the Publications Office's Cellar (CELEX 32025R0327); the Publications Office's SPARQL metadata, read the same day, records this date. Art. 105, third paragraph, point (a), and fifth paragraph. Tagged with the recorded provisions it governs: Arts 3 and 26 (third paragraph), Arts 60 and 64 (Chapter IV). 5 Dec 2026 (data-freshness session): Art. 105, third paragraph, point (a), and fifth paragraph ('Chapter IV shall apply from 26 March 2029', with its exceptions) re-read in the Official Journal text retrieved from the Publications Office's Cellar by CELEX (32025R0327, SHA-256 bf331ac4…); it agrees. SPARQL that day: no amending act; three corrigenda, none in English.",
+   "last_verified": "2026-12-05"
   },
   {
    "id": "tl-ehds-2031-03-26-application",
@@ -2472,8 +2474,8 @@
     "src-eurlex-ehds"
    ],
    "requires_verification": false,
-   "verification_note": "Added 28 Oct 2026 for item 2.4. Read that day in the Official Journal text retrieved from the Publications Office's Cellar (CELEX 32025R0327); the Publications Office's SPARQL metadata, read the same day, records this date. Art. 105, third paragraph, point (b), fourth and fifth paragraphs. Tagged with the recorded provisions it governs: Arts 3 and 26.",
-   "last_verified": "2026-10-28"
+   "verification_note": "Added 28 Oct 2026 for item 2.4. Read that day in the Official Journal text retrieved from the Publications Office's Cellar (CELEX 32025R0327); the Publications Office's SPARQL metadata, read the same day, records this date. Art. 105, third paragraph, point (b), fourth and fifth paragraphs. Tagged with the recorded provisions it governs: Arts 3 and 26. 5 Dec 2026 (data-freshness session): Art. 105, third paragraph, point (b), fourth paragraph (Chapter III, 26 March 2031) and fifth paragraph (Art. 51(1), points (b), (f), (g), (m) and (p), 26 March 2031) re-read in the Official Journal text retrieved from the Publications Office's Cellar by CELEX (32025R0327, SHA-256 bf331ac4…); it agrees. SPARQL that day: no amending act; three corrigenda, none in English.",
+   "last_verified": "2026-12-05"
   },
   {
    "id": "tl-iea-2024-04-11-entry-into-force",
