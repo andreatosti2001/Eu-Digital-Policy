@@ -138,5 +138,7 @@ export async function ask(transport, query_id, celex, opts = {}) {
     truncated: false,
     header: parsed.header,
     rows: parsed.rows,
+    /* Track M S2 (5 Dec 2026): the raw answer, for the snapshot store's object; not put in the record. */
+    bytes: res.bytes,
   };
 }

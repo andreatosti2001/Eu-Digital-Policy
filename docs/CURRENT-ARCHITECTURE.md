@@ -683,6 +683,13 @@ the pages, the stylesheets and the modules, in every position a browser fetches 
 and goes there with its reason and who decided it. `data/` and `i18n/` are deliberately out of
 the surface: a URL in `data/sources.json` is a citation the page displays and never fetches.
 
+**On 5 Dec 2026, Track M automation S2: 29 suites — the 28 `AGENT_SUITES`, `agent/snapshots/selftest.mjs` new among them, and
+`.control-room/` — run 1589 tests, 1588 passing and 1 skipped**, on a full clone, with the six validators' output identical to S1's
+baseline; one test was added to the new suite after that run (19, rerun alone and passing), so the tree as committed holds 1590.
+`agent/implement/selftest.mjs` R6 asserts 28, its fourteenth growth. A working tree whose `agent/records/` holds a run's records — left
+there by `node agent/snapshots/cli.mjs acquire`, or by `agent/cellar/cli.mjs` without `--dry` — refutes the governance anchor P-07 and
+fails three tests of `agent/proposals/governance/selftest.mjs`; a fresh clone holds none (`docs/SNAPSHOT-STORE.md` §1).
+
 **On 5 Dec 2026, Track M automation S1: 28 suites — the 27 `AGENT_SUITES`, `agent/cellar/selftest.mjs` new among them, and
 `.control-room/` — run 1571 tests, 1570 passing and 1 skipped**, on a full clone. Before the session the same tree ran 1551 across 27.
 On a shallow clone `agent/proposals/governance/selftest.mjs` fails five tests that resolve commits against git history; they pass on a

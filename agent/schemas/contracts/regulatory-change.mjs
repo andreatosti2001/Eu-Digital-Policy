@@ -100,7 +100,8 @@ export const RegulatoryChange = defineContract({
       previous_checksum: F.string('The sha256 the earlier retrieval recorded for the document\'s bytes.', { nullable: true }),
       current_checksum: F.string('The sha256 of the bytes read this time.', { nullable: true }),
       bytes_changed: F.bool('Whether the document itself changed. Null where there is no earlier checksum to compare against — which is an absence, and is never reported as "unchanged".', { nullable: true }),
-      note: F.string('What the comparison could and could not establish. This repository stores no document bodies, so a byte difference says THAT a document changed and never WHERE.', { nullable: true }),
+      /* 5 Dec 2026, Track M S2: «This repository stores no document bodies» became «This detector reads no stored document body»: agent/snapshots/ now keeps Cellar's bytes in a git-ignored store, which the detector does not read (S3). Text only. */
+      note: F.string('What the comparison could and could not establish. This detector reads no stored document body, so a byte difference says THAT a document changed and never WHERE.', { nullable: true }),
     }, 'The previous snapshot of the source, where one exists. Null where this detection compares a document against the corpus rather than against an earlier reading of itself.', { nullable: true, epistemic: 'factual' }),
 
     /* ---- what it costs, and how sure ---- */

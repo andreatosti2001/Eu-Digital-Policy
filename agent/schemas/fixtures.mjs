@@ -569,7 +569,8 @@ export const regulatoryChangeFixture = () => envelope('RegulatoryChange', {
     previous_checksum: 'a'.repeat(64),
     current_checksum: 'b'.repeat(64),
     bytes_changed: true,
-    note: 'The two retrievals hash differently, so the document changed. This repository stores no document bodies, so that says THAT it changed and never where.',
+    /* 5 Dec 2026, Track M S2: «This repository stores no document bodies» became «This detector reads no stored document body»: agent/snapshots/ now keeps Cellar's bytes in a git-ignored store, which the detector does not read (S3). Text only. */
+    note: 'The two retrievals hash differently, so the document changed. This detector reads no stored document body, so that says THAT it changed and never where.',
   },
   materiality: 'reader_acts_on_it',
   confidence: 0.6,

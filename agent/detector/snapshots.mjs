@@ -23,6 +23,15 @@
    carries that limit in its `source_snapshot.note` rather than
    leaving a reader of the report to assume a diff was possible.
 
+   5 Dec 2026, a dated note (Track M automation S2;
+   docs/SNAPSHOT-STORE.md): "Nothing in this repository stores a
+   document's bytes" stopped being true of the code that day —
+   agent/snapshots/ keeps the bytes Cellar returns, in a local,
+   git-ignored store, and diffs them Article by Article. THIS module
+   does not read that store, and none of the documents it compares
+   is in it, so for this detector the paragraph above still holds.
+   Connecting the two is S3's.
+
    AND THE ABSENCE IS NEVER AGREEMENT. Where there is no earlier
    checksum, `bytes_changed` is **null**, not `false`. Nothing was
    compared, and an absence of comparison is not a finding of no
@@ -123,8 +132,9 @@ export function snapshotFor(verification, { history = [], docOf }) {
       previous_checksum: previousChecksum,
       current_checksum: current,
       bytes_changed: comparable ? previousChecksum !== current : null,
+      /* 5 Dec 2026, Track M S2: «This repository stores no document bodies» became «This detector reads no stored document body»: agent/snapshots/ now keeps Cellar's bytes in a git-ignored store, which the detector does not read (S3). Text only. */
       note: comparable
-        ? `Compared against ${previous.verification_id}, which read the same address on ${String(previous.checked_at ?? '').slice(0, 10)}. The two retrievals ${previousChecksum === current ? 'hash identically, so the bytes did not change' : 'hash differently, so the document changed'}. This repository stores no document bodies: that says ${previousChecksum === current ? 'the bytes are the same' : 'THAT it changed'} and never where.`
+        ? `Compared against ${previous.verification_id}, which read the same address on ${String(previous.checked_at ?? '').slice(0, 10)}. The two retrievals ${previousChecksum === current ? 'hash identically, so the bytes did not change' : 'hash differently, so the document changed'}. This detector reads no stored document body: that says ${previousChecksum === current ? 'the bytes are the same' : 'THAT it changed'} and never where.`
         : `An earlier reading exists (${previous.verification_id}) but ${previousChecksum ? 'this run' : 'it'} recorded no checksum, so the bytes were not compared. That is an absence, not a finding of no change.`,
     },
   };

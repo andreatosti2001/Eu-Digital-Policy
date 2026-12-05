@@ -11,12 +11,16 @@
      · read the text. A snapshot records which bytes came back from
        where; nothing here parses an Article, a date or a status, so
        nothing here can state what a law says;
-     · say "unchanged". previous_sha256 is null until S2 keeps a
-       history, and null is "nothing to compare with";
+     · say "unchanged". previous_sha256 is the SHA-256 of the previous
+       check in the history it is handed, and null where it is handed
+       none or the history holds none: null is "nothing to compare
+       with";
      · write. Records leave through agent/schemas/gateway.mjs, which
        validates them, into the RecordStore it is given — by default
        agent/records/, git-ignored. It never opens data/ for writing,
-       and it keeps no bytes: the store of bodies is S2's;
+       and it keeps no bytes itself: given a history
+       (agent/snapshots/record.mjs, Track M S2, 5 Dec 2026), it hands
+       each snapshot's bytes to it, and the snapshot store keeps them;
      · turn a failure into nothing. Every request that did not end in
        a complete 200 becomes a DataGap(retrieval_blocked), named by
        its CELEX and what was asked, with the reason the transport
@@ -54,8 +58,10 @@ export class CellarAgent {
   /**
    * @param {{tracer:object, transport:object, store:object, db?:object, options?:object, attempts?:number}} deps
    *   options  { base, endpoint, allowed_hosts } — LIVE_OPTIONS by default
+   *   history  a SnapshotHistory (agent/snapshots/record.mjs): previous_sha256 and structure are read from it,
+   *            and each snapshot's bytes handed to it. Without one, both stay null and nothing is kept (S1).
    */
-  constructor({ tracer, transport, store, db, options = LIVE_OPTIONS, attempts = 3 }) {
+  constructor({ tracer, transport, store, db, options = LIVE_OPTIONS, attempts = 3, history = null }) {
     this.tracer = tracer;
     this.transport = transport;
     this.store = store;
@@ -63,6 +69,7 @@ export class CellarAgent {
     this.options = options;
     this.attempts = attempts;
     this.simulated = transport.simulated === true;
+    this.history = history;
     this.ids = new IdMinter();
   }
 
@@ -124,7 +131,7 @@ export class CellarAgent {
         : refused
           ? `Not followed: ${res.reason}.`
           : `${res.reason}${res.status ? ` (status ${res.status})` : ''}.`;
-    return this.#ship(span, this.#envelope('DataGap', span, {
+    const gap = this.#ship(span, this.#envelope('DataGap', span, {
       gap_id: this.ids.mint('gap', {
         kind: 'retrieval_blocked',
         entities: entry.from.map((f) => ({ kind: f.kind, id: f.id, path: null })),
@@ -160,6 +167,9 @@ export class CellarAgent {
         }],
       },
     }));
+    /* Track M S2: a failure writes no object and moves no history; the history keeps it for the run record. */
+    if (this.history) this.history.observeGap(gap, { celex: entry.celex, discriminator });
+    return gap;
   }
 
   /* ---------------------------------------------------------- snapshots */
@@ -169,21 +179,29 @@ export class CellarAgent {
     const middle = kind === 'sparql' ? got.request.query_id : got.language;
     const format = kind === 'sparql' ? 'sparql-csv' : got.format;
     const inference = [];
-    const unresolved = [{
+    const previous = this.history
+      ? this.history.previous({ celex: entry.celex, kind, language: kind === 'sparql' ? null : got.language, format, query_id: kind === 'sparql' ? got.request.query_id : null })
+      : null;
+    const structure = this.history && kind === 'manifestation' ? this.history.structure(got.bytes, { format, language: got.language }) : null;
+    const unresolved = previous ? [] : [{
       field: 'previous_sha256',
       question: `Has what Cellar serves for ${entry.celex} changed since an earlier retrieval?`,
-      missing: 'A previous snapshot of the same CELEX, language and format. The history is S2\'s; until it exists there is nothing to compare with, which is not "unchanged".',
+      missing: this.history
+        ? 'A previous check of the same CELEX, language and format: the history holds none. There is nothing to compare with, which is not "unchanged".'
+        : 'A previous snapshot of the same CELEX, language and format. This run was given no history, so there is nothing to compare with, which is not "unchanged".',
       absence_kind: 'null_not_researched',
       blocks: false,
     }];
-    if (kind === 'manifestation') {
+    if (kind === 'manifestation' && structure === null) {
       unresolved.push({
         field: 'structure',
         question: 'Does the manifestation carry ELI article ids, a legacy layout, or neither?',
-        missing: 'The article extractor, which is S2\'s. Nothing in this run reads the text.',
+        missing: 'This run was given no history, and so no extractor (agent/snapshots/extract.mjs). Nothing in this run reads the text.',
         absence_kind: 'null_not_researched',
         blocks: false,
       });
+    }
+    if (kind === 'manifestation') {
       const failed = got.tried.filter((t) => !t.ok && t.status === 404);
       if (got.language !== 'eng') {
         inference.push({
@@ -235,8 +253,8 @@ export class CellarAgent {
       byte_length: got.byte_length,
       sha256: got.sha256,
       truncated: false,
-      previous_sha256: null,
-      structure: null,
+      previous_sha256: previous?.sha256 ?? null,
+      structure,
       rows: kind === 'sparql' ? got.rows : null,
       affected_entities: this.#entities(entry),
       evidence: [
@@ -265,7 +283,9 @@ export class CellarAgent {
         unresolved,
       },
     });
-    return this.#ship(span, record);
+    this.#ship(span, record);
+    if (this.history) this.history.observe(record, got.bytes);
+    return record;
   }
 
   /* ---------------------------------------------------------- run */

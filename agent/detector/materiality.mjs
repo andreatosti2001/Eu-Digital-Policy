@@ -99,7 +99,8 @@ export function materialityOf(c) {
     if (c.bytes_changed === true) {
       return {
         level: 'metadata_only',
-        why: `The document's bytes changed and every value the corpus asserts is unchanged. A regulator re-publishing a page with a new footer costs a reader nothing, and reporting it at the weight of a moved date would train whoever reads this list to stop reading it. What this does NOT establish is that the document's meaning is unchanged: this repository stores no document bodies, so a checksum says that the bytes moved and never where.`,
+        /* 5 Dec 2026, Track M S2: «this repository stores no document bodies» became «this detector reads no stored document body»: agent/snapshots/ now keeps Cellar's bytes in a git-ignored store, which the detector does not read (S3). Text only. */
+        why: `The document's bytes changed and every value the corpus asserts is unchanged. A regulator re-publishing a page with a new footer costs a reader nothing, and reporting it at the weight of a moved date would train whoever reads this list to stop reading it. What this does NOT establish is that the document's meaning is unchanged: this detector reads no stored document body, so a checksum says that the bytes moved and never where.`,
         considered,
       };
     }

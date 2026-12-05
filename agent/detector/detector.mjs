@@ -450,7 +450,8 @@ export class Detector {
 
     if (mat.level === 'metadata_only') {
       b.openNull(null, 'Did the document\'s meaning change where its bytes did?',
-        'The two documents, read side by side. This repository stores no document bodies, so a checksum establishes that the bytes moved and never where — a substantive change inside a document whose stated values happen to match would look exactly like this.');
+      /* 5 Dec 2026, Track M S2: «This repository stores no document bodies» became «This detector reads no stored document body»: agent/snapshots/ now keeps Cellar's bytes in a git-ignored store, which the detector does not read (S3). Text only. */
+        'The two documents, read side by side. This detector reads no stored document body, so a checksum establishes that the bytes moved and never where — a substantive change inside a document whose stated values happen to match would look exactly like this.');
     }
 
     return this.#ship(span, b.build(), [verification.verification_id]);
