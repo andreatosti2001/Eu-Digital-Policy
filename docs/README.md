@@ -143,7 +143,7 @@ Columns, fixed for a tool (D3, `tools/docs-check.mjs`): **document**; **domain**
 | `docs/prompts/v2-track-m-eidas2-milestone.md` | rules | prompt | closed | canonical | the session's instructions | scope «The scope of the Track M session (eidas2 milestone)» → closed by «Final checkpoint of the Track M session (eidas2 milestone)» |
 | `docs/prompts/v2-track-m-rules-round-2027-02.md` | rules | prompt | active | canonical | the session's instructions | no scope row: not yet run (before 16–17 Feb 2027) |
 | `docs/prompts/v2-track-m-automation-s1.md` | agents | prompt | closed | canonical | the session's instructions | scope «The scope of the Track M automation session S1» → closed by «Final checkpoint of the Track M automation session S1» |
-| `docs/prompts/v2-track-m-automation-s2.md` | agents | prompt | active | canonical | the session's instructions | scope «The scope of the Track M automation session S2»; running |
+| `docs/prompts/v2-track-m-automation-s2.md` | agents | prompt | closed | canonical | the session's instructions | scope «The scope of the Track M automation session S2» → closed by «Final checkpoint of the Track M automation session S2» |
 | `docs/prompts/v2-track-m-automation-s3.md` | agents | prompt | active | canonical | the session's instructions | no scope row: not yet run (after the author approves S3) |
 | `docs/prompts/v2-trials-network-map-phone.md` | frontend | prompt | closed | canonical | the session's instructions | scope «The scope of the network-map trials session» → closed by «Final checkpoint of the network-map trials session» |
 | `docs/prompts/v2-v2c-03-05-arrays.md` | evidence | prompt | closed | canonical | the session's instructions | scope «The scope of the V2C-03…05 session» → closed by «Final checkpoint of the V2C-03…05 session» |
@@ -220,7 +220,7 @@ Recounted from the table, not written to be believed; D3's check derives them ag
 - **documents:** 161
 - **domain:** agents 32 · control-room 4 · decisions 22 · docs 20 · evidence 44 · frontend 15 · i18n 3 · publishing 5 · rules 16
 - **kind:** account 1 · archive 3 · audit 15 · catalogue 2 · design 6 · entry 2 · generated 3 · handover 1 · plan 9 · policy 12 · prompt 59 · reading 12 · run 5 · spec 31
-- **lifecycle:** active 69 · closed 88 · historical 3 · uncertain 1
+- **lifecycle:** active 68 · closed 89 · historical 3 · uncertain 1
 - **authority:** canonical 115 · normative 16 · reference 30
 
 ## 5 · What this catalogue does not establish
