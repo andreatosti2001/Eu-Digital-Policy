@@ -158,7 +158,7 @@ Columns, fixed for a tool (D3, `tools/docs-check.mjs`): **document**; **domain**
 | `docs/RULE-MAINTENANCE.md` | rules | spec | active | canonical | the manual process of rule maintenance |  |
 | `docs/RULES-MAINTENANCE-A-READING.md` | rules | reading | closed | canonical | rules maintenance group (a), 17 Nov 2026 | Final checkpoint of the rules-maintenance session, group (a) |
 | `docs/RULES-MAINTENANCE-B-READING.md` | rules | reading | closed | canonical | rules maintenance group (b), 18 Nov 2026 | Final checkpoint of the rules-maintenance session, group (b) |
-| `docs/SCHEMA-EVOLUTION.md` | evidence | spec | active | reference | what a change to a dataset's shape is called and what version it costs; the check is `tools/data-contract.mjs` | written 5 Dec 2026 by the schema-evolution session (P2); `normative` only by a §8 row |
+| `docs/SCHEMA-EVOLUTION.md` | evidence | spec | active | normative | §4, how a change to a dataset's shape is made and what version it costs (the code governs where it implements it); the other sections are reference | written 5 Dec 2026 by the schema-evolution session (P2); §4 `normative` by the author's §8 row of 5 Dec 2026 |
 | `docs/SECURITY-VERIFICATION-2026-09-08.md` | control-room | audit | closed | canonical | the adversarial gate of 8 Sep 2026 | on `main` `8f1b411` (no §8 row closes its session; closed by the rule of «D2, D2.2 question 1: the dated records whose session no row of this section closes») |
 | `docs/SEO-AUDIT-2026-09-27.md` | publishing | audit | closed | canonical | what a crawler saw, 27 Sep 2026 | on `main` `cc1f7d0` (no §8 row closes its session; closed by the rule of «D2, D2.2 question 1: the dated records whose session no row of this section closes») |
 | `docs/SEO-OPERATIONS.md` | publishing | spec | active | reference | what the repository controls in search, and the owner's steps |  |
@@ -215,7 +215,7 @@ Recounted from the table, not written to be believed; D3's check derives them ag
 - **domain:** agents 26 · control-room 4 · decisions 22 · docs 20 · evidence 44 · frontend 15 · i18n 3 · publishing 5 · rules 16
 - **kind:** account 1 · archive 3 · audit 15 · catalogue 2 · design 5 · entry 2 · generated 3 · handover 1 · plan 9 · policy 12 · prompt 56 · reading 12 · run 5 · spec 29
 - **lifecycle:** active 64 · closed 87 · historical 3 · uncertain 1
-- **authority:** canonical 111 · normative 15 · reference 29
+- **authority:** canonical 111 · normative 16 · reference 28
 
 ## 5 · What this catalogue does not establish
 

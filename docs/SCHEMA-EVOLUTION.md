@@ -1,11 +1,14 @@
 # Schema evolution — what a change to a dataset's shape is called, and what it costs
 
-**Lifecycle:** active · **Authority:** reference · **Home of:** what "structural change" and "bump" mean for `$schema_version`, and the reasoning; the check is `tools/data-contract.mjs` · **Catalogue:** `docs/README.md`
+**Lifecycle:** active · **Authority:** normative · **Home of:** what "structural change" and "bump" mean for `$schema_version`, and the reasoning; the check is `tools/data-contract.mjs` · **Catalogue:** `docs/README.md`
 
 Written on 5 December 2026 by the P2 schema-evolution session (branch `claude/hopeful-lovelace-yuvwz4`, from `main` `f95b142`), with
-Kleppmann, *Designing Data-Intensive Applications*, ch. 4, as the method. **Its authority is `reference`:** the rule that a structural
-change bumps `$schema_version` is `docs/DATA-GOVERNANCE.md` §4's, and has been since 1 Sep 2026; the check is the code's. This document
-says what the two words in that rule mean and why. Making it `normative` is the author's, by a §8 row (`docs/DOCUMENTATION-ARCHITECTURE.md` §2).
+Kleppmann, *Designing Data-Intensive Applications*, ch. 4, as the method. **Its authority is `normative` for §4** — how a change to a
+dataset's shape is made and what version it costs — by the author's §8 row of 5 Dec 2026 (`docs/ROADMAP-v2.md`, «The schema-evolution
+session, two questions»); where `tools/data-contract.mjs` implements §4, the code governs, and that sentence is part of the rule. The rule
+that a structural change bumps `$schema_version` stays `docs/DATA-GOVERNANCE.md` §4's, as it has been since 1 Sep 2026; this document says
+what the two words in it mean. The other sections describe and explain, and are `reference`: where they disagree with the code or the
+data, the code or the data governs. Taking §4's authority away is the author's, by a §8 row (`docs/DOCUMENTATION-ARCHITECTURE.md` §2).
 
 ---
 
