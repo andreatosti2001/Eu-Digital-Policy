@@ -160,6 +160,18 @@ same hosts answered, except EUR-Lex (HTTP 202 with an empty body) and EDPS
 (HTTP 403).
 See known limitation 1.*
 
+*5 Dec 2026 (a dated note; the text above stays as written).* "All five" was
+true when it was written: the registry had five entries. It has had **six**
+since T-39 (26 Sep 2026), when `ep-commission-dma` was added
+(`agent/scout/authorities.mjs` `ENDPOINTS`). The refusal is also no longer a
+property of every development container: on 5 Dec 2026, from the container of
+the Track M automation audit (`docs/TRACK-M-AUTOMATION-ARCHITECTURE.md`), one
+request to each of the six registered addresses answered **200** (EUR-Lex, the
+two Commission listings, EDPB, ENISA) or **301** (EDPS), with no proxy refusal.
+A status code is not a reading: EUR-Lex's 200 carried a 12 425-byte body that
+was not examined. The scheduled runs remain the record of what the Scout
+itself retrieved (the digest of 30 Nov 2026: EUR-Lex 202, EDPS 403).
+
 The registry entries are marked `endpoint_verified: false` for the same reason:
 they are addresses the Scout will attempt, not citations, and nothing in this
 repository has confirmed that any of them is the right place to look.

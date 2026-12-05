@@ -370,6 +370,15 @@ Plus the four validators in `tools/`, against the `docs/CURRENT-ARCHITECTURE.md`
    this environment's egress policy (`docs/SOURCE-SCOUT.md` FINDING), so the
    Verifier has only ever run against its own fixtures. Everything below the
    contract layer is therefore verified against a corpus this session wrote.
+   *5 Dec 2026 (a dated note; the words above stay as written):* the cause
+   given is no longer the operative one. The scheduled Scout has retrieved
+   real pages from GitHub Actions since 7 Sep 2026 (`docs/SOURCE-SCOUT.md`,
+   known limitation 1), and on 5 Dec 2026 the registered endpoints and the
+   Publications Office's Cellar answered from a development container too
+   (`docs/TRACK-M-AUTOMATION-ARCHITECTURE.md` §A). What keeps this agent on
+   fixtures is that **nothing feeds it live input**: no workflow runs
+   `--records` on a Scout run's records, which leave the runner only as a
+   90-day artifact, and no committed record shows such a run.
 2. **Decomposition is sentence-level pattern matching**, not parsing. A
    proposition whose subject is three sentences back is not resolved; a sentence
    split across a list or a table is not reassembled.
