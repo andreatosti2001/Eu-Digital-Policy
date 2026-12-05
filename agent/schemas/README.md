@@ -1,6 +1,6 @@
 # agent/schemas
 
-The inter-agent contracts. Eighteen machine-readable schemas, a validator that
+The inter-agent contracts. Nineteen machine-readable schemas, a validator that
 enforces them, and a gate no agent can hand a record through without passing.
 Zero dependencies, no build step, nothing wired into the website.
 
@@ -56,6 +56,14 @@ refuses `what_is_missing` by name and points at the other contract, and it
 carries `recommended_data_location`, which is the field that makes the
 difference. `docs/DATA-DEPTH.md` §7 has the reasoning.
 
+`DocumentSnapshot` is the nineteenth, added on 5 Dec 2026 by Track M automation
+S1 — after the sessions below, each of which added none. It records one
+retrieval from the Publications Office as it happened, and nothing about what
+the text says; it refuses a cut body, any status but 200, and «unchanged» with
+no previous snapshot to compare with. Its producer is the **Cellar connector**
+(`agent/cellar/`), which also emits `DataGap` and `AgentRun`.
+`docs/CELLAR-CONNECTOR.md` §7 has the reasoning.
+
 **SESSION 12 added no nineteenth.** It needed a way to say "this taxonomy term
 appears necessary, and I am proposing it rather than creating it", and that
 burden is `DataProposal`'s burden already — find the existing one first, keep
@@ -110,7 +118,7 @@ recomputable by anyone holding the record, with nothing to load.
 has the measurement that made it a prerequisite.
 
 ```
-node agent/schemas/cli.mjs list                  # the eighteen
+node agent/schemas/cli.mjs list                  # the nineteen
 node agent/schemas/cli.mjs show DataGap          # one contract, field by field
 node agent/schemas/cli.mjs check                 # every contract is satisfiable
 node agent/schemas/cli.mjs validate record.json  # gate a record; exits 1 if invalid

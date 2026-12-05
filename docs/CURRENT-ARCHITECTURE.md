@@ -683,6 +683,11 @@ the pages, the stylesheets and the modules, in every position a browser fetches 
 and goes there with its reason and who decided it. `data/` and `i18n/` are deliberately out of
 the surface: a URL in `data/sources.json` is a citation the page displays and never fetches.
 
+**On 5 Dec 2026, Track M automation S1: 28 suites — the 27 `AGENT_SUITES`, `agent/cellar/selftest.mjs` new among them, and
+`.control-room/` — run 1571 tests, 1570 passing and 1 skipped**, on a full clone. Before the session the same tree ran 1551 across 27.
+On a shallow clone `agent/proposals/governance/selftest.mjs` fails five tests that resolve commits against git history; they pass on a
+full clone (`git fetch --unshallow`), which is the baseline here. `agent/implement/selftest.mjs` R6 asserts 27, its thirteenth growth.
+
 **On 4 Nov 2026 the same 26 suites (the 25 `AGENT_SUITES` and `.control-room/`) pass 1394 tests**, 45 of them the release chain's
 own; the figures below are the history of how the count grew.
 

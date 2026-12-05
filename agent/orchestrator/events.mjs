@@ -184,7 +184,7 @@ export function receiveEvent(raw, { now = () => new Date().toISOString() } = {})
       });
     }
     if (s.contract && !CONTRACT_NAMES.includes(s.contract)) {
-      throw new EventRefused(`"${s.contract}" is not one of the eighteen contracts`, { code: 'unknown_contract', detail: { contract: s.contract } });
+      throw new EventRefused(`"${s.contract}" is not one of the registered contracts`, { code: 'unknown_contract', detail: { contract: s.contract } });
     }
   }
 

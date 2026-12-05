@@ -2,7 +2,11 @@
 
 **Lifecycle:** active · **Authority:** canonical · **Home of:** the proposed architecture of Track M automation and its six sessions, awaiting the author's review · **Catalogue:** `docs/README.md`
 
-**Status: A PROPOSAL. NOTHING IN IT IS BUILT, SCHEDULED, GRANTED OR DECIDED.** Written on 5 Dec 2026 in the Track M automation audit
+**Status: A PROPOSAL. NOTHING IN IT IS BUILT, SCHEDULED, GRANTED OR DECIDED.** *(5 Dec 2026, later the same day: S1 alone was
+approved and built — the Cellar connector, `agent/cellar/`, and the contract `DocumentSnapshot` (`docs/CELLAR-CONNECTOR.md`; §8, «The
+scope of the Track M automation session S1»). The rest of this document — S2–S6, the evidence branch, scheduling, every tier of §E.2 —
+is still a proposal awaiting the author's review. G1 is closed, G2 is closed for the connector, G3 is closed for the connector and not
+for the Scout, and G14 is implemented in the resolver.)* Written on 5 Dec 2026 in the Track M automation audit
 («Session 0»), on `claude/eu-digital-policy-audit-quw1f8`, from `main` `e29d117` (#152 merged), at the author's request (`docs/ROADMAP-v2.md`
 §8, «The scope of the Track M automation audit (Session 0)» and «The Track M automation audit, the author's two answers»). It changes no
 policy, no permission, no dataset and no published page. Every sentence below that names a policy change names it as a change **to be
@@ -60,7 +64,7 @@ The classification the audit was asked for: **R** implemented and run against re
 | `tools/freshness.mjs` | `RULE_STALE` after `RULE_INTERVAL` (90 days); no network | `data/` → prompts | n/a | CI «Content stale» warnings | on push | **R**; cannot see the law |
 | `tools/trigger-audit.mjs` T-12 | `LAW_CHANGED_SINCE_VERIFIED` from amendment edges **already recorded** | `data/` → warning | n/a | evidence-audit | on push | **R**; blind to an amendment nobody recorded (`docs/RULE-MAINTENANCE.md` §2) |
 | The manual Track M process P-08…P-13 | A person fetches by CELEX, queries SPARQL, records hashes in prose, attests | — | **yes: the only path that has read Official Journal text** | `attestation`, A-1…A-8 | by the law's calendar | human |
-| A Cellar or SPARQL connector | — | — | — | — | — | **—**: no module requests `publications.europa.eu`; `tools/selftest.mjs` only tests `celexOf` on such strings |
+| A Cellar or SPARQL connector | — | — | — | — | — | **—**: no module requests `publications.europa.eu`; `tools/selftest.mjs` only tests `celexOf` on such strings. *5 Dec 2026: built by S1, `agent/cellar/` — **R** for retrieval (one live run over the 42 CELEX, `docs/CELLAR-CONNECTOR.md` §9), **N** downstream: nothing consumes a `DocumentSnapshot` yet, and nothing schedules it* |
 | A persistent document store; an article-level diff | — | — | — | — | — | **D** as absent (`docs/CHANGE-DETECTOR.md` §5), **—** in code |
 | Production operating mode `agent/production/` | Readiness, the daily cycle, separations | facts → a verdict | — | — | register commands on push | refuses activation (`docs/PRODUCTION-OPERATING-MODE.md`: fourteen of twenty on SESSION 30's tree). **Not re-measured here**: `readiness` ran past two minutes and was stopped |
 

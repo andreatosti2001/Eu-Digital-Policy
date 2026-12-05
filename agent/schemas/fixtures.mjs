@@ -758,6 +758,58 @@ export const knowledgeGapFixture = () => envelope('KnowledgeGap', {
   },
 });
 
+/* DocumentSnapshot. The CELEX is shaped like one and names no act: year 0000 does not exist. The hash is
+   the SHA-256 of the fixture's own placeholder body, "simulated manifestation", so the id's first twelve
+   digits are derived as the contract requires. */
+const SNAP_SHA = '9dfb4b9295139dfb92e450b338c795d130df404af8fac69766759e9e7146340a';
+export const documentSnapshotFixture = () => envelope('DocumentSnapshot', {
+  snapshot_id: `snap-${SNAP_SHA.slice(0, 12)}-30000r0001-eng-xhtml`,
+  kind: 'manifestation',
+  celex: '30000R0001',
+  language: 'eng',
+  format: 'xhtml',
+  request: {
+    url: 'https://cellar.example.invalid/resource/celex/30000R0001',
+    method: 'GET',
+    accept: 'application/xhtml+xml',
+    accept_language: 'eng',
+    query_id: null,
+    query_sha256: null,
+  },
+  redirects: [{ status: 303, location: 'http://cellar.example.invalid/cellar/simulated.0001.01/DOC_1', upgraded_to_https: true }],
+  manifestation_uri: 'https://cellar.example.invalid/cellar/simulated.0001.01/DOC_1',
+  retrieved_at: AT,
+  http_status: 200,
+  content_type: 'application/xhtml+xml;charset=UTF-8',
+  byte_length: 23,
+  sha256: SNAP_SHA,
+  truncated: false,
+  previous_sha256: null,
+  structure: null,
+  rows: null,
+  affected_entities: [{ kind: 'instrument', id: 'simulated:instrument', path: 'data/instruments.json', field: 'celex', note: 'Watched, not changed.' }],
+  evidence: [
+    simEvidence('ev-retrieval', {
+      url: 'https://cellar.example.invalid/cellar/simulated.0001.01/DOC_1',
+      locator: 'the manifestation as served', title: null, publisher: null, quote: null,
+      checksum: SNAP_SHA, role: 'primary',
+    }),
+    simEvidence('ev-watchlist', {
+      kind: 'dataset_record', url: null, locator: 'data/instruments.json simulated:instrument .celex',
+      title: null, publisher: null, quote: null, retrieved_at: null, role: 'primary',
+    }),
+  ],
+  epistemic: {
+    fact: [
+      { field: 'celex', statement: 'The CELEX asked about is the one the simulated instrument record carries.', evidence_refs: ['ev-watchlist'] },
+      { field: 'manifestation_uri', statement: 'The bytes were read from this address after one redirect.', evidence_refs: ['ev-retrieval'] },
+    ],
+    inference: [],
+    interpretation: [],
+    unresolved: [{ field: 'previous_sha256', question: 'Has the document changed since it was last retrieved?', missing: 'A previous snapshot of the same CELEX, language and format; the history is S2\'s.', absence_kind: 'null_not_researched', blocks: false }],
+  },
+});
+
 export const FIXTURES = {
   SourceCandidate: sourceCandidateFixture,
   VerificationRecord: verificationRecordFixture,
@@ -777,4 +829,5 @@ export const FIXTURES = {
   RegulatoryChange: regulatoryChangeFixture,
   ImpactAssessment: impactAssessmentFixture,
   KnowledgeGap: knowledgeGapFixture,
+  DocumentSnapshot: documentSnapshotFixture,
 };

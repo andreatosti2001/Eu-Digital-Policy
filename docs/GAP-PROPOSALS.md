@@ -6,7 +6,7 @@
 and, for most of them, why the answer is not a proposal.
 
 **Read with:** `docs/DATA-DEPTH.md` (the gaps this consumes), `docs/AGENT-CONTRACTS.md` (the
-eighteen contracts), `docs/AI-SAFE-BOUNDARIES.md` (the tiers and the two absolute
+contracts), `docs/AI-SAFE-BOUNDARIES.md` (the tiers and the two absolute
 prohibitions), `docs/AGENT-ROLES.md` §2, §4 and §6 (Verifier, Data Depth, Editorial) and its
 handoff rules H2 and H6.
 

@@ -389,7 +389,7 @@ for (const [type, w] of Object.entries(WORKFLOWS)) {
   if (w.id !== type) throw new Error(`workflow ${type} carries id "${w.id}"`);
   if (!w.stages.length) throw new Error(`workflow ${type} has no stages`);
   for (const c of w.entry_contracts) {
-    if (!CONTRACT_NAMES.includes(c)) throw new Error(`workflow ${type} names entry contract "${c}", which is not one of the eighteen`);
+    if (!CONTRACT_NAMES.includes(c)) throw new Error(`workflow ${type} names entry contract "${c}", which is not one of the registered contracts`);
   }
   for (const s of w.stages) {
     if (!STAGE_KINDS.includes(s.kind)) throw new Error(`workflow ${type} stage "${s.stage}" has kind "${s.kind}"`);

@@ -748,9 +748,19 @@ test('R6 · this suite is in the list the agent runs for a change under agent/ o
      «D1, D.3 question 4»), whose selftest the author placed here in its
      own file («D3, D3.1: where the check's selftest lives»). A check of
      the documents that code and anchors read, with nothing testing it,
-     would be a gate on nothing. It is 26. */
-  assert.equal(AGENT_SUITES.length, 26,
-    'twelve suites before SESSION 18, plus browser, implement (18/19), health (20), the orchestrator (22), the policy (23), the verification gate (23.5), the simulation harness (24), the limited-autonomy runner (26), the continuous improvement loop (27), the governance proposals (28), the production operating mode (29), the validators\' own suite (30), the release chain (4 Nov 2026) and the documentation check (D3, 26 Nov 2026)');
+     would be a gate on nothing. It is 26.
+
+     TRACK M AUTOMATION S1 (5 Dec 2026) is the THIRTEENTH, added WITH its
+     suite: agent/cellar/, the first module here that asks the
+     Publications Office anything, and the first through which a
+     retrieval of an Official Journal text can reach a record. A
+     connector to the law with nothing testing its refusals — the cut
+     body, the off-host redirect, the 400 — would be a gate on nothing.
+     It is 27. */
+  assert.equal(AGENT_SUITES.length, 27,
+    'twelve suites before SESSION 18, plus browser, implement (18/19), health (20), the orchestrator (22), the policy (23), the verification gate (23.5), the simulation harness (24), the limited-autonomy runner (26), the continuous improvement loop (27), the governance proposals (28), the production operating mode (29), the validators\' own suite (30), the release chain (4 Nov 2026), the documentation check (D3, 26 Nov 2026) and the Cellar connector (Track M S1, 5 Dec 2026)');
+  assert.ok(AGENT_SUITES.includes('agent/cellar/selftest.mjs'),
+    'the Cellar connector is the one module that retrieves Official Journal texts; a change to it must run the suite that tests its refusals');
   assert.ok(AGENT_SUITES.includes('tools/selftest.mjs'),
     'the four validators are this project\'s test suite; a change to one of them must run the suite that tests it');
 });

@@ -1,6 +1,6 @@
 # Agent contracts
 
-**Lifecycle:** active · **Authority:** normative · **Home of:** the eighteen contracts · **Catalogue:** `docs/README.md`
+**Lifecycle:** active · **Authority:** normative · **Home of:** the nineteen contracts · **Catalogue:** `docs/README.md`
 
 The interface between the agents this project has not built yet.
 
@@ -67,7 +67,7 @@ nothing open, made explicitly so somebody can disagree with it.
 
 ---
 
-## The eighteen
+## The nineteen
 
 | Contract | Kind | Answers |
 |---|---|---|
@@ -89,6 +89,7 @@ nothing open, made explicitly so somebody can disagree with it.
 | `RegulatoryChange` | finding | a detected divergence between what the datasets assert and what a document says |
 | `ImpactAssessment` | finding | what one confirmed change reaches inside this website, split into the half a machine may act on and the half it may not |
 | `KnowledgeGap` | finding | a concept the structured representation cannot express, with what in the corpus leans on it and where the fact would live |
+| `DocumentSnapshot` | record | one retrieval from the Publications Office as it happened — address, headers or versioned query, redirects, final location, length and SHA-256 of the complete body — never a reading of the text, never «unchanged», never a cut body |
 
 410 top-level fields — 1,360 counting every nested one — 101 forbidden fields
 with their reasons, and 144 contract-specific cross-field rules, on top of the
@@ -99,7 +100,11 @@ is reproducible: sum `Object.keys(c.fields).length` for the first figure and
 was 306 / 47 / 73, and it had been stale since SESSION 07 added nine fields and
 six rules to `VerificationRecord` without updating it. SESSION 10 recomputed it
 the same way rather than incrementing the previous figure, and SESSION 11 did
-the same again.*
+the same again.* *5 Dec 2026, Track M automation S1, recomputed the same way:
+**451 top-level fields — 1,479 nested — 113 forbidden fields and 177 rules
+across the nineteen.** The eighteen alone now give 425 / 1,402 / 105 / 169, so
+the figure above had gone stale again before `DocumentSnapshot` was added; it is
+kept as it was written.*
 
 **Amended in SESSION 05**, when the first real agent met them. `SourceCandidate`
 gained `authority_class`, `duplicate_candidate_ids` and `confidence`; `DataGap`
@@ -347,12 +352,22 @@ that has nothing says so in its own body — the asterisk discipline of the runn
 text, applied to machine records — and an `absent` entry must be accompanied by
 an open question.
 
+**And extended by one on 5 Dec 2026, by Track M automation S1.** `DocumentSnapshot`
+is the nineteenth, kind `record`: what one request to the Publications Office
+returned — the address, the headers or the versioned SPARQL query, the redirects,
+the final location, the length and SHA-256 of the complete body. It reads nothing
+and asserts nothing about what a text says. It refuses a cut body, any status but
+200, and «unchanged» stated with no previous snapshot to compare with; it forbids
+`last_verified` and `attestation`, which are a person's, and it binds its bytes to
+its evidence. Its producer is `agent/cellar/`; the reasoning, and four differences
+from the proposed shape put to the author, are in `docs/CELLAR-CONNECTOR.md` §7.
+
 The `supports` vocabulary is read from `data/taxonomy.json` rather than copied,
 so a provenance judgment an agent makes is reconcilable with the bibliography
 instead of needing a translation table. And `supports:context` behaves the way
 the data model says it does: **a fact whose every cited source is `context` is
 refused**, in `VerificationRecord`, in `ClaimEvidence`, and in the generic check
-that applies to all eighteen. Context informs a claim without establishing it,
+that applies to all of them. Context informs a claim without establishing it,
 and is not a citation.
 
 ---
@@ -431,7 +446,7 @@ agent/schemas/fields.mjs        the field DSL and its interpreter
 agent/schemas/common.mjs        the envelope, the evidence ref, the epistemic block,
                                 the twelve proposal fields
 agent/schemas/define.mjs        defineContract / defineProposal
-agent/schemas/contracts/*.mjs   the eighteen, one per file
+agent/schemas/contracts/*.mjs   the nineteen, one per file
 agent/schemas/registry.mjs      the registry a record's `contract` field resolves against
 agent/schemas/validate.mjs      the gate: identity, shape, epistemic, governance
 agent/schemas/gateway.mjs       emit / receive / handoff, and the trace pointer
@@ -470,7 +485,7 @@ unchanged from the `docs/CURRENT-ARCHITECTURE.md` §12 baseline.
    requiring a block entry for every one would bury the entries that matter. It
    is a judgment about legibility, and it is the check most likely to need
    revisiting.
-3. **Only a handful of fields across the eighteen contracts are typed `factual`**, and few more are
+3. **Only a handful of fields across the nineteen contracts are typed `factual`**, and few more are
    `inference` or `interpretation`; the rest are structural. That is
    correct — most fields are bookkeeping — but it means the epistemic machinery
    is exercised by a small number of fields, and a contract author adding a

@@ -105,7 +105,7 @@ and the term-literal scan now find.
 | Format | Version | Reader on an unknown version | Status |
 |---|---|---|---|
 | `data/*.json` | `$schema_version`, semver, per file | the site does not read it; external reusers see it on `datasets.html` | **made meaningful on 5 Dec 2026**, checked by `validate.mjs` |
-| the eighteen agent contracts (`agent/schemas/`) | `contract_version`, an integer literal on every record | refused: `agent/schemas/validate.mjs` "is not 1, which is the version this code knows how to check" | unchanged. Records are git-ignored run artifacts and regenerable, so a bump costs nothing that must survive (`docs/AGENT-CONTRACTS.md`) |
+| the nineteen agent contracts (`agent/schemas/`) | `contract_version`, an integer literal on every record | refused: `agent/schemas/validate.mjs` "is not 1, which is the version this code knows how to check" | unchanged. Records are git-ignored run artifacts and regenerable, so a bump costs nothing that must survive (`docs/AGENT-CONTRACTS.md`) |
 | `agent/implement/decisions/decisions.jsonl` | `ledger_version` per line, now 2 | a version-1 line is refused by the release gate | unchanged — the one migration this repository has done, done fail-closed |
 | `agent/improve/cycles/cycles.jsonl` | `ledger_version` per line | reported as malformed, never read as current | unchanged |
 | `agent/policy/governance/grants.jsonl` | `ledger_version` per line, written as 1 | **not checked on read** (`readGrantLedger()`): a later version's line would be read as version 1 | identified, not changed — §8 |
