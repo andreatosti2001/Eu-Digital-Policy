@@ -4226,7 +4226,7 @@
       "to": "gdpr",
       "kind": "rel-kind:overlap",
       "symmetric": true,
-      "summary": "GDPR Art. 35 DPIAs, DSA Art. 34 systemic risk assessment and AI Act Art. 27 fundamental rights impact assessment are three overlapping assessment duties that regulators themselves acknowledge are duplicated.",
+      "summary": "GDPR Art. 35 DPIAs, DSA Art. 34 systemic risk assessment and AI Act Art. 27 fundamental rights impact assessment are three overlapping assessment duties.",
       "provisions": [
         "gdpr:art-35",
         "dsa:art-34",
@@ -4254,7 +4254,7 @@
       ],
       "last_verified": "2026-11-15",
       "requires_verification": true,
-      "verification_note": "Migrated to the v2 shape on 15 Nov 2026 (V2C-12), on the author's decision. Read that day in the texts retrieved from the Publications Office's Cellar by CELEX, not at the EUR-Lex URLs. (CELEX 32024R1689, 32016R0679, 32022R2065.) AI Act Art. 27(4): where an obligation of Art. 27 is already met through the data protection impact assessment under GDPR Art. 35, the fundamental rights impact assessment \"shall complement\" it; GDPR Art. 35(1) and AI Act Art. 27(1) set out the two duties (different addressees: controllers; certain deployers of high-risk AI systems). DSA Art. 34(1) is a third assessment duty, of providers of very large online platforms and search engines, whose scope includes the protection of personal data (point (b)); no text read links it to Art. 35 GDPR or Art. 27 AI Act. WHAT NO TEXT READ CARRIES: that \"regulators themselves acknowledge\" the three duties are duplicated (the one acknowledgement found, Art. 27(4), is the legislator's, concerns two of the three, and says \"complement\"), and that an organisation running all three duplicates work. Both stay what clm-three-impact-assessments says they are: not sourced. No corrigendum to any of these acts was looked up. docs/V2C-12-READING.md §2.6."
+      "verification_note": "Migrated to the v2 shape on 15 Nov 2026 (V2C-12), on the author's decision. Read that day in the texts retrieved from the Publications Office's Cellar by CELEX, not at the EUR-Lex URLs. (CELEX 32024R1689, 32016R0679, 32022R2065.) AI Act Art. 27(4): where an obligation of Art. 27 is already met through the data protection impact assessment under GDPR Art. 35, the fundamental rights impact assessment \"shall complement\" it; GDPR Art. 35(1) and AI Act Art. 27(1) set out the two duties (different addressees: controllers; certain deployers of high-risk AI systems). DSA Art. 34(1) is a third assessment duty, of providers of very large online platforms and search engines, whose scope includes the protection of personal data (point (b)); no text read links it to Art. 35 GDPR or Art. 27 AI Act. WHAT NO TEXT READ CARRIES: that \"regulators themselves acknowledge\" the three duties are duplicated (the one acknowledgement found, Art. 27(4), is the legislator's, concerns two of the three, and says \"complement\"), and that an organisation running all three duplicates work. Both stay what clm-three-impact-assessments says they are: not sourced. No corrigendum to any of these acts was looked up. 4 Dec 2026, on the author's instruction: the words attributing that acknowledgement to regulators were removed from the summary and from the brief. No text was read again; that running all three duplicates work remains the brief's unsourced argument. docs/V2C-12-READING.md §2.6."
     },
     {
       "id": "rel-dsa-gdpr-transparency-minimisation",

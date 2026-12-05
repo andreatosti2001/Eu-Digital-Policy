@@ -39,6 +39,8 @@ const KIND_ORDER = [
   'rel-kind:complement',
   'rel-kind:sequence',
   'rel-kind:implements',
+  'rel-kind:enables',
+  'rel-kind:defers-to',
   'rel-kind:amends',
   'rel-kind:repeals',
   'rel-kind:legal-basis',

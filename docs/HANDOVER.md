@@ -6,6 +6,13 @@
 **Branch:** `claude/nice-brahmagupta-72unmh`, pushed; final checkpoint approved (§8, 4 Dec 2026); a pull request to `main` opened by the session on the author's answer, to be merged by the author.
 **Read first:** **E5-5 has changed** (§8, «E5-5 after the re-attestations of 17–23 Nov 2026»): it holds when the **rules round of February 2027** (`docs/prompts/v2-track-m-rules-round-2027-02.md`) has its final checkpoint and `freshness --as-of` its date reports 0 `RULE_STALE`; it no longer waits for Sessions 25 and 26. The rules lapse on **16 Feb 2027** (`ap-dma-01`), **17 Feb** (31 rules) and **22 Feb** (`ap-eidas2-01`), not on 3 Feb: dated notes in `docs/SESSION-ARCHITECTURE.md` §1, `docs/PHASE-5-SETUP.md` §3, `docs/prompts/v2-session-25.md` and `docs/prompts/v2-session-28.md`. **Not decided:** what remains of the Session 25 prompt (25.2, 25.3), whether Session 26 is still needed. **The next session** is `docs/prompts/v2-coverage-reading-2.md`, approved on 4 Dec 2026; Track M pre-empts it: `pld` 9 Dec, `eidas2` 24 Dec (`docs/prompts/v2-track-m-eidas2-milestone.md`), `dma` 1 Jan, `data-act` 12 Jan 2027. Unregistered branch: `scout/digest-digest-2026-11-30T19-22-15Z`.
 
+## Fix outside the session sequence: the regulator acknowledgement and the "Other" group (4 Dec 2026)
+
+- **Asked by the author** in a chat, after an external consistency review of `network.html`. **Done:** the words saying regulators acknowledge the duplication of the three assessments removed from the brief (Part II), the it/es/fr strings, `clm-three-impact-assessments` and `rel-ai-act-gdpr-impact-assessments`, with dated notes; `enables` and `defers-to` added to `KIND_ORDER` in `js/interactions.js`.
+- **Open:** the `it` review of `part-2.p4` is stale, so `/it/` is generated noindex until the author reviews it and the pages are regenerated.
+- **Not done:** no source read again; no review recorded; no §8 row written; the browser suite and the adversarial gate not run; the header above not rewritten.
+- **Branch register:** `claude/fix-impact-assessment-wording`, disposition: a pull request to `main`, opened on the author's word, to be merged by the author.
+
 ## Documentation session D7 — the buffer: `docs/PHASE-5-SETUP.md` aligned, this header's rule, §5 re-measured; the programme ends (26–27 Nov 2026)
 
 **Authority:** `docs/ROADMAP-v2.md` §8, the rows «The scope of the documentation session D7» («START D7»), «D7, D7.2 question 1: what the header of `docs/HANDOVER.md` keeps», «D7, D7.2 question 2: where that rule is written» and «Checkpoint D7.3 of the documentation session D7: §5 re-measured, and the next session»; the prompt `docs/prompts/v2-docs-buffer.md`.
