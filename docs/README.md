@@ -60,7 +60,7 @@ Columns, fixed for a tool (D3, `tools/docs-check.mjs`): **document**; **domain**
 | `docs/CURRENT-ARCHITECTURE.md` | docs | spec | active | canonical | the architecture; §12 the validator baseline | §5 and §12 are read by code |
 | `docs/DATA-DEPTH.md` | agents | spec | active | reference | points to the code of Agent 4 |  |
 | `docs/DATA-GOVERNANCE.md` | evidence | policy | active | normative | one home per fact; derivation over storage |  |
-| `docs/DATA-READINESS.md` | evidence | spec | active | canonical | the dataset inventory and the metric contract MC-1…MC-15 | PV2-01 is closed by «Final checkpoint of PV2-01 approved: A.3–A.5 and the prompt of PV2-02»; the document stays active as the contract's home, by «D2, D2.2 question 3: the lifecycle of `docs/DATA-READINESS.md`» |
+| `docs/DATA-READINESS.md` | evidence | spec | active | canonical | the metric cards' definitions and the reasons for MC-1…MC-15; the contract's rules are code (§9) | PV2-01 is closed by «Final checkpoint of PV2-01 approved: A.3–A.5 and the prompt of PV2-02»; the document stays active as the contract's home, by «D2, D2.2 question 3: the lifecycle of `docs/DATA-READINESS.md`»; its home narrowed by «The documentation-alignment session, three questions» (5 Dec 2026) |
 | `docs/DEPLOYMENT.md` | publishing | spec | active | reference | the deploy gate and the owner's settings (`agent/release/` governs) |  |
 | `docs/DISCOVERABILITY-STRATEGY.md` | publishing | plan | active | canonical | who the site is for and which questions it answers |  |
 | `docs/DOCS-DEPENDENCY-MAP.md` | docs | catalogue | active | reference | who reads each document; the anchored sentences (snapshot of `5232941`) | a snapshot: code governs; D3's check keeps it current |

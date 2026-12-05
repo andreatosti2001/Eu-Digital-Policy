@@ -533,6 +533,15 @@ test('the page map is derived from the code, and agrees with CURRENT-ARCHITECTUR
   }
 
   assert.ok(documented.size >= 7, 'the §5 table was parsed');
+  /* And the other direction (5 Dec 2026): a page whose code loads a dataset
+     must have a row. `network.html` loaded five datasets from 23 Nov 2026
+     with no row in §5, and the comparison above, which reads only the rows
+     the document has, could not see it. */
+  for (const [page, derived] of pageToDatasets) {
+    if (derived.size === 0) continue;
+    assert.ok(documented.has(page),
+      `${page} loads ${[...derived].sort().join(', ')} and docs/CURRENT-ARCHITECTURE.md §5 has no row for it`);
+  }
   for (const [page, expected] of documented) {
     const derived = pageToDatasets.get(page);
     assert.ok(derived, `§5 documents ${page} and the derived map has no entry for it`);
