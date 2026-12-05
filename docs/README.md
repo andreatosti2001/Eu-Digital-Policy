@@ -71,6 +71,7 @@ Columns, fixed for a tool (D3, `tools/docs-check.mjs`): **document**; **domain**
 | `docs/EVIDENCE-MODEL.md` | evidence | spec | active | reference | points to `js/evidence-model.js` and the evidence audit |  |
 | `docs/F-18-READING.md` | rules | reading | closed | canonical | F-18 against DMA Art. 3(10), 17 Nov 2026 | Final checkpoint of the F-18 session |
 | `docs/FIRST-END-TO-END-AUDIT.md` | agents | run | closed | canonical | the simulated end-to-end cycle (SESSION 24) | on `main` `341ff39` (no §8 row closes its session; closed by the rule of «D2, D2.2 question 1: the dated records whose session no row of this section closes») |
+| `docs/FRESHNESS-READING-2026-12-05.md` | evidence | reading | active | canonical | what the data-freshness session of 5 Dec 2026 read, changed and left open |  |
 | `docs/FRONTEND-REFERENCES.md` | frontend | reading | closed | canonical | PV2-02: the frontend references, 10 Nov 2026 | Final checkpoint of PV2-02 approved: B.2–B.4 and the prompt of PV2-03 |
 | `docs/GAP-PROPOSALS.md` | agents | spec | active | reference | points to the code of Agent 5 |  |
 | `docs/GOVERNANCE-PROPOSALS.md` | agents | audit | closed | canonical | the decision corpus measured; seven proposals (SESSION 28) | on `main` `1f47b85` (no §8 row closes its session; closed by the rule of «D2, D2.2 question 1: the dated records whose session no row of this section closes») |
@@ -209,11 +210,11 @@ names documents, not what is true in them: where a reference document disagrees 
 
 Recounted from the table, not written to be believed; D3's check derives them again and fails if they differ.
 
-- **documents:** 153
-- **domain:** agents 26 · control-room 4 · decisions 22 · docs 20 · evidence 42 · frontend 15 · i18n 3 · publishing 5 · rules 16
-- **kind:** account 1 · archive 3 · audit 15 · catalogue 2 · design 5 · entry 2 · generated 3 · handover 1 · plan 9 · policy 12 · prompt 56 · reading 11 · run 5 · spec 28
-- **lifecycle:** active 62 · closed 87 · historical 3 · uncertain 1
-- **authority:** canonical 110 · normative 15 · reference 28
+- **documents:** 154
+- **domain:** agents 26 · control-room 4 · decisions 22 · docs 20 · evidence 43 · frontend 15 · i18n 3 · publishing 5 · rules 16
+- **kind:** account 1 · archive 3 · audit 15 · catalogue 2 · design 5 · entry 2 · generated 3 · handover 1 · plan 9 · policy 12 · prompt 56 · reading 12 · run 5 · spec 28
+- **lifecycle:** active 63 · closed 87 · historical 3 · uncertain 1
+- **authority:** canonical 111 · normative 15 · reference 28
 
 ## 5 · What this catalogue does not establish
 
