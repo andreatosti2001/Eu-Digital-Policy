@@ -124,7 +124,7 @@ manifestation in Italian or French is refused unless its CELEX is a corrigendum;
 or query and the format, and checked against them. `celex` and `manifestation_uri` are typed `factual`, so each carries an `epistemic.fact`
 entry citing its evidence: the `data/` record the CELEX was derived from, and the retrieval.
 
-**Where it differs from §C.3, proposed to the author and not decided:**
+**Where it differs from §C.3 — accepted by the author** (§8, «Track M automation S1: the four differences of `DocumentSnapshot` from §C.3»):
 
 1. **The id's CELEX is written in the id's alphabet.** `F.id` admits lower case, digits and `._:/-` only, so `32022L2555R(04)` is
    `32022l2555r.04` in `snap-<sha12>-<celex>-<language>-<format>`. The record's `celex` field keeps the CELEX as it is.
@@ -191,7 +191,7 @@ nothing, and the history that would make them comparable is S2's.
 
 1. **`qa.yml`**: whether CI runs `agent/cellar/selftest.mjs` (§8).
 2. **G3 for the Scout**: whether `refuse_truncated` becomes the transport's default (§6).
-3. **The four differences from §C.3** (§7).
+3. ~~The four differences from §C.3~~ — accepted (§7).
 4. **The two watchlist findings** (§3): whether `ecommerce-directive` and `nis1` should carry a CELEX of their own.
 5. Not this session's, and unchanged: the three `celexOf` (§A.3); the orchestrator's capability register does not yet name
    `cellar-connector`, so nothing routes to it (S3); `agent/schemas/cli.mjs` still prints `FOURTEEN CONTRACTS`, the drift
