@@ -62,7 +62,7 @@ Non scrivere nel repository mentre la batteria gira.
 - **S6.5 · La concordanza (§F.1)** ripetuta sul risultato del run reale, come rapporto: ogni differenza nominata, nessuna risolta.
 - **S6.6 · I fatti di prontezza.** Per ciascuna parte spenta (`schedule`, `record`, `propose`, il push dei `maintenance/*`): che cosa S6 ha
   misurato a favore e contro, e la riga di §8 che servirebbe. Nessuna parte si accende in S6.
-- **S6.7 · Il rapporto.** Un documento di lettura (`docs/TRACK-M-AUTOMATION-S6-RUN.md` o il nome che l'autore sceglie), catalogato;
+- **S6.7 · Il rapporto.** Un documento di lettura sotto `docs/`, con il nome che l'autore sceglie, catalogato;
   ogni testo che il lavoro rende falso si corregge con una nota datata.
 
 ## I test
