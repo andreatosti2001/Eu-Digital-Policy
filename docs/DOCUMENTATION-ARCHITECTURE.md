@@ -91,6 +91,7 @@ A generated file has a command that rewrites it; it carries **no header** (the c
 | File | Command | Note |
 |---|---|---|
 | `docs/i18n-review/<code>.md` | `node tools/i18n-review.mjs sheet <code>` | the review sheet a speaker of the language ticks; an agent may generate it, never record it (`docs/AI-SAFE-BOUNDARIES.md` §3) |
+| `docs/REGULATORY-MONITOR.md` | `node agent/maintenance/cli.mjs monitor --as-of YYYY-MM-DD --write` | per watched CELEX, the last check the snapshot store holds, its SHA-256, the relations of the last `relations-v1` answer against `data/`, the text since the last reading of each rule, every failed retrieval. Added 6 Dec 2026 (Track M automation S4; `docs/ROADMAP-v2.md` §8, «Track M automation S4: the monitoring document»): **no generated copy is committed** while its input, the store, is local and git-ignored — a committed copy would describe one machine's store; the first is committed when the store is shared (S5) |
 
 `docs/v2-design/session-10-before-after.md` says «Generated on 28 Oct 2026» but no committed command rewrites it: it is a `run`, a record,
 not a generated file. `docs/DOCS-DEPENDENCY-MAP.md` was produced by a script kept outside the repository: a snapshot, not a generated file.

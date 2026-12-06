@@ -69,6 +69,7 @@ import { preflight } from '../implement/preflight.mjs';
 import { MaintenancePlanner, CLASS_TODAY, EDGE_HOME, EXPECTED_FAILURES, composeEdge, locateNaming } from './plan.mjs';
 import { assertTemporary, cloneRepository, preview, decided, gateReading } from './preview.mjs';
 import { PASS, FAIL } from '../release/gate.mjs';
+import { renderMonitor, monitorModel } from './monitor.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = join(HERE, '..', '..');
@@ -377,6 +378,54 @@ test('in a temporary clone: the preview is refused by C7, and the decided change
 test('the module refuses the repository itself', () => {
   assert.throws(() => assertTemporary(REPO), /temporary clone only/);
   assert.throws(() => assertTemporary(join(REPO, 'data')), /temporary clone only/);
+});
+
+/* ---------------------------------------------------------- S4.3 */
+
+test('the monitoring document: per watched CELEX the last check, its hash, the relations against data/, the text since each reading, every failed retrieval — and nothing written', async () => {
+  const { store, world: w } = await world([`amends,${X},0000-01-03`]);
+  const db = {
+    instruments: { instruments: SCENARIO_INSTRUMENTS, relationships: [OTHER_EDGE] },
+    sources: { sources: SCENARIO_SOURCES },
+    applicability: { rules: [
+      { id: 'sim-rule-a-read-after', sources: [{ source_id: 'src-sim-a', locator: 'Art. 2' }], last_verified: '2000-01-01' },
+      { id: 'sim-rule-a-read-before', sources: [{ source_id: 'src-sim-a', locator: 'Art. 1' }], last_verified: '0000-12-31' },
+      { id: 'sim-rule-y-unread', sources: [{ source_id: 'src-sim-y', locator: 'Art. 1' }], last_verified: null },
+    ] },
+  };
+  const storeFiles = () => { const out = []; const walk = (d) => { for (const f of readdirSync(d).sort()) { const p = join(d, f); if (statSync(p).isDirectory()) walk(p); else out.push(`${relative(store.root, p)}:${sha(readFileSync(p))}`); } }; walk(store.root); return out; };
+
+  const first = monitorModel({ db, store, simulated: true });
+  const a = first.entries.find((e) => e.celex === A);
+  assert.equal(a.last_text.language, 'eng');
+  assert.deepEqual(a.relations.map((r) => [r.row.celex, r.unrecorded]), [[X, true]]);
+  const since = (m, id) => m.entries.find((e) => e.celex === A).rules.find((r) => r.id === id).since.state;
+  assert.equal(since(first, 'sim-rule-a-read-after'), 'identical');
+  assert.equal(since(first, 'sim-rule-a-read-before'), 'not_comparable', 'no text was stored before that reading');
+  assert.equal(first.entries.find((e) => e.celex === Y).rules[0].since.state, 'no_reading');
+
+  /* the text moves and a retrieval fails: both reported */
+  w.set(A, { xhtml: eliDoc({ articles: [para(1), para(2, ' changed')] }) });
+  w.fail(Y, 503);
+  const transport = new HttpTransport(MOCK_LIMITS, { request: w.responder });
+  const later = new Tracer({ service: 'maintenance-suite', sink: new MemorySink({ strict: true }), ids: deterministicIds(4), clock: deterministicClock('2000-01-02T00:00:00.000Z', 100) });
+  await acquire({ tracer: later, transport, records: new MemoryRecordStore({ allowSimulated: true }), store, options: MOCK_OPTIONS, db: scenarioDb([A, Y]), all: true, mode: 'mock' });
+  const before = storeFiles();
+  const second = monitorModel({ db, store, simulated: true });
+  assert.equal(since(second, 'sim-rule-a-read-after'), 'changed');
+  assert.ok(second.failed.some((f) => f.celex === Y), JSON.stringify(second.failed));
+
+  const md = renderMonitor({ db, store, asOf: '0000-12-31', simulated: true });
+  assert.equal(md, renderMonitor({ db, store, asOf: '0000-12-31', simulated: true }), 'a pure function of its inputs');
+  assert.match(md, /^# Regulatory monitor/);
+  assert.match(md, /No check held is not «nothing changed»/);
+  assert.match(md, /\*\*unrecorded\*\*/);
+  assert.ok(md.includes(Y));
+  /* the live lines are not the simulated ones: a live document of this store holds no check */
+  assert.equal(monitorModel({ db, store, simulated: false }).entries.filter((e) => e.last).length, 0);
+  assert.throws(() => renderMonitor({ db, store, asOf: null }), /as-of/);
+  assert.deepEqual(storeFiles(), before, 'the store is read, never written');
+  assert.equal(existsSync(join(REPO, 'docs', 'REGULATORY-MONITOR.md')), false, 'no generated copy committed (§8, «Track M automation S4: the monitoring document»)');
 });
 
 /* ---------------------------------------------------------- invariants */
