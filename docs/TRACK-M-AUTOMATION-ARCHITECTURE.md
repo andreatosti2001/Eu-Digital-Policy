@@ -313,6 +313,9 @@ every run and never saves.*
 - **SA-3 · factual updates — dates, relations, new implementing acts.** Written into the files by the pipeline (§C.2), **decided by a
   person**. Making them merge without a decision would mean amending `docs/AI-SAFE-BOUNDARIES.md` §0 and §3, which the repository treats as
   absolute. **Not proposed.**
+  *(6 Dec 2026: the author has since stated a goal beyond this tier — a bounded «mode 2», three classes, earned by measurement and
+  reviewed after publication; §8, «Track M automation: the goal of a reliable «mode 2»», and §E.4 below. The goal is recorded, not
+  adopted: SA-3 as written above stays not proposed, and no text of §E.3 is amended.)*
 
 ### E.3 Every text that would need an explicit amendment (none is amended here)
 
@@ -340,9 +343,67 @@ every run and never saves.*
 20. The reading of «no third-party requests»: proposed as a rule about the **published site** (`tools/thirdparty.mjs`), so a fetch from CI
     is outside it. The author confirms or refuses that reading.
 
+### E.4 «Mode 2», the author's goal — a design to be measured, not adopted (added 6 Dec 2026)
+
+The author's goal (§8, «Track M automation: the goal of a reliable «mode 2»»): what the pipeline finds reaches the site without a prior
+human decision. This section is the design the session proposed for it, the input of S7; nothing here is in force, and every text it
+would change is listed at the end and amended, if at all, by its own §8 row.
+
+**The principle: an asymmetry the rules already draw.** Adding uncertainty is safe to publish — an alert that an act a rule cites has a
+new amendment says nothing false, at worst it says too much. Removing uncertainty or asserting a new fact is the risk: clearing
+`requires_verification` is prohibition 2, dating a reading nobody made is prohibition 3. So the first thing mode 2 publishes is an alert,
+not a relation.
+
+**The classes.**
+
+| Class | What | Mode 2 |
+|---|---|---|
+| **A0** alert | an amendment reaches a rule, provision or claim (§C.2, the Article impact): a visible notice on the page and `requires_verification: true` on what it reaches | first: it only adds uncertainty |
+| **A1** relation between documents | an amends/repeals edge confirmed by the SPARQL metadata **and** by the amending act's text naming the act inside an Article (`agent/verifier/naming.mjs` `confirmed`) | after measurement: a fact about documents, not about what they mean |
+| **A2** corrigendum | a corrigendum with an English expression (`corrigenda-eng-v1`) | as an A0 alert, never as a change to a text |
+| **B** dates | entry into force, application | no: staged application needs a reading |
+| **C** meaning | obligations, applicability rules, claims, legal status | never: it is interpretation |
+
+**What makes it reliable.**
+
+1. **Two independent channels agree**, or nothing is published and the change stays a pull request (mode 1).
+2. **Stable over time**: the same result in N consecutive runs before publication, against lagging or flapping metadata. N is the author's.
+3. **Add-only**: mode 2 never deletes or renames an edge and never changes a status. «No relation found» is not «none exists», so an
+   absence never causes an action.
+4. **Bounded damage**: a cap of automatic changes per run, above which everything goes to a person; only `relationships[]` of
+   `data/instruments.json` and the alert fields; a switch only the owner holds.
+5. **Halt on anomaly**: too many detections in one run, a source that changes shape, a check that fails — the pipeline stops and says so.
+6. **Automatic revert**: a later run that contradicts a published relation (its row gone, the text changed) reverts it and reports it.
+7. **Provenance shown to the reader**: every machine record says on the site that it was recorded automatically, when, from which source,
+   and that no person has read it yet. `last_verified` and `attestation` are never written; a separate provenance field carries it.
+8. **Review after, not before**: a queue with a deadline; until a person reads a record, its label stays; past the deadline the notice
+   grows more prominent; a record never becomes «verified» by itself.
+9. **A machine identity of its own**: the reviewers' keys never enter CI; the pipeline signs with its own key and a distinct trailer; the
+   release gate accepts it only for the admitted classes, paths and fields; the ledger keeps machine decisions apart from human ones.
+
+**Earned by measurement.** A **shadow mode** first: for a period the pipeline records what it would have published and publishes nothing,
+and each choice is compared with the person's decision on the matching pull request. **Promotion criteria written before, by the author**
+— a minimum number of real cases, zero false positives in A1, no case it would have published that the person refused — per class: A0,
+then A1. Historical replay (the concordance of §F.1) and fault injection on top.
+
+**The sessions it would take**, each run only when the author approves it: **S7** the design document and the shadow mode, the promotion
+criteria asked of the author; **S8** the texts below, each behind its own checkpoint; **S9** A0 switched on; **S10** A1 switched on, only
+if the shadow mode met the criteria.
+
+**The texts it would need amended** (named, not amended): `docs/AI-SAFE-BOUNDARIES.md` §0 and §3 (a narrow, named exception for A0–A2);
+the release gate, `agent/release/` C5, C7 and C8 (a machine decision path); `docs/SCHEMA-EVOLUTION.md` §4 and the validators (a provenance
+field apart from `last_verified`; today `tools/validate.mjs` refuses an edge whose `last_verified` is null, and must keep doing so for
+records without that provenance); `agent/policy/` and `docs/AUTONOMY-AUTHORIZATION-POLICY.md` (categories and grants); `docs/AUTONOMY-POLICY.md`;
+the frontend (the label and the notice — a visible session, with browser QA); and, with them, items 5–9 of §E.3.
+
+**Its honest limit.** Mode 2 makes what it publishes reliable, not what it watches complete: an act that changes another without the
+relation in the metadata is still missed (§H). What a rule means stays a person's in every class.
+
 ---
 
 ## F · Six sessions
+
+*(6 Dec 2026: the author's goal of a «mode 2» names four more, S7–S10, after these six — §E.4; none is approved.)*
 
 | | Objective | Reuses | Creates | Depends on | Tests | Exit | Out of scope |
 |---|---|---|---|---|---|---|---|
