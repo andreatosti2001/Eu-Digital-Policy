@@ -5,6 +5,8 @@ standing rule «the next session's prompt» (docs/ROADMAP-v2.md §8, 4 Nov 2026)
 (6 Dec 2026: the reuse points left undecided, SA-0 not adopted, the workflow with `propose` dry, its own document). **Nothing was read
 from any legal text for this prompt.** It records no §8 row of its own and has no scope row yet: **S6 runs only when the author approves
 it**. Written in Italian, as S1's to S5's. The author may change it before use.
+Amended before use on 6 Dec 2026, on `claude/mode2-goal-179658669524763`, by the §8 row «Track M automation: the goal of a reliable «mode 2»»
+(the author: «La #158 é stata aperta, leggila e integrala»): S6.7 (the report becomes S6.8), the reading of §E.4, and S7 as the next prompt. Nothing else changed.
 -->
 
 SESSIONE TRACCIA M — AUTOMAZIONE S6: DA CAPO A FONDO, UNA VOLTA, PER DAVVERO (SOLO OSSERVARE)
@@ -20,8 +22,8 @@ un `workflow_dispatch` si avvia solo per un file presente sul branch predefinito
 
 Leggi `AGENTS.md`, poi segui `.agents/skills/project-context/SKILL.md` per livelli. Poi: `docs/REGULATORY-MAINTENANCE-WORKFLOW.md` (tutto:
 è l'ingresso di S6; §3 ciò che è spento e cosa solo lo accenderebbe, §7 le impostazioni del proprietario, §10 ciò che S5 ha lasciato);
-`docs/MAINTENANCE-PIPELINE.md` §6 (SA-0) e §10; `docs/SNAPSHOT-STORE.md` §8; `docs/TRACK-M-AUTOMATION-ARCHITECTURE.md` §C.5, §C.7, §F
-(S6), §F.1, §H; `docs/AI-SAFE-BOUNDARIES.md` §0 e §3. Le righe di §8 del 6 dic 2026 (S5) e del 6 nov 2026 («The production dispatcher:
+`docs/MAINTENANCE-PIPELINE.md` §6 (SA-0) e §10; `docs/SNAPSHOT-STORE.md` §8; `docs/TRACK-M-AUTOMATION-ARCHITECTURE.md` §C.5, §C.7, §E.4
+(la «modalità 2», obiettivo dell'autore), §F (S6), §F.1, §H; `docs/AI-SAFE-BOUNDARIES.md` §0 e §3. Le righe di §8 del 6 dic 2026 (S5) e del 6 nov 2026 («The production dispatcher:
 deferred, and what reopens it»).
 
 **La base**, prima di toccare qualsiasi file: i quattro validatori, `evidence-audit`, `seo-audit`, le 31 suite di `AGENT_SUITES` e
@@ -62,7 +64,12 @@ Non scrivere nel repository mentre la batteria gira.
 - **S6.5 · La concordanza (§F.1)** ripetuta sul risultato del run reale, come rapporto: ogni differenza nominata, nessuna risolta.
 - **S6.6 · I fatti di prontezza.** Per ciascuna parte spenta (`schedule`, `record`, `propose`, il push dei `maintenance/*`): che cosa S6 ha
   misurato a favore e contro, e la riga di §8 che servirebbe. Nessuna parte si accende in S6.
-- **S6.7 · Il rapporto.** Un documento di lettura sotto `docs/`, con il nome che l'autore sceglie, catalogato;
+- **S6.7 · Le misure per la modalità 2** (§8, «Track M automation: the goal of a reliable «mode 2»»; architettura §E.4). Sul risultato dei
+  run reali, **senza pubblicare nulla e senza scrivere `data/`**: ogni rilevazione classificata A0, A1, A2, B o C con la sua ragione; per
+  A1, se i due canali (metadati SPARQL e testo dell'atto) concordano, e dove no perché; la stabilità tra i due run live di S6.4; ciò che
+  una modalità 2 avrebbe pubblicato, con la causa per cui non lo avrebbe fatto quando non lo fa. È l'informazione su cui S7 propone i
+  criteri di promozione; S6 non ne propone.
+- **S6.8 · Il rapporto**, che riporta anche le misure di S6.7. Un documento di lettura sotto `docs/`, con il nome che l'autore sceglie, catalogato;
   ogni testo che il lavoro rende falso si corregge con una nota datata.
 
 ## I test
@@ -78,11 +85,12 @@ detto non deciso.
 
 ## Fuori ambito
 
-L'attivazione di qualsiasi parte spenta; l'adozione di SA-0 o SA-2; il ritiro del cron dello Scout; la firma di qualsiasi decisione; le
+L'implementazione di qualsiasi parte della modalità 2 (S7–S10), compresa la modalità ombra; l'attivazione di qualsiasi parte spenta; l'adozione di SA-0 o SA-2; il ritiro del cron dello Scout; la firma di qualsiasi decisione; le
 raccomandazioni su C-2, C-3, C-6, salvo che l'autore le decida; un nuovo tipo di cambiamento nella tabella di transizione.
 
 ## Checkpoint
 
 Una domanda alla volta, la raccomandazione per prima; ogni risposta in `docs/ROADMAP-v2.md` §8 con le parole dell'autore, committata subito.
-Prima del checkpoint finale scrivi il prompt della sessione successiva, aggiorna `docs/HANDOVER.md` e il registro dei branch, ri-esegui il
+Prima del checkpoint finale scrivi il prompt della sessione successiva — S7, il progetto della modalità 2 e la modalità ombra (§E.4), che
+non pubblica nulla — aggiorna `docs/HANDOVER.md` e il registro dei branch, ri-esegui il
 fetch di `origin/main` e il diff prima dell'ultima scrittura, e chiedi se aprire una pull request. Non fare merge.
