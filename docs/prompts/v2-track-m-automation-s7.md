@@ -54,7 +54,9 @@ Non scrivere nel repository mentre la batteria gira.
   come §E.4 le definisce, misurate da S6; per ciascuna i nove meccanismi di §E.4 resi concreti (che cosa è «due canali concordano», che
   cosa è un'anomalia che ferma il run, che cosa annulla automaticamente); **M-1** (un arco «repeals» accanto a uno stato «in force»: se
   `repeals` resta in A1, e con quale condizione) e **M-2** (il secondo canale che non può girare: se la watchlist debba includere gli atti
-  che modificano, e a quale costo) come domande per l'autore, non come decisioni.
+  che modificano, e a quale costo) come domande per l'autore, non come decisioni. **Il rapporto S6 §5**: il rilevatore confronta con
+  `data/`, non con il run precedente, e ripete ogni volta le stesse 105 rilevazioni; un tetto per run (meccanismo 4) o un arresto per
+  «troppe rilevazioni» (meccanismo 5) scatterebbe a ogni run. Che cosa è «nuovo dall'ultimo run», e dove vive, è parte del progetto.
 - **S7.3 · La modalità ombra**, costruita: dato l'output di `assess` (un `assessment.json` e lo store), un modulo che scrive per ogni
   rilevazione la classe, la ragione, e «avrebbe pubblicato» o «non avrebbe pubblicato, perché»; un registro append-only dei run ombra con
   la stabilità tra run consecutivi (la stessa rilevazione, la stessa classe, lo stesso esito). **Dove vive quel registro** è una domanda per

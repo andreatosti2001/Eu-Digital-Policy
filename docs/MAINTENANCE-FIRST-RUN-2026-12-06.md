@@ -18,7 +18,8 @@ store twice; `assess` ran with no network and wrote its report; `record` was ski
 found it off and did nothing. The same acquisition run from this session's container three minutes later gave **126 of 126 identical
 SHA-256**, and the two assessments are identical apart from their `trace_id`. Every fault injected — 404, 429, 503, a cut body, an off-host
 redirect, a changed row, a rewritten object, an evidence branch moved — ended as a named gap or a refusal. Two things the job shows a
-person are less complete than the detector's own output (§3, F-1). The noise between two live runs is in §5. `record`, the schedule and
+person are less complete than the detector's own output (§3, F-1). Two more live runs 47 minutes later found **no byte changed** in any
+check — and the same 105 detections again, because the detector compares with `data/`, not with the last run (§5). `record`, the schedule and
 `propose` stay off; §7 says what each would need.
 
 ## 1 · What ran, where
@@ -27,7 +28,8 @@ person are less complete than the detector's own output (§3, F-1). The noise be
 |---|---|---|---|---|---|
 | **GH-1** | GitHub Actions, run `47700321870`, `workflow_dispatch`, `mode: live`, started by the session through the API (§8, «Track M automation S6: the real dispatch, and the store artifact») | 20:52:25 → 20:56:22 | `main` `7ee6502` | fresh: `evidence/cellar` absent, so every comparison `no_previous` | success: `acquire` ✓ `assess` ✓ `record` skipped (`if: false`) `propose` ✓ (off) |
 | **C-1** | this session's container, `node agent/snapshots/cli.mjs acquire --live --all --root <scratch>` | 20:52:39 → 20:55:45 | the same tree | fresh | 126 snapshots, 0 gaps; `verify --twice` the same outcome |
-| **GH-2**, **C-2** | §5 | | | C-2 starts from a copy of C-1's store | |
+| **GH-2** | GitHub Actions, run `47705261794`, `mode: live`, the same row | 21:39:41 → 21:43:34 | `main` `7ee6502` | fresh | success, as GH-1 (§5) |
+| **C-2** | this session's container | 21:39:52 → 21:42:43 | the same tree | **a copy of C-1's store** | 126 `identical`, 0 gaps (§5) |
 
 GH-1 in numbers: the S1–S5 suites and `cli.mjs check` 19 s; retrieval 3 min 3 s — 84 manifestation retrievals and 84 SPARQL questions,
 one request a second (the trace: 84 `cellar.retrieve`, 168 `cellar.sparql` spans); `verify --twice` 1 s; `assess` 1 s. The store: 105
@@ -92,7 +94,29 @@ in the contract records, which the workflow uploads. The job summary can therefo
 
 ## 5 · S6.4 — the noise between two live runs
 
-*Filled in once GH-2 and C-2 have run.*
+Two more live runs, **47 minutes** after the first: **GH-2**, GitHub run `47705261794` (21:39:41–21:43:34, `main` `7ee6502`, every
+switched-on stage passing; its `regulatory-store` artifact downloaded, verified here and deleted by 21:43:55, under a minute
+after its upload), and **C-2**, in the container, **starting from a copy of C-1's store** — what `record` would give a weekly run — so
+the pipeline's own diff classifies every check. The interval was the session's choice; the prompt names none.
+
+| | |
+|---|---|
+| C-2's 126 checks against C-1's | **126 `identical`** — 42 manifestations, 42 `relations-v1`, 42 `corrigenda-eng-v1`; 0 `metadata_only`, 0 `text_changed`, 0 `rows_changed`; no new object (105) |
+| GH-2's store against GH-1's, and against C-2's | 126 of 126 SHA-256 identical, each |
+| GH-2's `assessment.json` against GH-1's | equal apart from `trace_id` |
+| C-2's assessment against C-1's | **the same 105 changes, the same `change_id`s, the same checks, the same three operations composed**; the 53 comparisons with no detection now `identical` instead of `no_previous` |
+
+**What it says, and what it does not.** Over 47 minutes, from two hosts, the Publications Office served the same bytes for every check:
+no re-rendering, no flapping row. That is a floor, not a weekly rate: whether Cellar re-renders a manifestation between weeks, or a SPARQL
+answer lags and catches up, is not measured by four runs on one evening, and `docs/SNAPSHOT-STORE.md` §10's open question stays open.
+
+**What SA-0 would produce every week — measured, and the main fact for the author's reconsideration.** The detector compares the store
+with `data/`, not with the previous run: C-2, with nothing changed in the world, raised **the same 105 changes and the same warning** as
+C-1. With `record` on, a weekly schedule would therefore repeat, every week until a person acts on them, the warning «105 relation(s) the
+corpus does not record» — 94 of them corrigenda the corpus has no home for (C-3), 8 relations whose second channel cannot run, 3 composed
+operations. Without `record`, every week would also be `no_previous` throughout (§7). Either way the weekly signal would be the same
+standing list, not what changed that week: a schedule without a «new since the last run» view, or without a home for the corrigenda
+already examined, would be noise by construction rather than by the source.
 
 ## 6 · S6.5 — the concordance (§F.1) on a live store
 
@@ -122,7 +146,7 @@ before and after. **Every difference is reported; none is resolved.**
 
 | Part | Today | What S6 measured for it | What S6 measured against it | The §8 row it would need |
 |---|---|---|---|---|
-| a schedule (SA-0) | absent | the workflow runs end to end on GitHub in four minutes; Cellar answers from the runners; the hashes are the same from two hosts | **without `record`, every scheduled run starts from nothing**: every comparison is `no_previous`, and the same warning — 105 relations on GH-1 — would be raised every week for the same rows; most are corrigenda the corpus has no home for (§8 of this document, C-3 of `docs/MAINTENANCE-ENGINE.md`). The noise in §5 is measurable only by starting a run from an earlier store, which on GitHub only `record` does | a row adopting SA-0 (`docs/MAINTENANCE-PIPELINE.md` §6) — and, for a schedule to compare anything, a row enabling `record` first |
+| a schedule (SA-0) | absent | the workflow runs end to end on GitHub in four minutes; Cellar answers from the runners; the hashes are the same from two hosts | **without `record`, every scheduled run starts from nothing**: every comparison is `no_previous`, and the same warning — 105 relations on GH-1 — would be raised every week for the same rows; most are corrigenda the corpus has no home for (§8 of this document, C-3 of `docs/MAINTENANCE-ENGINE.md`). The noise in §5 is measurable only by starting a run from an earlier store, which on GitHub only `record` does. **With `record`, the same list still repeats** (§5: C-2 raised C-1's 105 changes again): the warning says what `data/` lacks, not what changed since the last run | a row adopting SA-0 (`docs/MAINTENANCE-PIPELINE.md` §6) — and, for a schedule to compare anything, a row enabling `record` first |
 | `record` | `if: false` | the guard, the branch-moved refusal and the store verified across hosts; ~3.2 MB a run, growth only on change | the five reuse points of `docs/SNAPSHOT-STORE.md` §8 undecided; the ruleset on `evidence/cellar` not set (`docs/REGULATORY-MAINTENANCE-WORKFLOW.md` §7); the store is public text once pushed | a row deciding the five points; the owner's ruleset, recorded |
 | `propose` | off (variable unset) | its off path ran for real and did nothing; GH-1 would have given it 3 composed operations | **its on path has never run on GitHub**; even on, it is dry | the owner setting `REGULATORY_MAINTENANCE_PROPOSE`, recorded (architecture §C.7) |
 | pushing `maintenance/*`, a preview pull request | not built | — | M5 and M8 of `workflow.mjs` refuse the write it needs | a later session and a row |
@@ -159,7 +183,9 @@ and the text by SHA-256): `rel-eecc-rspp-decision-repeals` (named at «Art. 35»
   the measurement says little about how often the two channels *disagree*: GH-1 has no case of disagreement at all.
 - **M-3 · A0 fired zero times.** On this corpus and this day, nothing the pipeline confirmed reaches a rule, a provision or a claim; the
   first class mode 2 would switch on would have published nothing.
-- **M-4 · stability** is in §5.
+- **M-4 · stability.** Between the two live runs of §5, every class gave the same result: the same 3 A1 cases confirmed, the same 8
+  `source_unavailable`, the same 6 A2 corrigenda, 0 A0 — stable over 47 minutes, which says nothing yet about N runs a week apart (§E.4,
+  mechanism 2: N is the author's).
 
 ## 9 · What S6 did not do
 
