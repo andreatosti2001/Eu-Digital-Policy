@@ -199,5 +199,6 @@ nothing, and the history that would make them comparable is S2's.
 3. ~~The four differences from §C.3~~ — accepted (§7).
 4. **The two watchlist findings** (§3): whether `ecommerce-directive` and `nis1` should carry a CELEX of their own.
 5. Not this session's, and unchanged: the three `celexOf` (§A.3); the orchestrator's capability register does not yet name
-   `cellar-connector`, so nothing routes to it (S3); `agent/schemas/cli.mjs` still prints `FOURTEEN CONTRACTS`, the drift
+   `cellar-connector`, so nothing routes to it (S3) *(6 Dec 2026, Track M automation S3: it names it now — role Scout,
+   `dispatchable: false`, because no stage of the ten workflow types names it; `docs/MAINTENANCE-ENGINE.md` §5)*; `agent/schemas/cli.mjs` still prints `FOURTEEN CONTRACTS`, the drift
    `docs/GOVERNANCE-PROPOSALS.md` measures on purpose.

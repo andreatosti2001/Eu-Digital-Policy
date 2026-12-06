@@ -44,7 +44,11 @@ refuses to load one that does not, and no code path here writes to `data/`, `i18
 This session wires none: every dispatch stage comes back `not_dispatched` and the workflow
 ends `unresolved` or `human_review_required`, which is the true answer when nothing ran.
 Protocol §25 puts the first end-to-end execution in simulation at SESSION 24. The seam is
-the deliverable.
+the deliverable. *(6 Dec 2026, Track M automation S3: `legal-change-dispatchers.mjs` holds the three
+dispatchers `LEGAL_CHANGE` needs, written and **not activated** — nothing but
+`agent/detector/store/selftest.mjs` imports it, and it is not at `dispatchers.mjs`, the path
+`agent/production/readiness.mjs` measures (§8 of the roadmap, 6 Nov and 6 Dec 2026).
+`docs/MAINTENANCE-ENGINE.md` §5.)*
 
 **It is not a sandbox.** Nothing here stops a module calling `writeFileSync`. What it does is
 state, in a record a reviewer can read afterwards, exactly what each agent was permitted to

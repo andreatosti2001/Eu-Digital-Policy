@@ -142,6 +142,9 @@ arriving with the **request** rather than being held by the **actor**.
 the browser suite, `human`, and the Orchestrator itself) with what each may produce, what it
 may consume, its autonomy ceiling, what it may write, and what it may never do — the last
 quoted from `docs/AGENT-ROLES.md`.
+*(6 Dec 2026, Track M automation S3: «all fourteen actors» became fifteen — `cellar-connector`, the
+Cellar connector of S1, role Scout, producing `DocumentSnapshot` and `DataGap`, `dispatchable: false`
+because no stage of the ten types names it. `docs/MAINTENANCE-ENGINE.md` §5.)*
 
 **`grantFor()` returns the intersection of what the agent holds and what the stage asks
 for.** A stage declaring a need the agent does not hold produces an **empty grant** and a
@@ -376,6 +379,11 @@ anything real running.
 1. **No REAL specialist has ever been dispatched by it.** §12. Every end-to-end path in the
    suite, and every leg of SESSION 24's simulation, is driven by a fixture dispatcher. The
    eleven agents in `agent/` have never been called from here.
+   *(6 Dec 2026, Track M automation S3: no longer true in a suite. `agent/detector/store/selftest.mjs`
+   runs `LEGAL_CHANGE` through the Orchestrator with the real detector and Legal Verifier code of
+   `agent/orchestrator/legal-change-dispatchers.mjs`, over a scripted world in a temporary store and
+   a memory record store. Nothing outside that suite imports the module, so in every other run it is
+   still true; `docs/MAINTENANCE-ENGINE.md` §5.)*
 2. **No workflow has ever been run against the real record store with dispatchers attached.**
    `node agent/orchestrator/cli.mjs survey` reads that store and reports; it dispatches
    nothing. SESSION 24's run used a temporary record store and a temporary ledger, both
@@ -387,7 +395,9 @@ anything real running.
    `allowSimulated: true`, hard coded, so every workflow admits a simulated record.
    `docs/FIRST-END-TO-END-AUDIT.md` §7, findings V-3, I-1, I-2 and V-1. **V-1 was repaired on 11 Nov
    2026** (`allowSimulated` is a constructor option, default `false`; test V1; `docs/AUDIT-2026-11-11-P1.md` §5);
-   **V-3, I-1 and I-2 are not fixed.**
+   **V-3, I-1 and I-2 are not fixed.** *(6 Dec 2026, Track M automation S3: I-1 and I-2 are repaired,
+   each with a test that fails before the repair; V-3 is bounded — the gate still passes an empty set
+   and now says it examined nothing. `docs/MAINTENANCE-ENGINE.md` §6.)*
 3. **The conflict detector sees six shapes.** Two records can disagree in prose that nothing
    in this repository reads — the validators do not read prose either.
 4. **The provenance gate checks that provenance is internally complete**, not that the
@@ -433,7 +443,9 @@ places this system is weaker than its own documents read: the Orchestrator admit
 name, `docs/AUDIT-2026-11-11-P1.md` §5); **the rollback gate has never examined a record** on either type
 that declares it; nothing re-checks a `ChangeRecord`'s files against the approved scope
 after the dispatch; and two conflict detectors have no ordering constraint and reported one
-relationship backwards. `docs/ORCHESTRATOR.md`.
+relationship backwards. `docs/ORCHESTRATOR.md`. *(6 Dec 2026, Track M automation S3: the last of the
+four is repaired — the two detectors now compare only a strictly later stage; the rollback gate still
+examines nothing on those types and now says so. `docs/MAINTENANCE-ENGINE.md` §6.)*
 
 **The autonomy policy has ONE home, and it is `agent/policy/`.** SESSIONS 22 and 23 were
 written on sibling branches from the same base and each implemented protocol §18's mandatory

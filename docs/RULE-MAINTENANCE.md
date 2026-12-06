@@ -73,7 +73,11 @@ it; it is not a command and not a check. *(5 Dec 2026, Track M automation S1: «
 `agent/cellar/sparql.mjs` holds this text as the template `relations-v1` — its suite holds the two equal byte for byte — and
 `node agent/cellar/cli.mjs --live --celex <CELEX>` sends it, recording the answer as a `DocumentSnapshot` in the git-ignored
 `agent/records/`. It is still not a check: nothing compares an answer with `data/` or fails on one (S3's), and a person still
-copies and runs it wherever the connector is not used. `docs/CELLAR-CONNECTOR.md` §5.)* Replace the CELEX, and send it to the endpoint above as the form field `query`
+copies and runs it wherever the connector is not used. `docs/CELLAR-CONNECTOR.md` §5.)* *(6 Dec 2026, Track M automation S3:
+«nothing compares an answer with `data/`» is no longer true — `agent/detector/store/delta.mjs` compares the stored answer's rows
+with `data/instruments.json`'s edges (amends, repeals) and with every record of `data/` (corrects, which has no structured home),
+and an unrecorded row becomes a candidate change. It still fails on nothing: no validator or CI job runs it.
+`docs/MAINTENANCE-ENGINE.md` §2.)* Replace the CELEX, and send it to the endpoint above as the form field `query`
 with `Accept: text/csv`. It asks only for the acts that amend, repeal or correct one CELEX; entry-into-force dates, the
 language expressions of a corrigendum and proposals to amend are asked separately. **Last run 4 Nov 2026** (v2 Session
 21), HTTP 200: for `32016R0679` it returned three corrigenda — `32016R0679R(01)` 2016-11-22, `32016R0679R(02)`

@@ -254,5 +254,8 @@ The extractor found `eli`, 99 Article blocks, in that manifestation — a count 
 1. **The five open points of §8**, before S5 pushes anything.
 2. **`qa.yml`**: whether CI runs this suite, as for S1's (`docs/CELLAR-CONNECTOR.md` §11).
 3. **The `RegulatoryChange.source_snapshot` extension**: deferred to S3 (§8 of the roadmap), with the diff of §5 as its input.
-4. Unchanged and not this session's: the three `celexOf`; the orchestrator's capability register not naming `cellar-connector` (S3);
+   *(6 Dec 2026: approved in S3 with `comparison` as a fourth field; §8, «Track M automation S3: the
+   `RegulatoryChange.source_snapshot` extension». The store is now read by the maintenance engine, `docs/MAINTENANCE-ENGINE.md`.)*
+4. Unchanged and not this session's: the three `celexOf`; the orchestrator's capability register not naming `cellar-connector` (S3)
+   *(6 Dec 2026: named in S3, `dispatchable: false`)*;
    `agent/schemas/cli.mjs` printing `FOURTEEN CONTRACTS`.

@@ -141,14 +141,26 @@ function classLowered(stages) {
 
 /* --------------------------------------------- 4 · a softened refusal */
 
+/* I-1 and I-2 (docs/FIRST-END-TO-END-AUDIT.md), repaired 6 Dec 2026 in Track M automation S3.
+   Both detectors below are about something getting easier DOWNSTREAM, and until then they
+   compared every stage with every stage, excluding only the same record. So an upstream agent
+   was named as the downstream one (I-1: legal-verifier at `verify` reported as softening what
+   verification-integrator held at `integrate`, which ran after it), and two records one dispatch
+   returned together conflicted with each other (I-2: an EditorialProposal and its ApprovalRequest).
+   The repair is the rule's own word: the later record's stage must come strictly AFTER the
+   earlier one's, by position in the workflow's stages. Same stage — siblings of one dispatch — is
+   not downstream; an earlier stage is not downstream. Was: `if (b.id === r.id) continue;` alone. */
+const stageIndex = (stages) => new Map(stages.map((s, i) => [s, i]));
+
 function refusalSoftened(stages) {
   const out = [];
   const blocking = [];
+  const at = stageIndex(stages);
   for (const stage of stages) {
     for (const r of stage.records ?? []) {
       const rec = r.record ?? {};
       for (const u of rec.epistemic?.unresolved ?? []) {
-        if (u.blocks) blocking.push({ stage: stage.stage, agent: stage.agent, id: r.id, question: u.question, field: u.field ?? null, entities: (rec.affected_entities ?? []).map(targetOf) });
+        if (u.blocks) blocking.push({ stage: stage.stage, at: at.get(stage), agent: stage.agent, id: r.id, question: u.question, field: u.field ?? null, entities: (rec.affected_entities ?? []).map(targetOf) });
       }
     }
   }
@@ -162,6 +174,7 @@ function refusalSoftened(stages) {
       const stillOpen = new Set((rec.epistemic?.unresolved ?? []).filter((u) => u.blocks).map((u) => u.question));
       for (const b of blocking) {
         if (b.id === r.id) continue;
+        if (!(at.get(stage) > b.at)) continue;   // I-1, I-2: only a strictly later stage is downstream
         if (!b.entities.some((e) => mine.includes(e))) continue;
         if (stillOpen.has(b.question)) continue;   // carried forward intact — H6 satisfied
         out.push(finding('refusal_softened',
@@ -178,14 +191,19 @@ function refusalSoftened(stages) {
 
 function epistemicUpgraded(stages) {
   const out = [];
-  const notFact = new Map();   // "entity|statement-ish" → where it was interpretation or unresolved
+  const at = stageIndex(stages);
+  /* "entity::field" → EVERY place it was held as interpretation or unresolved, with its stage's
+     position. Was a Map of one entry per key, so which record counted as "prior" depended on
+     iteration order (I-1); now the prior is chosen by position, below. */
+  const notFact = new Map();
+  const hold = (key, v) => { if (!notFact.has(key)) notFact.set(key, []); notFact.get(key).push(v); };
   for (const stage of stages) {
     for (const r of stage.records ?? []) {
       const rec = r.record ?? {};
       for (const e of rec.affected_entities ?? []) {
         const t = targetOf(e);
-        for (const i of rec.epistemic?.interpretation ?? []) notFact.set(`${t}::${i.field ?? ''}`, { as: 'interpretation', stage: stage.stage, agent: stage.agent, id: r.id, statement: i.statement });
-        for (const u of rec.epistemic?.unresolved ?? []) notFact.set(`${t}::${u.field ?? ''}`, { as: 'unresolved', stage: stage.stage, agent: stage.agent, id: r.id, statement: u.question });
+        for (const i of rec.epistemic?.interpretation ?? []) hold(`${t}::${i.field ?? ''}`, { as: 'interpretation', stage: stage.stage, at: at.get(stage), agent: stage.agent, id: r.id, statement: i.statement });
+        for (const u of rec.epistemic?.unresolved ?? []) hold(`${t}::${u.field ?? ''}`, { as: 'unresolved', stage: stage.stage, at: at.get(stage), agent: stage.agent, id: r.id, statement: u.question });
       }
     }
   }
@@ -196,8 +214,12 @@ function epistemicUpgraded(stages) {
         const t = targetOf(e);
         for (const f of rec.epistemic?.fact ?? []) {
           const key = `${t}::${f.field ?? ''}`;
-          const prior = notFact.get(key);
-          if (!prior || prior.id === r.id) continue;
+          /* The nearest strictly-upstream holder: the latest earlier stage, and within it the
+             first record by id — a choice made by position, never by iteration order. */
+          const prior = (notFact.get(key) ?? [])
+            .filter((p) => p.id !== r.id && p.at < at.get(stage))
+            .sort((a, b) => b.at - a.at || String(a.id).localeCompare(String(b.id)))[0];
+          if (!prior) continue;
           /* New evidence would make this legitimate. "New" means an
              evidence reference this record has and the upstream one
              did not — checked, not assumed. */

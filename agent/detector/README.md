@@ -42,6 +42,7 @@ tells them apart.
 | `cli.mjs` | `--mock` / `--records`, and the report |
 | `fixtures.mjs` | the seven cases SESSION 09 named, four that break the classifier, and one whose old value the corpus restates in its own prose |
 | `selftest.mjs` | the suite |
+| `store/` | Track M automation S3: detection from the snapshot store (`detect.mjs`, `delta.mjs`), the Article impact (`articles.mjs`), the concordance of §F.1 (`concordance.mjs`) and their suite — `docs/MAINTENANCE-ENGINE.md` |
 
 ## The fourteen kinds
 

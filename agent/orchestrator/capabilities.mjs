@@ -96,6 +96,30 @@ const SPECIALISTS = [
     writes: ['agent/records/'],
     never: 'attaches a source to a claim; edits any file in data/; assigns a final tier; describes a candidate as confirming anything.',
   },
+  /* Track M automation S3 (6 Dec 2026; docs/CELLAR-CONNECTOR.md §11, point 5): the Cellar
+     connector of S1, named so the Orchestrator can route to it and refuse what it may not
+     produce. Acquisition is the Scout's role (docs/TRACK-M-AUTOMATION-ARCHITECTURE.md §C.1, to be
+     confirmed by the author, §E.3 item 12), so the role is the Scout's. No workflow stage
+     dispatches it yet: scheduling it is S5's. The snapshot store (agent/snapshots/) is not an
+     agent — a store the connector writes through, as agent/records/ is — and is not entered. */
+  {
+    agent: 'cellar-connector',
+    role: 'Scout',
+    role_ref: 'docs/AGENT-ROLES.md §1',
+    doc: 'docs/CELLAR-CONNECTOR.md · docs/SNAPSHOT-STORE.md',
+    what: 'retrieves a CELEX\'s manifestation from the Publications Office\'s Cellar and asks the two registered SPARQL queries; records each answer\'s length and SHA-256, and, handed a history, keeps the bytes in the git-ignored snapshot store. Reads no text.',
+    produces: ['DocumentSnapshot', 'DataGap'],
+    consumes: [],
+    autonomy_ceiling: 'review_required',
+    may_decide: false,
+    may_implement: false,
+    writes: ['agent/records/'],
+    /* Not dispatchable until a workflow stage needs it: no stage of the ten types names it, and
+       running it on a schedule is S5's (docs/TRACK-M-AUTOMATION-ARCHITECTURE.md §F). Named here so
+       a route to it is a route the register can check, not one the Orchestrator invents. */
+    dispatchable: false,
+    never: 'reads a text for its meaning; asks a CELEX that data/ does not cite; sends a SPARQL query docs/RULE-MAINTENANCE.md §2 does not record; pushes the store anywhere; edits any file in data/.',
+  },
   {
     agent: 'legal-verifier',
     role: 'Verifier',
@@ -372,7 +396,9 @@ export function grantFor({ agent, stage, workflow_id }) {
       why: `"${agent}" is not something the Orchestrator dispatches. ${cap.what}`,
       fix: agent === 'human'
         ? 'route the workflow to human review instead. The Orchestrator can put work in front of a person; it cannot be one.'
-        : 'the Orchestrator does not dispatch itself.',
+        : agent === 'cellar-connector'
+          ? 'no workflow stage dispatches the Cellar connector yet; it runs from node agent/snapshots/cli.mjs acquire, and scheduling it is S5\'s.'
+          : 'the Orchestrator does not dispatch itself.',
     });
     return { grant: null, refusals };
   }
