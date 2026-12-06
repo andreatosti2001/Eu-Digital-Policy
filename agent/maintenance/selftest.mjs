@@ -390,7 +390,7 @@ test('the module refuses the repository itself', () => {
 test('the monitoring document: per watched CELEX the last check, its hash, the relations against data/, the text since each reading, every failed retrieval — and nothing written', async () => {
   const { store, world: w } = await world([`amends,${X},0000-01-03`]);
   const db = {
-    instruments: { instruments: SCENARIO_INSTRUMENTS, relationships: [OTHER_EDGE] },
+    instruments: { instruments: SCENARIO_INSTRUMENTS, relationships: [OTHER_EDGE, { ...OTHER_EDGE, id: 'rel-sim-y-sim-a-amends', from: 'sim-y', to: 'sim-a', kind: 'rel-kind:amends', symmetric: false }] },
     sources: { sources: SCENARIO_SOURCES },
     applicability: { rules: [
       { id: 'sim-rule-a-read-after', sources: [{ source_id: 'src-sim-a', locator: 'Art. 2' }], last_verified: '2000-01-01' },
@@ -404,6 +404,8 @@ test('the monitoring document: per watched CELEX the last check, its hash, the r
   const a = first.entries.find((e) => e.celex === A);
   assert.equal(a.last_text.language, 'eng');
   assert.deepEqual(a.relations.map((r) => [r.row.celex, r.unrecorded]), [[X, true]]);
+  /* C-5, the other direction: an edge data/ records and the answer holds no row for is reported, not resolved */
+  assert.deepEqual(a.not_answered.map((x) => [x.edge, x.from_celex]), [['rel-sim-y-sim-a-amends', Y]]);
   const since = (m, id) => m.entries.find((e) => e.celex === A).rules.find((r) => r.id === id).since.state;
   assert.equal(since(first, 'sim-rule-a-read-after'), 'identical');
   assert.equal(since(first, 'sim-rule-a-read-before'), 'not_comparable', 'no text was stored before that reading');
@@ -425,6 +427,7 @@ test('the monitoring document: per watched CELEX the last check, its hash, the r
   assert.match(md, /^# Regulatory monitor/);
   assert.match(md, /No check held is not «nothing changed»/);
   assert.match(md, /\*\*unrecorded\*\*/);
+  assert.ok(md.includes(`rel-sim-y-sim-a-amends (amends, from ${Y}): recorded, no row in the answer`));
   assert.ok(md.includes(Y));
   /* the live lines are not the simulated ones: a live document of this store holds no check */
   assert.equal(monitorModel({ db, store, simulated: false }).entries.filter((e) => e.last).length, 0);

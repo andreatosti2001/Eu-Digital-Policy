@@ -6,7 +6,8 @@
    Per watched CELEX (agent/cellar/watchlist.mjs, derived from data/):
    the last check the snapshot store holds, its SHA-256, the relations
    the last `relations-v1` answer holds and whether data/ records
-   each, whether the text moved since the last human reading of each
+   each, the amends/repeals edges data/ records that the answer holds
+   no row for (docs/MAINTENANCE-ENGINE.md §8, C-5), whether the text moved since the last human reading of each
    rule that cites it, and every retrieval that failed. A pure function
    of data/, the store and a stated as-of date: no clock, no network.
 
@@ -27,7 +28,7 @@
 import { SnapshotStore, SPARQL_LANE } from '../snapshots/store.mjs';
 import { parseCsv } from '../cellar/sparql.mjs';
 import { deriveWatchlist } from '../cellar/watchlist.mjs';
-import { relationDelta, isUnrecorded } from '../detector/store/delta.mjs';
+import { relationDelta, isUnrecorded, RELATION_EDGE } from '../detector/store/delta.mjs';
 import { RELATIONS_QUERY } from '../detector/store/detect.mjs';
 
 const arr = (x) => (Array.isArray(x) ? x : []);
@@ -68,6 +69,28 @@ export function sinceReading(store, manifestations, readOn) {
     : { state: 'changed', why: `normalised text differs between ${then.snapshot_id} and ${now.snapshot_id}`, then: then.snapshot_id, now: now.snapshot_id };
 }
 
+/**
+ * The other direction (docs/MAINTENANCE-ENGINE.md §8, C-5, closed in S4): every amends/repeals edge
+ * data/ records TO an instrument carrying this CELEX, and whether the last relations-v1 answer holds a
+ * row for it. The engine's delta runs from the answer to data/ only, so an edge the answer does not
+ * hold was silent. Reported, never resolved: a proposal amends nothing yet, and «no row» is not
+ * «no relation» (architecture §H) — the reason is a person's to read.
+ */
+export function recordedNotAnswered({ db, celex, rows }) {
+  const instruments = arr(db.instruments?.instruments);
+  const celexOf = new Map(instruments.map((i) => [i.id, i.celex ?? null]));
+  const subjects = instruments.filter((i) => i.celex === celex).map((i) => i.id);
+  const kinds = Object.entries(RELATION_EDGE).filter(([, k]) => k);
+  return arr(db.instruments?.relationships)
+    .filter((e) => subjects.includes(e.to) && kinds.some(([, k]) => k === e.kind))
+    .map((e) => {
+      const rel = kinds.find(([, k]) => k === e.kind)[0];
+      const from = celexOf.get(e.from) ?? null;
+      return { edge: e.id, rel, from: e.from, from_celex: from, answered: !!from && arr(rows).some((r) => r.rel === rel && r.celex === from) };
+    })
+    .filter((x) => !x.answered);
+}
+
 /** The document's model: one entry per watched CELEX, and the failed retrievals. */
 export function monitorModel({ db, store, simulated = false }) {
   const { entries, findings } = deriveWatchlist(db);
@@ -77,9 +100,11 @@ export function monitorModel({ db, store, simulated = false }) {
     const manifestations = lines.filter((l) => l.kind === 'manifestation');
     const relationsLine = lines.filter((l) => l.lane === SPARQL_LANE && l.query_id === RELATIONS_QUERY).pop() ?? null;
     let relations = null;
+    let not_answered = null;
     if (relationsLine) {
       const rows = parseCsv(store.readObject(relationsLine.object)).rows;
       relations = relationDelta({ db, celex, rows }).entries.map((e) => ({ row: e.row, recorded: e.recorded, unrecorded: e.recorded !== 'not_compared' && isUnrecorded(e) }));
+      not_answered = recordedNotAnswered({ db, celex, rows });
     }
     const ruleIds = [...new Set(from.flatMap((f) => arr(f.cited_by)))].sort();
     return {
@@ -89,6 +114,7 @@ export function monitorModel({ db, store, simulated = false }) {
       last_text: manifestations.length ? manifestations[manifestations.length - 1] : null,
       relations_line: relationsLine,
       relations,
+      not_answered,
       rules: ruleIds.map((id) => ({ id, read_on: rules.get(id)?.last_verified ?? null, since: sinceReading(store, manifestations, rules.get(id)?.last_verified ?? null) })),
     };
   });
@@ -119,9 +145,11 @@ export function renderMonitor({ db, store, asOf, simulated = false }) {
     const last = e.last ? `${e.last.retrieved_at} · ${e.last.snapshot_id}` : 'none held';
     const hash = e.last ? `\`${e.last.sha256.slice(0, 16)}…\`` : '—';
     const text = e.last_text ? `${e.last_text.language} ${e.last_text.format}, ${e.last_text.structure ?? 'structure not recorded'}` : 'none held';
-    const rel = !e.relations_line ? 'no answer held'
+    const rows = !e.relations_line ? 'no answer held'
       : !e.relations.length ? 'no row (not «no relation»)'
         : e.relations.map((r) => `${r.row.rel} ${r.row.celex}: ${r.recorded === 'not_compared' ? 'not compared' : r.unrecorded ? '**unrecorded**' : `recorded (${r.recorded})`}`).join('; ');
+    const silent = (e.not_answered ?? []).map((x) => `${x.edge} (${x.rel}, from ${x.from_celex ?? `${x.from}, no CELEX`}): recorded, no row in the answer`);
+    const rel = [rows, ...silent].join('; ');
     const rules = e.rules.length ? e.rules.map((r) => `${r.id} (read ${r.read_on ?? '—'}): ${r.since.state.replace(/_/g, ' ')}`).join('; ') : 'cited by no rule';
     L.push(`| ${e.celex} | ${last} | ${hash} | ${text} | ${rel} | ${rules} |`);
   }
