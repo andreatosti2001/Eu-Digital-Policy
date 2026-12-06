@@ -683,6 +683,8 @@ the pages, the stylesheets and the modules, in every position a browser fetches 
 and goes there with its reason and who decided it. `data/` and `i18n/` are deliberately out of
 the surface: a URL in `data/sources.json` is a citation the page displays and never fetches.
 
+**On 6 Dec 2026, Track M automation S5: 32 suites — the 31 `AGENT_SUITES`, `agent/maintenance/schedule/selftest.mjs` new among them, and `.control-room/` — run 1636 tests, 1634 passing and 2 skipped** (the same two as S4's),** on a full clone; the 13 new tests are the new suite's. The six validators' output identical to S4's baseline; `docs-check` 0 errors and the same 10 warnings, its perimeter two documents larger. `agent/implement/selftest.mjs` R6 asserts 31, its seventeenth growth. `node agent/maintenance/schedule/workflow.mjs` passes M0–M12 on `.github/workflows/regulatory-maintenance.yml`, and `node agent/release/cli.mjs workflows` still finds `pages.yml` the only publisher, reading four workflow files. `docs/REGULATORY-MAINTENANCE-WORKFLOW.md`.
+
 **On 6 Dec 2026, Track M automation S4: 31 suites — the 30 `AGENT_SUITES`, `agent/maintenance/selftest.mjs` new among them, and
 `.control-room/` — run 1623 tests, 1621 passing and 2 skipped** (the same two as S3's), on a full clone; 11 of the 14 new tests are the
 new suite's, 3 are `agent/schemas/selftest.mjs`'s for `create_relationship`. The six validators' output identical to S3's baseline.
