@@ -990,7 +990,85 @@ test('create_taxonomy_term is in the operation vocabulary and nothing else was d
   for (const k of ['attach_evidence', 'create_source', 'create_claim', 'amend_field', 'annotate', 'create_taxonomy_term']) {
     assert.ok(DATA_OPERATION_KINDS.includes(k), `the operation vocabulary lost "${k}"`);
   }
-  assert.equal(DATA_OPERATION_KINDS.length, 6);
+  /* 6 until Track M automation S4 (6 Dec 2026), which added create_relationship on the
+     author's decision (docs/ROADMAP-v2.md §8); the six before it are asserted above unchanged. */
+  assert.equal(DATA_OPERATION_KINDS.length, 7);
+});
+
+/* ---------------------------------------------------------- Track M automation S4
+   create_relationship — an edge is proposed, and a person decides it
+   (docs/ROADMAP-v2.md §8, «Track M automation S4: the operation kind of
+   a machine-composed edge»). The same shape of burden as a taxonomy
+   term: the class FORCED, the home fixed, the search done first.    */
+
+function relationshipProposalFixture() {
+  const r = fx('DataProposal');
+  r.operation_kind = 'create_relationship';
+  r.dataset = 'data/instruments.json';
+  r.record_kind = 'relationship';
+  r.record_id = null;
+  r.autonomy_class = 'human_only';
+  r.substantive = true;
+  r.retrieved_and_read = false;
+  r.verification_refs = ['ver-fixture-000000000001'];
+  r.provenance_disposition = [];
+  r.existing_search = {
+    performed: true,
+    strategies: ['edge_id', 'from_to_kind'],
+    candidates_considered: 2,
+    best_candidate_id: null,
+    best_score: null,
+    why_not_that_one: null,
+  };
+  r.proposed_change = {
+    summary: 'Add one edge to data/instruments.json relationships[]: sim-x amends sim-a.',
+    operations: [{
+      op: 'modify',
+      target: 'data/instruments.json',
+      current: '\n    }\n  ]\n}',
+      proposed: '\n    },\n    {"id": "rel-sim-x-sim-a-amends"}\n  ]\n}',
+      rationale: 'A fixture: placeholder ids, nothing about EU law.',
+    }],
+    scope_note: 'It proposes one edge and nothing else.',
+  };
+  r.affected_entities = [{ kind: 'relationship', id: 'rel-sim-x-sim-a-amends', path: 'data/instruments.json', field: 'relationships', note: 'The edge proposed. It does not exist.' }];
+  r.epistemic.inference = r.epistemic.inference.filter((i) => i.field !== 'substantive');
+  r.epistemic.inference.push({ field: 'existing_search', statement: 'No edge of this kind joins the two acts.', from: ['ev-1'], method: 'The id and every from/to/kind triple compared.' });
+  return r;
+}
+
+test('DataProposal: an edge proposal is accepted when it has done the work', () => {
+  assert.deepEqual(V(relationshipProposalFixture()), []);
+});
+
+test('DataProposal: an edge is human_only and substantive, whatever the agent claimed', () => {
+  for (const cls of ['review_required', 'autonomous']) {
+    const r = relationshipProposalFixture();
+    r.autonomy_class = cls;
+    refuses(r, 'an agent may propose it and a person decides');
+  }
+  const r = relationshipProposalFixture();
+  r.substantive = false;
+  refuses(r, 'substantive by definition');
+});
+
+test('DataProposal: an edge has one home, says it is one, and is not created without looking', () => {
+  const home = relationshipProposalFixture();
+  home.dataset = 'data/claims.json';
+  home.affected_entities = [{ kind: 'relationship', id: null, path: 'data/claims.json', field: null, note: null }];
+  refuses(home, 'an edge between two acts has one home');
+
+  const kind = relationshipProposalFixture();
+  kind.record_kind = 'instrument';
+  refuses(kind, 'and it is a relationship');
+
+  const unsearched = relationshipProposalFixture();
+  unsearched.existing_search = null;
+  refuses(unsearched, 'a new record is proposed only after looking for the one that is already there');
+
+  const named = relationshipProposalFixture();
+  named.record_id = 'rel-sim-x-sim-a-amends';
+  refuses(named, 'a record that already has an id is not being created');
 });
 
 test('the five gap routes exist, and every one names who it hands to or why nobody', () => {

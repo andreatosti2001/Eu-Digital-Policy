@@ -165,6 +165,10 @@ is left empty. **On a temporary copy of `data/`**, the relation `rel-eidas2-eida
 - **C-7 · three retrieval gaps** are the offline run's own: the scripted world serves no text, so every manifestation request answered
   404. Stated so they are not read as a finding about Cellar.
 
+*(6 Dec 2026, Track M automation S4: each of C-2…C-6 now has an outcome — C-5 closed (the monitoring document reports a recorded edge the
+answer holds no row for), C-3 and C-4 bounded in writing, C-2 and C-6 remitted to the author with a recommendation, and the C-3 choice
+remitted with one. `docs/MAINTENANCE-PIPELINE.md` §8. The words above are kept as S3 measured them.)*
+
 ## 9 · The suite
 
 `node --test agent/detector/store/selftest.mjs` — 15 tests, 14 pass, **1 skipped with its reason**, no network; fixtures on `.invalid`
@@ -183,4 +187,6 @@ nothing else, and `agent/orchestrator/dispatchers.mjs` not created; fixtures; `d
 3. **The «based on» query**: registering it in `docs/RULE-MAINTENANCE.md` §2 needs a reading of the CDM ontology.
 4. **C-3**: a structured home for corrigenda, or reading `corrigenda-eng-v1`.
 5. **C-2, C-4, C-5, C-6**: whether each is a gap of the engine to close or a bound to keep.
+   *(6 Dec 2026, Track M automation S4: items 4 and 5 are answered, each with its outcome, in `docs/MAINTENANCE-PIPELINE.md` §8; what
+   remains the author's is listed in its §10.)*
 6. Unchanged from S2: the five open points of `docs/SNAPSHOT-STORE.md` §8, before S5 pushes anything.

@@ -74,7 +74,7 @@ import { DATA_OPERATION_KINDS, PROVENANCE_DISPOSITIONS, LEGAL_ENTITY_KINDS, taxo
    looking becomes a second word for something the vocabulary already
    says, and data/taxonomy.json is what every other dataset resolves
    against. */
-const CREATE_KINDS = ['create_source', 'create_claim', 'create_taxonomy_term'];
+const CREATE_KINDS = ['create_source', 'create_claim', 'create_taxonomy_term', 'create_relationship'];
 
 /** The dimensions data/taxonomy.json actually has, read from the file
  *  rather than listed here. A proposal naming a dimension the enum
@@ -194,6 +194,29 @@ export const DataProposal = defineProposal({
         ? [`proposed_change.operations targets ${bad.join(', ')}, and no dimension in data/taxonomy.json is named there: the ${dims.length} dimensions it carries are ${dims.join(', ')}`]
         : [];
     },
+
+    /* ---- 1c · an edge is proposed, and a person decides it ----
+
+       Track M automation S4 (6 Dec 2026; docs/ROADMAP-v2.md §8, «Track
+       M automation S4: the operation kind of a machine-composed edge»).
+       An edge in data/instruments.json relationships[] states what the
+       law does to an act: red tier (AI-SAFE-BOUNDARIES §3). So, as for
+       a taxonomy term, the class is FORCED rather than checked against
+       what the agent claimed, the home is fixed, and the record kind
+       says what it is. The find-it-first burden is CREATE_KINDS'. */
+
+    (r) => (r.operation_kind === 'create_relationship' && r.dataset !== 'data/instruments.json'
+      ? [`operation_kind is "create_relationship" but dataset is "${r.dataset}": an edge between two acts has one home, data/instruments.json relationships[]`]
+      : []),
+    (r) => (r.operation_kind === 'create_relationship' && r.record_kind !== 'relationship'
+      ? [`operation_kind is "create_relationship" but record_kind is "${r.record_kind}": say what sort of record this is, and it is a relationship`]
+      : []),
+    (r) => (r.operation_kind === 'create_relationship' && r.autonomy_class !== 'human_only'
+      ? [`operation_kind is "create_relationship" with autonomy_class "${r.autonomy_class}": an edge states what the law does to an act, which is red tier (AI-SAFE-BOUNDARIES §3) — an agent may propose it and a person decides`]
+      : []),
+    (r) => (r.operation_kind === 'create_relationship' && r.substantive !== true
+      ? ['operation_kind is "create_relationship" with substantive false: a new edge changes what the site states about how two acts relate, and that is substantive by definition']
+      : []),
 
     /* ---- 2 · the id and the provenance survive ---- */
 

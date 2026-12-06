@@ -55,6 +55,7 @@ Columns, fixed for a tool (D3, `tools/docs-check.mjs`): **document**; **domain**
 | `docs/CHANGE-DETECTOR.md` | agents | spec | active | reference | points to the code of Agent 3 |  |
 | `docs/CELLAR-CONNECTOR.md` | agents | spec | active | reference | points to the code of the Cellar connector, `agent/cellar/`, and the contract `DocumentSnapshot` | written by Track M automation S1 («The scope of the Track M automation session S1») |
 | `docs/MAINTENANCE-ENGINE.md` | agents | spec | active | reference | points to the code of the maintenance engine — `agent/detector/store/`, `agent/verifier/naming.mjs`, `agent/orchestrator/legal-change-dispatchers.mjs` — and the concordance of §F.1 | written by Track M automation S3 («The scope of the Track M automation session S3»; its home by «Track M automation S3: where the maintenance engine is documented») |
+| `docs/MAINTENANCE-PIPELINE.md` | agents | spec | active | reference | points to the code of the maintenance pipeline, `agent/maintenance/`, the SA-0 and SA-2 drafts for the author, and the outcome of C-2…C-6 | written by Track M automation S4 («The scope of the Track M automation session S4»; its home by «Track M automation S4: where the maintenance pipeline is documented») |
 | `docs/SNAPSHOT-STORE.md` | agents | spec | active | reference | points to the code of the snapshot store, `agent/snapshots/`, and the two hooks it gives the Cellar connector | written by Track M automation S2 («The scope of the Track M automation session S2»; its home by «Track M automation S2: where the snapshot store is documented») |
 | `docs/CONTENT-FRESHNESS-POLICY.md` | evidence | policy | active | normative | when content is stale |  |
 | `docs/CONTINUOUS-IMPROVEMENT.md` | agents | spec | active | reference | points to `agent/improve/`: the improvement loop and its first run | declares itself binding and says the code governs; reference by «D2, D2.2 question 2: the authority of `docs/CONTINUOUS-IMPROVEMENT.md`» |
@@ -146,7 +147,8 @@ Columns, fixed for a tool (D3, `tools/docs-check.mjs`): **document**; **domain**
 | `docs/prompts/v2-track-m-automation-s1.md` | agents | prompt | closed | canonical | the session's instructions | scope «The scope of the Track M automation session S1» → closed by «Final checkpoint of the Track M automation session S1» |
 | `docs/prompts/v2-track-m-automation-s2.md` | agents | prompt | closed | canonical | the session's instructions | scope «The scope of the Track M automation session S2» → closed by «Final checkpoint of the Track M automation session S2» |
 | `docs/prompts/v2-track-m-automation-s3.md` | agents | prompt | closed | canonical | the session's instructions | scope «The scope of the Track M automation session S3» → closed by «Final checkpoint of the Track M automation session S3» |
-| `docs/prompts/v2-track-m-automation-s4.md` | agents | prompt | active | canonical | the session's instructions | no scope row: not yet run (after the author approves S4) |
+| `docs/prompts/v2-track-m-automation-s4.md` | agents | prompt | closed | canonical | the session's instructions | scope «The scope of the Track M automation session S4» → closed by «Final checkpoint of the Track M automation session S4» |
+| `docs/prompts/v2-track-m-automation-s5.md` | agents | prompt | active | canonical | the session's instructions | no scope row: not yet run (after the author approves S5) |
 | `docs/prompts/v2-trials-network-map-phone.md` | frontend | prompt | closed | canonical | the session's instructions | scope «The scope of the network-map trials session» → closed by «Final checkpoint of the network-map trials session» |
 | `docs/prompts/v2-v2c-03-05-arrays.md` | evidence | prompt | closed | canonical | the session's instructions | scope «The scope of the V2C-03…05 session» → closed by «Final checkpoint of the V2C-03…05 session» |
 | `docs/prompts/v2-v2c-12-v1-relationships.md` | evidence | prompt | closed | canonical | the session's instructions | scope «The scope of the V2C-12 session» → closed by «Final checkpoint of the V2C-12 session» |
@@ -219,11 +221,11 @@ names documents, not what is true in them: where a reference document disagrees 
 
 Recounted from the table, not written to be believed; D3's check derives them again and fails if they differ.
 
-- **documents:** 163
-- **domain:** agents 34 · control-room 4 · decisions 22 · docs 20 · evidence 44 · frontend 15 · i18n 3 · publishing 5 · rules 16
-- **kind:** account 1 · archive 3 · audit 15 · catalogue 2 · design 6 · entry 2 · generated 3 · handover 1 · plan 9 · policy 12 · prompt 60 · reading 12 · run 5 · spec 32
-- **lifecycle:** active 69 · closed 90 · historical 3 · uncertain 1
-- **authority:** canonical 116 · normative 16 · reference 31
+- **documents:** 165
+- **domain:** agents 36 · control-room 4 · decisions 22 · docs 20 · evidence 44 · frontend 15 · i18n 3 · publishing 5 · rules 16
+- **kind:** account 1 · archive 3 · audit 15 · catalogue 2 · design 6 · entry 2 · generated 3 · handover 1 · plan 9 · policy 12 · prompt 61 · reading 12 · run 5 · spec 33
+- **lifecycle:** active 70 · closed 91 · historical 3 · uncertain 1
+- **authority:** canonical 117 · normative 16 · reference 32
 
 ## 5 · What this catalogue does not establish
 

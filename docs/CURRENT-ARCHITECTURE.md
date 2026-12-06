@@ -683,6 +683,11 @@ the pages, the stylesheets and the modules, in every position a browser fetches 
 and goes there with its reason and who decided it. `data/` and `i18n/` are deliberately out of
 the surface: a URL in `data/sources.json` is a citation the page displays and never fetches.
 
+**On 6 Dec 2026, Track M automation S4: 31 suites — the 30 `AGENT_SUITES`, `agent/maintenance/selftest.mjs` new among them, and
+`.control-room/` — run 1623 tests, 1621 passing and 2 skipped** (the same two as S3's), on a full clone; 11 of the 14 new tests are the
+new suite's, 3 are `agent/schemas/selftest.mjs`'s for `create_relationship`. The six validators' output identical to S3's baseline.
+`agent/implement/selftest.mjs` R6 asserts 30, its sixteenth growth. `docs/MAINTENANCE-PIPELINE.md`.
+
 **On 6 Dec 2026, Track M automation S3: 30 suites — the 29 `AGENT_SUITES`, `agent/detector/store/selftest.mjs` new among them, and
 `.control-room/` — run 1609 tests, 1607 passing and 2 skipped** (the new suite's «based on» test, open because its query is not
 registered, and `.control-room/`'s), on a full clone; the six validators' output identical to S2's baseline (`freshness` and

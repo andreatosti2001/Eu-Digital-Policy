@@ -760,9 +760,16 @@ test('R6 · this suite is in the list the agent runs for a change under agent/ o
      Track M automation S3 (6 Dec 2026) adds agent/detector/store/selftest.mjs: the maintenance engine —
      detection from the snapshot store, the naming check, the Article impact and the LEGAL_CHANGE
      dispatchers that are written and not activated. The first module whose output is a candidate change
-     to what the corpus says the law is, from a retrieved text; it is 28. */
-  assert.equal(AGENT_SUITES.length, 29,
-    'twelve suites before SESSION 18, plus browser, implement (18/19), health (20), the orchestrator (22), the policy (23), the verification gate (23.5), the simulation harness (24), the limited-autonomy runner (26), the continuous improvement loop (27), the governance proposals (28), the production operating mode (29), the validators\' own suite (30), the release chain (4 Nov 2026), the documentation check (D3, 26 Nov 2026), the Cellar connector (Track M S1, 5 Dec 2026), the snapshot store (Track M S2, 5 Dec 2026) and the maintenance engine (Track M S3, 6 Dec 2026)');
+     to what the corpus says the law is, from a retrieved text; it is 28.
+     Track M automation S4 (6 Dec 2026) adds agent/maintenance/selftest.mjs, WITH its module: the
+     first code that turns a confirmed detection into an operation on data/ and applies it — in a
+     temporary clone, the preview refused by C7 and the decided change accepted. An applier of
+     operations on the legal record with nothing testing its refusals would be a gate on nothing; it
+     is 30. */
+  assert.equal(AGENT_SUITES.length, 30,
+    'twelve suites before SESSION 18, plus browser, implement (18/19), health (20), the orchestrator (22), the policy (23), the verification gate (23.5), the simulation harness (24), the limited-autonomy runner (26), the continuous improvement loop (27), the governance proposals (28), the production operating mode (29), the validators\' own suite (30), the release chain (4 Nov 2026), the documentation check (D3, 26 Nov 2026), the Cellar connector (Track M S1, 5 Dec 2026), the snapshot store (Track M S2, 5 Dec 2026), the maintenance engine (Track M S3, 6 Dec 2026) and the maintenance pipeline (Track M S4, 6 Dec 2026)');
+  assert.ok(AGENT_SUITES.includes('agent/maintenance/selftest.mjs'),
+    'the maintenance pipeline composes and applies operations on data/ (in a temporary clone); a change to it must run the suite that tests its refusals');
   assert.ok(AGENT_SUITES.includes('agent/detector/store/selftest.mjs'),
     'the maintenance engine turns a retrieved text into a candidate change; a change to it, or to the dispatchers it holds unactivated, must run the suite that tests both');
   assert.ok(AGENT_SUITES.includes('agent/cellar/selftest.mjs'),

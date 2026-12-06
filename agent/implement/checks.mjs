@@ -53,6 +53,10 @@ export const AGENT_SUITES = [
   'agent/integrate/selftest.mjs',
   'agent/detector/selftest.mjs',
   'agent/detector/store/selftest.mjs',
+  /* Track M automation S4 (6 Dec 2026): the maintenance pipeline, added
+     WITH its suite — the first module that composes an operation on
+     data/ from a detection, and applies it, in a temporary clone only. */
+  'agent/maintenance/selftest.mjs',
   'agent/depth/selftest.mjs',
   'agent/proposals/data/selftest.mjs',
   'agent/architect/selftest.mjs',
