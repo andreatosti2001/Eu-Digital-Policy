@@ -351,6 +351,7 @@ export const DATA_OPERATION_KINDS = [
   'amend_field',           // change the value a field carries on an existing record
   'annotate',              // add to a verification_note or a gap_note without changing any value
   'create_taxonomy_term',  // a new term in data/taxonomy.json's enum authority — SESSION 12
+  'create_relationship',   // a new edge in data/instruments.json relationships[] — Track M automation S4
 ];
 
 /**
@@ -377,6 +378,28 @@ export const DATA_OPERATION_KINDS = [
  * a term added quietly is a vocabulary change nobody reviewed.
  */
 export const TAXONOMY_OPERATION_KIND = 'create_taxonomy_term';
+
+/**
+ * Track M automation S4 (6 Dec 2026) added `create_relationship`, on
+ * the author's decision (docs/ROADMAP-v2.md §8, «Track M automation
+ * S4: the operation kind of a machine-composed edge»).
+ *
+ * A relation the Publications Office's metadata report and the corpus
+ * does not record becomes a proposed edge in data/instruments.json
+ * `relationships[]` (docs/TRACK-M-AUTOMATION-ARCHITECTURE.md §C.2).
+ * The six kinds before it had no word for that: an edge is a record
+ * of its own, not a field on either act it joins, so `amend_field`
+ * on one of them would have filed a new record as a change to a
+ * different one — the dishonesty the DataProposal contract's header
+ * names for a change to data/ filed as a change to code.
+ *
+ * Its burden is the contract's, as the taxonomy kind's is: the search
+ * for an edge already there is mandatory, the record id is null
+ * because nothing exists yet, the class is FORCED to human_only (an
+ * edge says what the law does to an act — red tier), the dataset is
+ * data/instruments.json and the record kind is `relationship`.
+ */
+export const RELATIONSHIP_OPERATION_KIND = 'create_relationship';
 
 /**
  * What becomes of a provenance field on the record a proposal
