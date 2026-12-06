@@ -45,6 +45,14 @@
        bare repository, refuses it
      · replay: a run_id twice writes nothing; assess twice, the same
        report apart from the trace id
+
+   Added by Track M automation S7 (6 Dec 2026; docs/prompts/v2-track-m-
+   automation-s7.md), still without network:
+     · F-1: the not_compared rows and the coverage gaps, listed in
+       assessment.json and summary.md
+     · the shadow mode (shadow.mjs): classes, «would publish», the
+       ledger and its chain, stability between runs — writing nothing
+       outside the directory it is given
    ============================================================ */
 
 import { test } from 'node:test';
@@ -553,7 +561,8 @@ test('S6.2 · a SPARQL row that changes between two runs: on an instrument\'s CE
   assert.equal(report.composed.length, 0, 'nothing composed without a confirmed check');
 
   /* the same row on a CELEX no instrument carries: the detector names it not_compared, with its reason.
-     (S6 finding: assessment.json and summary.md carry no not_compared field — the report names it.) */
+     (S6 finding: assessment.json and summary.md carry no not_compared field — the report names it.)
+     (6 Dec 2026, Track M automation S7: fixed — both carry it now; the test «S7.1 · F-1» below.) */
   const root2 = tmp('sched-fault-row-src-');
   await mockRun(root2, 1);
   const second = await runWith(root2, withExtraRow(onSourceOnly), 2);
@@ -662,6 +671,59 @@ test('S6.3 · replay: the same run_id twice writes nothing; assess twice on the 
   delete pa.trace_id; delete c.trace_id;
   assert.deepEqual(c, pa, 'apart from trace_id, a different run of assess says the same');
   assert.deepEqual(listing(), before, 'assess wrote nothing in the store');
+});
+
+/* ---------------------------------------------------------- S7.1 · F-1, what the assessment leaves out
+   Track M automation S7 (docs/prompts/v2-track-m-automation-s7.md, S7.1;
+   docs/ROADMAP-v2.md §8, «Track M automation S6: what the assessment leaves
+   out»). The detector names rows it could not compare and coverage gaps it
+   could not classify; assessment.json and summary.md carried neither the
+   rows nor the gaps, only a count of the gaps. This test failed on the code
+   of S5/S6 (measured in S7: report.not_compared and report.coverage_gaps
+   undefined) and passes after. Keys from the watchlist derived from the
+   real data/; every answer scripted on .invalid hosts. */
+
+/** The scripted world, with extra relations rows on given CELEX: { celex: 'rel,celex,date' lines }. */
+function withRows(extra) {
+  const base = cellarResponder();
+  return async (url, headers) => {
+    const u = new URL(url);
+    const q = u.searchParams.get('query') ?? '';
+    if (u.pathname === '/webapi/rdf/sparql' && /SELECT DISTINCT \?rel/.test(q)) {
+      const hit = Object.keys(extra).find((c) => q.includes(`"${c}"^^`));
+      if (hit) return { ...faultAnswer(200, { type: 'text/csv', body: `rel,celex,date\r\n${extra[hit].join('\r\n')}\r\n` }), final_url: url };
+    }
+    return base(url, headers);
+  };
+}
+
+test('S7.1 · F-1: assessment.json and summary.md list the detector\'s not_compared rows with their reason and its coverage gaps, not only a count', async () => {
+  const db = loadData();
+  const entries = deriveWatchlist(db).entries;
+  const onSourceOnly = entries.find((e) => !/[()]/.test(e.celex) && e.from.every((f) => f.kind !== 'instrument'))?.celex;
+  /* a corrigendum row on an act whose status the transition table has no kind for: a coverage gap (S6 §9 measured 18 such on GH-1) */
+  const partly = db.instruments.instruments.find((i) => i.legislative_status === 'status:partly-applicable' && i.celex && entries.some((e) => e.celex === i.celex));
+  assert.ok(onSourceOnly && partly, 'the watchlist derived from data/ has a source-only CELEX and a partly-applicable instrument');
+
+  const root = tmp('sched-f1-');
+  await mockRun(root, 1);
+  const { store } = await runWith(root, withRows({ [onSourceOnly]: ['amends,30000R9998,'], [partly.celex]: [`corrects,${partly.celex}R(99),`] }), 2);
+  const { report, detection } = await assess({ tracer: newTracer(70), records: new MemoryRecordStore({ allowSimulated: true }), store, asOf: '2000-01-01', simulated: true });
+
+  assert.ok(detection.not_compared.length >= 1 && detection.gaps.length >= 1, 'the detector names both');
+  assert.ok(Array.isArray(report.not_compared), 'assessment.json carries not_compared');
+  assert.deepEqual(report.not_compared, detection.not_compared.map((n) => ({ celex: n.celex, row: n.row, why: n.why })), 'every not_compared row, with its reason');
+  assert.equal(report.counts.not_compared, detection.not_compared.length);
+  assert.ok(Array.isArray(report.coverage_gaps), 'assessment.json carries the coverage gaps');
+  assert.equal(report.coverage_gaps.length, report.counts.gaps);
+  assert.deepEqual(report.coverage_gaps.map((g) => g.gap_id), detection.gaps.map((g) => g.gap_id));
+  const gap = report.coverage_gaps.find((g) => g.entities.some((e) => e.id === partly.id));
+  assert.ok(gap?.what_is_missing && gap?.closes_with, 'a gap says what is missing and what closes it');
+
+  const md = summaryOf(report);
+  assert.match(md, new RegExp(`not compared by the detector: ${detection.not_compared.length}`));
+  assert.ok(md.includes('30000R9998'), 'the summary names the row it could not compare');
+  for (const g of report.coverage_gaps) assert.ok(md.includes(g.gap_id), `the summary names ${g.gap_id}`);
 });
 
 /* ---------------------------------------------------------- the boundaries */

@@ -98,17 +98,39 @@ export async function assess({ tracer, records, store, dataDir = join(REPO_ROOT,
       changes: detection.changes.length, checked: checks.size, confirmed: [...checks.values()].filter((v) => v.verdict === 'confirmed').length,
       impacts: impacts.length, composed: plan.composed.length, refused: plan.refused.length, text_changes: plan.text_changes.length,
       no_detection: detection.no_detection.length, gaps: detection.gaps.length, retrieval_gaps: detection.retrieval_gaps.length, comparisons_failed: detection.refused.length,
+      not_compared: detection.not_compared.length,
     },
     changes: detection.changes.map((c) => ({ change_id: c.change_id, ...rowOf(c), subject: c.affected_entities?.find((e) => e.kind === 'instrument')?.id ?? null, check: checks.get(c.change_id)?.verdict ?? null })),
     unchecked,
+    /* Track M automation S7 (S7.1, F-1): what each confirmed change reaches, per record — the input the shadow
+       mode reads to tell an A0 alert (a rule, provision or claim reached) from an edge alone. */
+    impacts: impacts.map((a) => ({ change_id: a.change_id, assessment_id: a.assessment_id, reaches: reachesOf(a) })),
     composed: plan.composed.map((c) => ({ change_id: c.change.change_id, edge_id: c.edge.id, from: c.from, to: c.to, kind: c.kind, at: c.loc.unit, applied: false })),
     refused: plan.refused.map(({ change_id, code, why }) => ({ change_id, code, why })),
     text_changes: plan.text_changes,
     no_detection: detection.no_detection,
     retrieval_gaps: detection.retrieval_gaps,
     comparisons_failed: detection.refused,
+    /* Track M automation S7 (S7.1, F-1): what the detector could not compare, and what its table has no kind
+       for — listed, not counted only, so the report cannot read more complete than the detector's own output. */
+    not_compared: detection.not_compared.map((n) => ({ celex: n.celex, row: n.row, why: n.why })),
+    coverage_gaps: detection.gaps.map((g) => ({
+      gap_id: g.gap_id,
+      entities: (g.affected_entities ?? []).map((e) => ({ kind: e.kind, id: e.id, field: e.field ?? null })),
+      what_is_missing: g.what_is_missing, why_open: g.why_open, closes_with: g.closes_with,
+    })),
   };
   return { report, plan, detection, checks, planner };
+}
+
+/** Every record an ImpactAssessment reaches, factual and editorial, once each: { node_id, kind, dataset }. */
+function reachesOf(a) {
+  const seen = new Map();
+  for (const i of [...(a.factual ?? []), ...(a.editorial ?? [])]) {
+    const k = `${i.kind}|${i.node_id}`;
+    if (!seen.has(k)) seen.set(k, { node_id: i.node_id, kind: i.kind, dataset: i.dataset });
+  }
+  return [...seen.values()].sort((x, y) => `${x.kind}|${x.node_id}`.localeCompare(`${y.kind}|${y.node_id}`));
 }
 
 /** The job summary: what was compared, and what was not — «no change detected» is not «no change». */
@@ -122,9 +144,22 @@ export function summaryOf(report) {
   L.push(`- texts that moved (no operation, a checkpoint for a person): ${n.text_changes}`);
   L.push(`- comparisons with no detection: ${n.no_detection} — each says what it compared; «no change detected» is not «no change»`);
   L.push(`- retrieval gaps: ${n.retrieval_gaps}; comparisons that failed: ${n.comparisons_failed}`);
+  L.push(`- rows not compared by the detector: ${n.not_compared}; coverage gaps (a change the transition table has no kind for): ${n.gaps}`);
   L.push('');
   for (const c of report.composed) L.push(`- composed: \`${c.edge_id}\` (${c.kind}, named at ${c.at}) — not applied; a person decides`);
   for (const r of report.refused) L.push(`- refused: \`${r.change_id}\` — ${r.code}`);
+  if (report.not_compared?.length) {
+    L.push('');
+    L.push(`### Not compared by the detector: ${report.not_compared.length}`);
+    L.push('');
+    for (const x of report.not_compared) L.push(`- ${x.celex}: «${x.row.rel},${x.row.celex},${x.row.date ?? ''}» — ${x.why}`);
+  }
+  if (report.coverage_gaps?.length) {
+    L.push('');
+    L.push(`### Coverage gaps: ${report.coverage_gaps.length} — NOT DETERMINED, never «probably nothing»`);
+    L.push('');
+    for (const g of report.coverage_gaps) L.push(`- \`${g.gap_id}\` (${g.entities.map((e) => e.id).join(', ')}): ${g.what_is_missing}`);
+  }
   L.push('');
   L.push('Nothing here wrote `data/`, read a text for its meaning, or decided anything. `record` is disabled while the reuse terms are undecided (docs/ROADMAP-v2.md §8, 6 Dec 2026).');
   return `${L.join('\n')}\n`;
