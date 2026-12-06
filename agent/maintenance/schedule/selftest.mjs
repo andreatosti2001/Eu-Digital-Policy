@@ -31,6 +31,20 @@
      · data/ of this repository byte-identical before and after;
        agent/orchestrator/dispatchers.mjs absent; no evidence/cellar
        or maintenance/* ref created in this repository
+
+   Added by Track M automation S6 (6 Dec 2026; S6.2 and S6.3 of
+   docs/prompts/v2-track-m-automation-s6.md), still without network:
+     · each fault — 404, 429, 503, a cut body, an off-host redirect —
+       on a watched CELEX carried through acquire → verify → assess,
+       arriving as a named retrieval gap and never as «no detection»
+     · a SPARQL row changed between two runs: a named change, checked
+       and not composed; on a CELEX only a source cites, not_compared
+     · an object rewritten after acquire: verify refuses it
+     · the evidence branch moved between acquire and record: the
+       committed workflow's own step, run with bash against a local
+       bare repository, refuses it
+     · replay: a run_id twice writes nothing; assess twice, the same
+       report apart from the trace id
    ============================================================ */
 
 import { test } from 'node:test';
@@ -48,9 +62,10 @@ import { MemorySink } from '../../observability/sink.mjs';
 import { deterministicClock, deterministicIds } from '../../observability/ids.mjs';
 import { HttpTransport } from '../../scout/transport.mjs';
 import { MemoryRecordStore } from '../../scout/store.mjs';
-import { MOCK_HOST, MOCK_LIMITS, MOCK_OPTIONS, cellarResponder } from '../../cellar/fixtures.mjs';
-import { loadData } from '../../cellar/watchlist.mjs';
+import { MOCK_HOST, MOCK_LIMITS, MOCK_OPTIONS, cellarResponder, placeholder } from '../../cellar/fixtures.mjs';
+import { loadData, deriveWatchlist } from '../../cellar/watchlist.mjs';
 import { SnapshotStore } from '../../snapshots/store.mjs';
+import { verifyStore } from '../../snapshots/verify.mjs';
 import { acquire } from '../../snapshots/record.mjs';
 import { scriptedWorld, scenarioDb, eliDoc, para } from '../../snapshots/fixtures.mjs';
 import { auditWorkflows } from '../../release/workflows.mjs';
@@ -423,6 +438,230 @@ test('the simulated dispatch, twice: acquire → assess → record (guarded) →
     assert.equal(p.message, OFF_MESSAGE);
   }
   assert.equal(git(evid, ['rev-list', '--count', 'HEAD']), '2');
+});
+
+/* ---------------------------------------------------------- S6.2 · faults, end to end
+   Track M automation S6 (docs/prompts/v2-track-m-automation-s6.md,
+   S6.2–S6.3). The connector's and the store's own suites inject each
+   fault into one unit. Here each is carried through the whole chain
+   the workflow runs — acquire → verify → assess — and must arrive as a
+   named gap or a refusal: never as a comparison that found nothing.
+   The faulted CELEX is the first of the watchlist derived from the real
+   data/ (a key, not a fact: its answer is scripted on .invalid hosts). */
+
+const WATCHED = deriveWatchlist(loadData()).entries.map((e) => e.celex);
+const FAULTED = WATCHED.find((c) => !/[()]/.test(c));
+const SIM_RESOURCE = `https://${MOCK_HOST}/resource/celex/`;
+const faultAnswer = (status, { body = '', type = 'application/xhtml+xml', location = null, truncated = false } = {}) =>
+  ({ status, headers: { 'content-type': type, ...(location ? { location } : {}) }, body: Buffer.from(body, 'utf8'), truncated });
+
+/** Each fault, as the scripted world answers every manifestation request for FAULTED. */
+const FAULTS = Object.freeze({
+  '404': () => faultAnswer(404, { body: 'Not Found', type: 'text/html' }),
+  '429': () => faultAnswer(429, { body: 'Too Many Requests', type: 'text/html' }),
+  '503': () => faultAnswer(503, { body: 'Service Unavailable', type: 'text/html' }),
+  truncated: () => faultAnswer(200, { body: placeholder('manifestation, cut'), truncated: true }),
+  'off-host redirect': () => faultAnswer(303, { location: 'https://elsewhere.example.invalid/cellar/sim/DOC_1' }),
+});
+
+/** The scripted world with one fault on FAULTED's manifestation (SPARQL untouched); counts the requests it saw. */
+function faultyResponder(fault, seen = []) {
+  const base = cellarResponder();
+  return async (url, headers) => {
+    seen.push(url);
+    if (url.startsWith(SIM_RESOURCE) && decodeURIComponent(new URL(url).pathname.slice('/resource/celex/'.length)) === FAULTED) {
+      return { ...FAULTS[fault](), final_url: url };
+    }
+    return base(url, headers);
+  };
+}
+
+/* The agent's default of three attempts (agent/cellar/acquire.mjs), as in a live run: the retry path runs, and a fault that persists still ends. */
+async function runWith(root, responder, seed) {
+  const store = new SnapshotStore({ root });
+  const transport = new HttpTransport(MOCK_LIMITS, { request: responder });
+  const r = await acquire({ tracer: newTracer(seed), transport, records: new MemoryRecordStore({ allowSimulated: true }), store, options: MOCK_OPTIONS, all: true, mode: 'mock' });
+  return { store, run: r };
+}
+
+const assessOf = async (store, seed = 50) => (await assess({ tracer: newTracer(seed), records: new MemoryRecordStore({ allowSimulated: true }), store, asOf: '2000-01-01', simulated: true })).report;
+
+test('S6.2 · each fault on a watched CELEX — 404, 429, 503, a cut body, an off-host redirect — arrives in the assessment as a named retrieval gap, never as no change', async () => {
+  assert.ok(FAULTED, 'the watchlist derived from data/ is not empty');
+  for (const fault of Object.keys(FAULTS)) {
+    /* a first, clean run, so the faulted run has a previous check it could wrongly report as unchanged */
+    const root = tmp(`sched-fault-${fault.replace(/\W+/g, '-')}-`);
+    await mockRun(root, 1);
+    const seen = [];
+    const { store, run } = await runWith(root, faultyResponder(fault, seen), 2);
+
+    assert.ok(run.history.gaps.some((g) => g.celex === FAULTED && g.discriminator === 'manifestation'), `${fault}: the connector named a gap for ${FAULTED}`);
+    assert.equal(verifyStore(store).ok, true, `${fault}: a gap leaves the store verifiable`);
+
+    const report = await assessOf(store);
+    const named = report.retrieval_gaps.filter((g) => g.celex === FAULTED);
+    assert.ok(named.length > 0, `${fault}: the assessment lists the gap`);
+    for (const g of named) {
+      assert.equal(g.last_known_is_current, false, `${fault}: the last known hash is carried, never as current`);
+      assert.ok(g.what_is_missing, `${fault}: the gap says what is missing`);
+    }
+    /* the faulted run's manifestation of FAULTED is not among the comparisons that found nothing */
+    const secondRun = store.runIds().find((id) => store.readRun(id).gaps?.some((g) => g.celex === FAULTED));
+    assert.ok(secondRun, `${fault}: the run that met the fault records it`);
+    const silent = report.no_detection.filter((n) => n.celex === FAULTED && store.history(FAULTED, 'eng').some((l) => l.snapshot_id === n.snapshot_id && l.run_id === secondRun));
+    assert.deepEqual(silent, [], `${fault}: no comparison of the faulted retrieval reads as «no detection»`);
+    assert.equal(report.counts.retrieval_gaps, report.retrieval_gaps.length);
+    assert.match(summaryOf(report), new RegExp(`retrieval gaps: ${report.counts.retrieval_gaps}`));
+
+    /* the off-host redirect: the other host is never asked */
+    if (fault === 'off-host redirect') assert.ok(!seen.some((u) => new URL(u).hostname !== MOCK_HOST), 'no request left the allowed host');
+    /* 429 and 503 are retried, and still end as a gap */
+    if (fault === '429' || fault === '503') {
+      const asked = seen.filter((u) => u.startsWith(SIM_RESOURCE) && u.includes(encodeURIComponent(FAULTED).replace(/%2F/g, '/')));
+      assert.ok(asked.length >= 3, `${fault}: retried (${asked.length} requests for ${FAULTED})`);
+    }
+  }
+});
+
+/** The scripted world, with one more relations row for `celex`: a placeholder act of the year 3000. */
+function withExtraRow(celex) {
+  const base = cellarResponder();
+  return async (url, headers) => {
+    const u = new URL(url);
+    const q = u.searchParams.get('query') ?? '';
+    if (u.pathname === '/webapi/rdf/sparql' && /SELECT DISTINCT \?rel/.test(q) && q.includes(`"${celex}"^^`)) {
+      return { ...faultAnswer(200, { type: 'text/csv', body: 'rel,celex,date\r\namends,30000R9999,\r\n' }), final_url: url };
+    }
+    return base(url, headers);
+  };
+}
+
+test('S6.2 · a SPARQL row that changes between two runs: on an instrument\'s CELEX a named change, checked and not applied; on a CELEX only a source cites, named not_compared by the detector', async () => {
+  const entries = deriveWatchlist(loadData()).entries;
+  const onInstrument = entries.find((e) => !/[()]/.test(e.celex) && e.from.some((f) => f.kind === 'instrument'))?.celex;
+  const onSourceOnly = entries.find((e) => !/[()]/.test(e.celex) && e.from.every((f) => f.kind !== 'instrument'))?.celex;
+  assert.ok(onInstrument && onSourceOnly, 'the watchlist derived from data/ has both kinds of entry');
+
+  const root = tmp('sched-fault-row-');
+  await mockRun(root, 1);
+  const { store, run } = await runWith(root, withExtraRow(onInstrument), 2);
+  assert.ok(run.diffs.some((d) => d.comparison === 'rows_changed'), 'the diff names the row change');
+  const report = await assessOf(store);
+  const c = report.changes.find((x) => x.celex === '30000R9999');
+  assert.ok(c, 'the new row is a change the assessment names');
+  assert.notEqual(c.check, 'confirmed', 'the relating act was never retrieved: its naming cannot be confirmed');
+  assert.equal(report.composed.length, 0, 'nothing composed without a confirmed check');
+
+  /* the same row on a CELEX no instrument carries: the detector names it not_compared, with its reason.
+     (S6 finding: assessment.json and summary.md carry no not_compared field — the report names it.) */
+  const root2 = tmp('sched-fault-row-src-');
+  await mockRun(root2, 1);
+  const second = await runWith(root2, withExtraRow(onSourceOnly), 2);
+  const det = await assess({ tracer: newTracer(51), records: new MemoryRecordStore({ allowSimulated: true }), store: second.store, asOf: '2000-01-01', simulated: true });
+  const nc = det.detection.not_compared.filter((n) => n.celex === onSourceOnly && n.row.celex === '30000R9999');
+  assert.equal(nc.length, 1, 'the detector names the row it could not compare');
+  assert.match(nc[0].why, /No instrument in data\/instruments\.json carries the CELEX/);
+  assert.ok(!det.report.changes.some((x) => x.celex === '30000R9999'), 'and it is not a change');
+});
+
+test('S6.2 · an object rewritten in the store after acquire fails verify — the workflow\'s «Verify the store, twice» step — before assess runs', async () => {
+  const root = tmp('sched-fault-object-');
+  const { store } = await mockRun(root, 1);
+  assert.equal(verifyStore(store).ok, true);
+  const obj = store.objects()[0];
+  writeFileSync(store.abs(obj), gzipSync(Buffer.from('rewritten')));
+  const v = verifyStore(store);
+  assert.equal(v.ok, false);
+  assert.ok(v.errors.some((e) => e.includes(obj)), 'the error names the object');
+});
+
+/* ---------------------------------------------------------- S6.2 · the evidence branch moved between acquire and record
+   The workflow's own shell step, extracted from the committed file and run with bash against a local bare
+   repository standing in for github.com (url.insteadOf, file protocol only: no request leaves the machine). */
+
+function recordCheckoutStep() {
+  const lines = REAL_WF.split('\n');
+  const at = lines.findIndex((l) => /- name: Check out the evidence branch, outside the working tree/.test(l));
+  assert.ok(at > 0, 'the step exists in the committed workflow');
+  const runAt = lines.findIndex((l, i) => i > at && /^\s+run: \|\s*$/.test(l));
+  const indent = lines[runAt + 1].match(/^\s*/)[0].length;
+  const body = [];
+  for (let i = runAt + 1; i < lines.length && (lines[i].trim() === '' || lines[i].match(/^\s*/)[0].length >= indent); i++) body.push(lines[i].slice(indent));
+  return body.join('\n');
+}
+
+function runCheckoutStep({ remote, evidenceBase }) {
+  const runnerTemp = tmp('sched-runner-');
+  const env = {
+    ...process.env, ...GIT_ENV, RUNNER_TEMP: runnerTemp, GITHUB_REPOSITORY: 'sim/evidence', EVIDENCE_BASE: evidenceBase,
+    GIT_ALLOW_PROTOCOL: 'file', GIT_CONFIG_COUNT: '1', GIT_CONFIG_KEY_0: `url.file://${remote}.insteadOf`, GIT_CONFIG_VALUE_0: 'https://github.com/sim/evidence',
+    GIT_TERMINAL_PROMPT: '0',
+  };
+  try {
+    const out = execFileSync('bash', ['-e', '-c', recordCheckoutStep()], { env, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+    return { code: 0, out };
+  } catch (err) {
+    return { code: err.status, out: `${err.stdout ?? ''}${err.stderr ?? ''}` };
+  }
+}
+
+test('S6.2 · the evidence branch moved between acquire and record: the workflow\'s own step refuses it, and accepts an unmoved one', async () => {
+  const { repo, head } = await evidenceRepo();
+  const remote = tmp('sched-remote-');
+  git(remote, ['init', '-q', '--bare']);
+  git(repo, ['push', '-q', remote, `${EVIDENCE_BRANCH}:refs/heads/${EVIDENCE_BRANCH}`]);
+
+  const same = runCheckoutStep({ remote, evidenceBase: head });
+  assert.equal(same.code, 0, same.out);
+
+  /* someone appends to the branch after acquire started from `head` */
+  const storeDir = tmp('sched-moved-store-');
+  execFileSync('sh', ['-c', `git -C "${repo}" archive HEAD | tar -x -C "${storeDir}"`]);
+  await mockRun(storeDir, 7);
+  const rec = recordRun({ storeDir, repo });
+  assert.ok(rec.committed && rec.guard.ok);
+  git(repo, ['push', '-q', remote, `${EVIDENCE_BRANCH}:refs/heads/${EVIDENCE_BRANCH}`]);
+
+  const moved = runCheckoutStep({ remote, evidenceBase: head });
+  assert.equal(moved.code, 1);
+  assert.match(moved.out, /Evidence branch moved::acquire started from [0-9a-f]{40}, the branch is at [0-9a-f]{40}\. Nothing is recorded\./);
+
+  /* acquire found no branch, and one appeared before record */
+  const appeared = runCheckoutStep({ remote, evidenceBase: 'none' });
+  assert.equal(appeared.code, 1);
+  assert.match(appeared.out, /the branch is at [0-9a-f]{40}/);
+
+  /* no branch at either moment: the step starts an empty one */
+  const empty = tmp('sched-remote-empty-');
+  git(empty, ['init', '-q', '--bare']);
+  assert.equal(runCheckoutStep({ remote: empty, evidenceBase: 'none' }).code, 0);
+});
+
+/* ---------------------------------------------------------- S6.3 · replay */
+
+test('S6.3 · replay: the same run_id twice writes nothing; assess twice on the same store, at the same --as-of, gives the same assessment byte for byte', async () => {
+  const root = tmp('sched-replay-');
+  await mockRun(root, 1);
+  const listing = () => {
+    const out = [];
+    const walk = (d) => { for (const f of readdirSync(d).sort()) { const p = join(d, f); if (statSync(p).isDirectory()) walk(p); else out.push(`${relative(root, p)}:${sha(readFileSync(p))}`); } };
+    walk(root);
+    return out;
+  };
+  const before = listing();
+  await mockRun(root, 1); /* the same seed mints the same run_id */
+  assert.deepEqual(listing(), before, 'a replayed run_id wrote nothing');
+
+  const store = new SnapshotStore({ root });
+  const a = JSON.stringify(await assessOf(store, 60), null, 2);
+  const b = JSON.stringify(await assessOf(store, 60), null, 2);
+  assert.equal(a, b, 'the same tracer seed: byte-identical');
+  /* across two processes the tracer's ids differ: what differs must be the trace id and nothing else */
+  const c = JSON.parse(JSON.stringify(await assessOf(store, 61)));
+  const pa = JSON.parse(a);
+  delete pa.trace_id; delete c.trace_id;
+  assert.deepEqual(c, pa, 'apart from trace_id, a different run of assess says the same');
+  assert.deepEqual(listing(), before, 'assess wrote nothing in the store');
 });
 
 /* ---------------------------------------------------------- the boundaries */
