@@ -38,6 +38,7 @@ own `status` vocabulary; five have no term there and say so.
 | `dates.mjs` | publication / entry into force / application, read and never computed |
 | `locate.mjs` | article, paragraph, page — or the admission that nothing governs the passage |
 | `judge.mjs` | the ordered verdict test, most damaging error checked first |
+| `naming.mjs` | Track M automation S3: whether a relating act's stored text names the act SPARQL relates it to — a comparison of identifiers, never `contradicted` (`docs/MAINTENANCE-ENGINE.md` §3) |
 | `conflict.mjs` | disagreement between authorities, found and never resolved |
 | `doctype.mjs` | the document's own self-description → a `source_type`, or null |
 | `outcome.mjs` | outcome class, protocol word and confidence, all derived |

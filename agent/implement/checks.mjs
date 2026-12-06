@@ -52,6 +52,7 @@ export const AGENT_SUITES = [
   'agent/verifier/selftest.mjs',
   'agent/integrate/selftest.mjs',
   'agent/detector/selftest.mjs',
+  'agent/detector/store/selftest.mjs',
   'agent/depth/selftest.mjs',
   'agent/proposals/data/selftest.mjs',
   'agent/architect/selftest.mjs',

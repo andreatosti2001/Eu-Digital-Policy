@@ -185,6 +185,15 @@ compares are the ones its VerificationRecords name, none of which the store
 holds, so for this detector what follows still holds. Connecting the two is
 S3's (`docs/TRACK-M-AUTOMATION-ARCHITECTURE.md` §F).*
 
+*6 Dec 2026, a dated note (Track M automation S3; `docs/MAINTENANCE-ENGINE.md`):
+«This detector does not read that store» is no longer true of the agent. The same
+agent, `regulatory-change-detector`, now reads it through `StoreDetector`
+(`agent/detector/store/detect.mjs`): the latest `relations-v1` answer per CELEX
+against `data/`, and S2's comparison of each manifestation, through the
+transition table above, unchanged. What this section says remains true of the
+path that starts from a `VerificationRecord` (`detector.mjs`), which still holds
+no bytes and reads no store; the store path is `docs/MAINTENANCE-ENGINE.md` §2.*
+
 So a snapshot here is **the sha256 an earlier retrieval recorded, plus the
 values that retrieval read**. That supports exactly two questions:
 

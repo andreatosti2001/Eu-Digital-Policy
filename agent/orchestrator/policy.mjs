@@ -484,10 +484,19 @@ export function rollbackGate(records = []) {
     if (missing.length) findings.push({ record: idOf(r), why: `the rollback plan is missing ${missing.join(', ')}.`, closes: 'docs/AUTONOMY-POLICY.md §4: a change whose rollback path cannot be stated is not made.' });
     else plans.push({ record: idOf(r), method: rb.method, steps: rb.steps.length, verification: rb.verification, reversible: rb.method !== 'not_reversible' });
   }
+  /* V-3 (docs/FIRST-END-TO-END-AUDIT.md), bounded 6 Dec 2026 in Track M automation S3: a gate
+     handed no proposal examined nothing, and said «0 rollback plan(s), each naming a method…».
+     It still passes — refusing would stop IMPLEMENTATION_REQUEST, whose stages before it are all
+     gates, on every run — but it now says it examined nothing, and `vacuous` carries that to the
+     Orchestrator's trace. The rollback requirement is checked for real by agent/implement/
+     preflight gate 10 (`rollback_available`), before any edit is applied. */
+  const examined = records.filter((r) => r?.proposed_change).length;
   return {
     ok: findings.length === 0,
     findings,
     plans,
+    examined,
+    vacuous: examined === 0,
     bound: 'A stated rollback path is not a demonstrated one. git blame answers nothing in this repository — the pre-SESSION 00 history is 47 bulk uploads with no message that explains a change (AUDIT F-06) — so the only real path back is the agent\'s own branch and its own commits.',
   };
 }

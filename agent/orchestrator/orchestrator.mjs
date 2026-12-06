@@ -379,7 +379,12 @@ export class Orchestrator {
 
     if (stage.gate === 'rollback') {
       const g = rollbackGate(records.map((r) => r.record).filter(Boolean));
-      return { ok: g.ok, why: g.ok ? `${g.plans.length} rollback plan(s), each naming a method, steps and a verification. ${g.bound}` : `${g.findings.length} rollback finding(s).`, refusals: g.findings.map((f) => ({ code: 'rollback', why: `${f.record}: ${f.why}`, closes: f.closes })) };
+      /* V-3, bounded (6 Dec 2026): a gate that examined no proposal says so, rather than
+         reporting «0 rollback plan(s), each naming a method…» as if it had checked them. */
+      const why = !g.ok ? `${g.findings.length} rollback finding(s).`
+        : g.vacuous ? `Examined nothing: none of the ${records.length} record(s) handed to this gate carries a proposed_change, so no rollback plan was checked here. The requirement is enforced by agent/implement/ preflight gate 10 (rollback_available) before any edit is applied — this gate passing is not that check. ${g.bound}`
+          : `${g.plans.length} rollback plan(s), each naming a method, steps and a verification. ${g.bound}`;
+      return { ok: g.ok, vacuous: g.vacuous === true, why, refusals: g.findings.map((f) => ({ code: 'rollback', why: `${f.record}: ${f.why}`, closes: f.closes })) };
     }
 
     if (stage.gate === 'conflict') {

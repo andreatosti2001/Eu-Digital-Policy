@@ -43,11 +43,10 @@
 import { extractArticles } from './extract.mjs';
 import { parseCsv } from '../cellar/sparql.mjs';
 
-export const COMPARISONS = Object.freeze([
-  'no_previous', 'identical', 'metadata_only',
-  'text_changed', 'text_changed_outside_articles', 'text_changed_not_located',
-  'rows_changed',
-]);
+/* 5 Dec 2026, Track M automation S3: the list moved to agent/schemas/types.mjs
+   (SNAPSHOT_COMPARISONS), its one home now that a contract carries a value of it;
+   re-exported here under its old name. */
+export { SNAPSHOT_COMPARISONS as COMPARISONS } from '../schemas/types.mjs';
 
 const base = (prev, cur) => ({
   celex: cur.celex,

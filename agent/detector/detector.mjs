@@ -477,7 +477,7 @@ export class Detector {
    * sentence on a production site about EU law that may now be
    * false, and nothing in this repository will catch it.
    */
-  #impactAssessment(span, { verification, change, map }) {
+  #impactAssessment(span, { derivedFrom, change, map }) {
     const b = this.#builder('ImpactAssessment', span);
 
     b.addEvidence({
@@ -601,7 +601,7 @@ export class Detector {
       'Which of the sentences this change reaches are now false?',
       'A human reading them. No check in this repository reads prose — tools/validate.mjs resolves references and enums and has never read a sentence — so the editorial findings below are the ones that could be QUOTED, never the ones that exist.');
 
-    return this.#ship(span, b.build(), [change.change_id, verification.verification_id]);
+    return this.#ship(span, b.build(), [change.change_id, ...derivedFrom]);
   }
 
   /** A change this detector has no word for. Reported as a gap
@@ -662,7 +662,7 @@ export class Detector {
    * `risk: high` — a sentence on a production site about EU law that
    * may now be false, which nothing in this repository will catch.
    */
-  #mapAndAssess(span, { verification, change }) {
+  #mapAndAssess(span, { derivedFrom, change }) {
     const tool = span.startTool({
       name: 'detector.impact',
       inputs: { change_id: change.change_id, depth: this.impactDepth },
@@ -713,7 +713,7 @@ export class Detector {
         });
       }
 
-      const record = this.#impactAssessment(tool, { verification, change, map });
+      const record = this.#impactAssessment(tool, { derivedFrom, change, map });
       tool.end({ status: 'ok', outputs: { assessment_id: record.assessment_id, factual: map.counts.factual_impacts, editorial: map.counts.editorial_impacts } });
       return record;
     } catch (err) {
@@ -724,6 +724,19 @@ export class Detector {
       this.refused.push({ what: change.change_id, stage: 'impact', reason: err.message });
       return null;
     }
+  }
+
+  /**
+   * The impact of a change detected from the snapshot store (Track M
+   * automation S3, agent/detector/store/), through the same map and the
+   * same ImpactAssessment as a change detected here. `derived_from`
+   * names what the change was built from — snapshot ids — where a
+   * change detected here names its VerificationRecord. 6 Dec 2026: the
+   * only use the two private methods made of the verification was that
+   * id, so they now take the list instead.
+   */
+  assess(parent, change, { derived_from = [] } = {}) {
+    return this.#mapAndAssess(parent, { derivedFrom: [...derived_from], change });
   }
 
   /* ---------------------------------------------------------- the run */
@@ -880,7 +893,7 @@ export class Detector {
              does not take the detection down with it — the detection
              is the finding, and an impact map is a second question
              about it. */
-          const a = this.#mapAndAssess(span, { verification: v, change });
+          const a = this.#mapAndAssess(span, { derivedFrom: [v.verification_id], change });
           if (a) assessments.push(a);
         }
 

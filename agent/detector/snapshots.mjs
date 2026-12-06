@@ -93,6 +93,14 @@ export function byDocument(verifications, docOf) {
  *   this detection compares a document against the corpus rather
  *   than against an earlier reading of itself.
  */
+/** The four fields of the S3 extension, null on a detection built from a
+ *  VerificationRecord: nothing here was read from the snapshot store
+ *  (docs/ROADMAP-v2.md §8, «Track M automation S3: the
+ *  RegulatoryChange.source_snapshot extension»). */
+export const NOT_FROM_THE_STORE = Object.freeze({
+  previous_snapshot_id: null, current_snapshot_id: null, comparison: null, article_changes: null,
+});
+
 export function snapshotFor(verification, { history = [], docOf }) {
   const doc = docOf(verification);
   const current = doc?.checksum ?? null;
@@ -118,6 +126,7 @@ export function snapshotFor(verification, { history = [], docOf }) {
         /* NOT false. Nothing was compared. */
         bytes_changed: null,
         note: 'No earlier retrieval of this document is on record, so whether it changed is not something this run established. The current checksum is carried so a later run can answer the question this one could not.',
+        ...NOT_FROM_THE_STORE,
       },
     };
   }
@@ -136,6 +145,7 @@ export function snapshotFor(verification, { history = [], docOf }) {
       note: comparable
         ? `Compared against ${previous.verification_id}, which read the same address on ${String(previous.checked_at ?? '').slice(0, 10)}. The two retrievals ${previousChecksum === current ? 'hash identically, so the bytes did not change' : 'hash differently, so the document changed'}. This detector reads no stored document body: that says ${previousChecksum === current ? 'the bytes are the same' : 'THAT it changed'} and never where.`
         : `An earlier reading exists (${previous.verification_id}) but ${previousChecksum ? 'this run' : 'it'} recorded no checksum, so the bytes were not compared. That is an absence, not a finding of no change.`,
+      ...NOT_FROM_THE_STORE,
     },
   };
 }

@@ -571,6 +571,11 @@ export const regulatoryChangeFixture = () => envelope('RegulatoryChange', {
     bytes_changed: true,
     /* 5 Dec 2026, Track M S2: «This repository stores no document bodies» became «This detector reads no stored document body»: agent/snapshots/ now keeps Cellar's bytes in a git-ignored store, which the detector does not read (S3). Text only. */
     note: 'The two retrievals hash differently, so the document changed. This detector reads no stored document body, so that says THAT it changed and never where.',
+    /* 5 Dec 2026, Track M S3: the four fields of the approved extension; null on a detection built from a VerificationRecord, as this one is. */
+    previous_snapshot_id: null,
+    current_snapshot_id: null,
+    comparison: null,
+    article_changes: null,
   },
   materiality: 'reader_acts_on_it',
   confidence: 0.6,

@@ -219,6 +219,7 @@ node --test agent/snapshots/selftest.mjs       # Track M S2, the snapshot store 
 node --test agent/verifier/selftest.mjs        # Agent 2
 node --test agent/integrate/selftest.mjs       # the adapter, against the real data/
 node --test agent/detector/selftest.mjs        # Agent 3, against the real data/
+node --test agent/detector/store/selftest.mjs  # Track M S3, the maintenance engine and the LEGAL_CHANGE dispatchers (not activated), against a scripted world
 node --test agent/depth/selftest.mjs           # Agent 4, against the real data/
 node --test agent/proposals/data/selftest.mjs  # Agent 5, against the real data/
 node --test agent/architect/selftest.mjs       # Agent 6, against the real data/ and js/

@@ -395,6 +395,12 @@ Every one names where it was observed.
   property is checked for real by `preflight` gate 10 (`rollback_available`),
   which is why the run is not more dangerous than it looks — and it means the
   Orchestrator's gate is doing no work under a name that says it is.
+  *6 Dec 2026, Track M automation S3 — **bounded, not repaired**: the gate still
+  passes an empty set (refusing would stop `IMPLEMENTATION_REQUEST` on every
+  run), and now returns `examined: 0, vacuous: true`, and the trace reads
+  «Examined nothing … enforced by agent/implement/ preflight gate 10
+  (rollback_available)» instead of the sentence quoted above.
+  `docs/MAINTENANCE-ENGINE.md` §6.*
 - **V-4 · `medium` · The provenance gate has the same empty-set shape.** It is
   not reached on an empty set by any of the ten types today; a type written later
   that put it after only gates would pass it vacuously.
@@ -423,6 +429,12 @@ Every one names where it was observed.
   *downstream*; here it named the upstream agent as the downstream one.
   `epistemicUpgraded()` also stores its prior in a `Map` keyed
   `entity::field`, so which record counts as "prior" depends on iteration order.
+  *6 Dec 2026, Track M automation S3 — **repaired**: both detectors now require
+  the later record's stage to come strictly after the earlier one's, by position
+  in the workflow; `epistemicUpgraded()` keeps every holder and picks the nearest
+  upstream one by position, then by id. The test
+  (`agent/detector/store/selftest.mjs`, «the conflict gate…») fails on the
+  detectors before the repair, measured. `docs/MAINTENANCE-ENGINE.md` §6.*
 - **I-2 · `high` · Sibling records from one dispatch conflict with each other.**
   Leg 2: `editorial` returned an `EditorialProposal` and its `ApprovalRequest`
   in one call, and the conflict gate refused the workflow with `refusal_softened`
@@ -430,6 +442,9 @@ Every one names where it was observed.
   BLOCKING open question … and editorial proposes a change to the same thing"*.
   An agent cannot soften its own refusal in the same breath; the pairing needs a
   stage or a producer exclusion, and has neither.
+  *6 Dec 2026, Track M automation S3 — **repaired** by the same rule as I-1: a
+  record of the same stage is a sibling, not downstream. Same test, failing
+  before the repair. `docs/MAINTENANCE-ENGINE.md` §6.*
 - **I-3 · `medium` · `classLowered()` compares across unrelated targets.** It
   keeps one running `highest` for the whole workflow regardless of what each
   record is about. Leg 3 refused on it: `data-depth`'s `KnowledgeGap` is

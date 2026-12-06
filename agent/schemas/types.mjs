@@ -466,6 +466,23 @@ export const MATERIALITY_LEVELS = ['none', 'metadata_only', 'substantive', 'read
 
 export const MATERIALITY_RANK = { none: 0, metadata_only: 1, substantive: 2, reader_acts_on_it: 3 };
 
+/* ---------------------------------------------------------- snapshot comparisons
+
+   Track M automation S3 (5 Dec 2026): the outcomes of S2's diff
+   (agent/snapshots/diff.mjs, docs/SNAPSHOT-STORE.md §5), moved here
+   when RegulatoryChange.source_snapshot began to carry one
+   (docs/ROADMAP-v2.md §8, «Track M automation S3: the
+   RegulatoryChange.source_snapshot extension»). One home: the diff
+   re-exports this list as COMPARISONS rather than keeping its own. */
+export const SNAPSHOT_COMPARISONS = Object.freeze([
+  'no_previous', 'identical', 'metadata_only',
+  'text_changed', 'text_changed_outside_articles', 'text_changed_not_located',
+  'rows_changed',
+]);
+
+/** What one Article did between two snapshots (agent/snapshots/diff.mjs articleChanges). */
+export const ARTICLE_CHANGES = Object.freeze(['added', 'removed', 'text_changed']);
+
 /* ---------------------------------------------------------- data depth
 
    SESSION 11's brief names thirteen things that can be missing from
