@@ -11,6 +11,9 @@ document points to it and records what was measured.
 
 **It has never run on GitHub.** Everything below was measured in this session's container, on the scripted world of `.invalid` hosts and
 on temporary repositories. The YAML is read by this repository's own reader (`agent/release/workflows.mjs`), not by GitHub's parser.
+*(6 Dec 2026, Track M automation S6: no longer true. It ran on GitHub for the first time that day — run `47700321870`, `mode: live`,
+every switched-on stage passing, `record` skipped by its `if: false`, `propose` off — and GitHub's parser accepted the file.
+`docs/MAINTENANCE-FIRST-RUN-2026-12-06.md`.)*
 
 ## 1 · What it is made of
 
@@ -112,7 +115,9 @@ declaring `Proposal:` and no `Approval:`, refused by C7 («no Approval trailer»
 
 ## 8 · The suite
 
-`node --test agent/maintenance/schedule/selftest.mjs` — 13 tests, no network, about 15 s. The guard accepts a first commit and an appended
+`node --test agent/maintenance/schedule/selftest.mjs` — 13 tests, no network, about 15 s. *(6 Dec 2026, Track M automation S6: 18 tests,
+about 22 s — five added for the faults carried end to end, the evidence branch moved between `acquire` and `record`, and replay;
+`docs/MAINTENANCE-FIRST-RUN-2026-12-06.md` §3–§4.)* The guard accepts a first commit and an appended
 run and refuses an object rewritten, deleted, or misnamed, a run rewritten, a history line changed, a history cut, a partial line, six
 paths outside the layout and a link; `record` commits and a reachable remote holds no ref; the real workflow passes M0–M12 and the release
 reader still passes; each of M1–M12 fails on a planted variant, and an unreadable file fails M0; `propose` off for `undefined`, `null`, `''`,
@@ -135,5 +140,6 @@ retire the Scout's cron. **No byte of a stored text has left a container.**
 2. **SA-0** — the condition for the schedule proposed in §3; reconsidered after S6, by the author's row.
 3. **The variable** — whether and when `propose` is switched on, dry.
 4. **S6** (`docs/prompts/v2-track-m-automation-s6.md`, not yet run): the first real dispatch, observe-only, and what it measures.
+   *(6 Dec 2026: run; `docs/MAINTENANCE-FIRST-RUN-2026-12-06.md`. Items 1–3 stay the author's, unchanged by it.)*
 5. Unchanged from S4: SA-2, C-2, C-3, C-6 (`docs/MAINTENANCE-PIPELINE.md` §10); `qa.yml` running the new suites (`docs/CELLAR-CONNECTOR.md`
    §11).
