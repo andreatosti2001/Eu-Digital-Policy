@@ -29,7 +29,8 @@
 
    WHAT IT DOES NOT DO. It signs nothing and reads no key: a decision
    is handed in, already written. It does not push, merge, or open a
-   pull request (S5). It does not make a check pass: the checks the
+   pull request (S5; 6 Dec 2026: S5's propose bundles a preview and
+   pushes nothing — docs/REGULATORY-MAINTENANCE-WORKFLOW.md). It does not make a check pass: the checks the
    edge fails by design (plan.mjs EXPECTED_FAILURES) are reported as
    failing on both branches, and any other difference from the base is
    a finding.

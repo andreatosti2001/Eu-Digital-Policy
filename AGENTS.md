@@ -221,6 +221,7 @@ node --test agent/integrate/selftest.mjs       # the adapter, against the real d
 node --test agent/detector/selftest.mjs        # Agent 3, against the real data/
 node --test agent/detector/store/selftest.mjs  # Track M S3, the maintenance engine and the LEGAL_CHANGE dispatchers (not activated), against a scripted world
 node --test agent/maintenance/selftest.mjs     # Track M S4, a confirmed detection to a human_only operation, applied in a temporary clone only
+node --test agent/maintenance/schedule/selftest.mjs  # Track M S5, the evidence guard, the scheduled workflow checked, propose dry, a simulated dispatch
 node --test agent/depth/selftest.mjs           # Agent 4, against the real data/
 node --test agent/proposals/data/selftest.mjs  # Agent 5, against the real data/
 node --test agent/architect/selftest.mjs       # Agent 6, against the real data/ and js/

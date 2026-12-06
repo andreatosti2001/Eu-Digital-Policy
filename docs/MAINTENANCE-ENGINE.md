@@ -97,7 +97,7 @@ live»); readiness, R3 and `agent/production/` are unchanged.
 
 `cellar-connector` is in the capability register (`agent/orchestrator/capabilities.mjs`; `docs/CELLAR-CONNECTOR.md` §11, point 5):
 role Scout, produces `DocumentSnapshot` and `DataGap`, consumes nothing, **`dispatchable: false`** — no stage of the ten workflow types
-names it, and scheduling it is S5's. The snapshot store is not an agent and is not entered.
+names it, and scheduling it is S5's. *(6 Dec 2026, Track M automation S5: the workflow runs the connector through `agent/snapshots/cli.mjs acquire`, not through the Orchestrator; the register is unchanged, `docs/REGULATORY-MAINTENANCE-WORKFLOW.md`.)* The snapshot store is not an agent and is not entered.
 
 ## 6 · V-3, I-1, I-2 (`docs/FIRST-END-TO-END-AUDIT.md`)
 
@@ -189,4 +189,4 @@ nothing else, and `agent/orchestrator/dispatchers.mjs` not created; fixtures; `d
 5. **C-2, C-4, C-5, C-6**: whether each is a gap of the engine to close or a bound to keep.
    *(6 Dec 2026, Track M automation S4: items 4 and 5 are answered, each with its outcome, in `docs/MAINTENANCE-PIPELINE.md` §8; what
    remains the author's is listed in its §10.)*
-6. Unchanged from S2: the five open points of `docs/SNAPSHOT-STORE.md` §8, before S5 pushes anything.
+6. Unchanged from S2: the five open points of `docs/SNAPSHOT-STORE.md` §8, before S5 pushes anything. *(6 Dec 2026, Track M automation S5: left undecided; S5 pushes nothing, `docs/REGULATORY-MAINTENANCE-WORKFLOW.md` §10.)*

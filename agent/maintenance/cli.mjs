@@ -15,6 +15,11 @@
    There is no verb that plans, previews or decides from the command
    line: agent/maintenance/plan.mjs and preview.mjs are run by their
    suite only, until S5 schedules anything and the author activates it.
+   (6 Dec 2026, Track M automation S5: plan.mjs is also run by
+   agent/maintenance/schedule/assess.mjs — composed, never applied — and
+   preview.mjs by schedule/propose.mjs, which is off unless the owner
+   sets a variable, and builds bundles in a temporary clone even then.
+   This file still has no such verb. docs/REGULATORY-MAINTENANCE-WORKFLOW.md.)
    ============================================================ */
 
 import { writeFileSync } from 'node:fs';

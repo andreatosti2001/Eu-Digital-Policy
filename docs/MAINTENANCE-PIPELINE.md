@@ -100,7 +100,7 @@ only if the author wants acquisition enforced as a grant rather than stated in a
 `agent/policy/categories.mjs`, and `agent/policy/governance.mjs`, which a person writes); 12 (`docs/AGENT-ROLES.md`, acquisition in the
 Scout's role); 13 (`docs/DATA-GOVERNANCE.md` §5, the evidence branch as a home); 16 (`docs/PRODUCTION-OPERATING-MODE.md`,
 `agent/production/readiness.mjs`); 17 (`docs/ORCHESTRATOR.md` §12, for the preview pull requests a dispatcher would open); 18
-(`docs/DEPLOYMENT.md`, `agent/release/` C8, commits attributed to the pipeline); 19 (the suite list, mechanically, when S5 adds one); 20
+(`docs/DEPLOYMENT.md`, `agent/release/` C8, commits attributed to the pipeline); 19 (the suite list, mechanically, when S5 adds one *(6 Dec 2026, Track M automation S5: added, `agent/maintenance/schedule/selftest.mjs`, R6 31)*); 20
 (the reading of «no third-party requests» as a rule about the published site). Item 15 (`docs/DOCUMENTATION-ARCHITECTURE.md` §4) was
 amended in this session by the author's row. Items 8–11 and 14 are not SA-0's.
 
@@ -157,5 +157,6 @@ counted by `agent/implement/selftest.mjs` R6 (30).
 1. **SA-0 and SA-2** (§6, §7): adopting either is a §8 row and, for SA-2, a person writing `agent/policy/` and the texts §7 names.
 2. **C-2, C-3, C-6**: the recommendations of §8.
 3. **Scheduling, the evidence branch, pushing the store, opening a preview pull request**: S5, as the architecture orders them.
+   *(6 Dec 2026, Track M automation S5: the workflow is written with `workflow_dispatch` only — SA-0 not adopted; the evidence branch's guard is written and `record` is disabled in code; nothing of the store is pushed; `propose` builds previews as git bundles and opens no pull request. `docs/REGULATORY-MAINTENANCE-WORKFLOW.md`.)*
 4. Unchanged from S3: the dispatchers' activation, the kind for an Article's text changing, the «based on» query
    (`docs/MAINTENANCE-ENGINE.md` §10).
