@@ -109,7 +109,12 @@ way after `RegulatoryChange.source_snapshot` gained four fields and three rules
 (the extension the author approved with `comparison`, `docs/ROADMAP-v2.md` §8,
 «Track M automation S3: the `RegulatoryChange.source_snapshot` extension»):
 **451 top-level fields — 1,487 nested — 113 forbidden fields and 180 rules.** The
-S1 figure above was right for its tree and is kept as written.*
+S1 figure above was right for its tree and is kept as written.* *6 Dec 2026, Track
+M automation S4, recomputed the same way after `DataProposal` gained the operation
+kind `create_relationship` and four rules for it (`docs/ROADMAP-v2.md` §8, «Track
+M automation S4: the operation kind of a machine-composed edge»): **451 top-level
+fields — 1,487 nested — 113 forbidden fields and 184 rules.** The S3 figure above
+was right for its tree and is kept as written.*
 
 **Amended in SESSION 05**, when the first real agent met them. `SourceCandidate`
 gained `authority_class`, `duplicate_candidate_ids` and `confidence`; `DataGap`
@@ -185,6 +190,14 @@ record kind `taxonomy_term`, the dimension must be one the file actually carries
 (read from the file, not listed in the contract), and `autonomy_class` is
 **forced** to `human_only` rather than checked against what the proposing agent
 claimed. Reasoning: `docs/GAP-PROPOSALS.md` §4.
+
+**And by one more on 6 Dec 2026, in Track M automation S4.** `create_relationship`:
+a new edge in `data/instruments.json` `relationships[]`, composed by
+`agent/maintenance/plan.mjs` from a relation the naming check confirmed. Four
+rules, on the SESSION 12 pattern: the dataset must be `data/instruments.json`, the
+record kind `relationship`, `autonomy_class` is **forced** to `human_only`, and the
+change is substantive. No twentieth contract. Reasoning:
+`docs/MAINTENANCE-PIPELINE.md` §1.
 
 `CONTRACT_SCHEMA_VERSION` was **not** bumped, following the precedent SESSION 05
 and SESSION 07 both set and recorded: the constant is global across every
