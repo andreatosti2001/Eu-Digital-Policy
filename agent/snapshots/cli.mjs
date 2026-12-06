@@ -12,7 +12,9 @@
    --root DIR chooses the store. By default a live run's store is
    agent/records/snapshots/ and a mock run's agent/records/snapshots-mock/,
    both inside agent/records/, which .gitignore excludes: nothing here
-   is committed, and nothing here is pushed (pushing is S5's). The
+   is committed, and nothing here is pushed (pushing is S5's; 6 Dec
+   2026: S5's record job is disabled while the reuse terms are
+   undecided — docs/REGULATORY-MAINTENANCE-WORKFLOW.md). The
    other commands read the live store unless --mock or --root says
    otherwise.
 

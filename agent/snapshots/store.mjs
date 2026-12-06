@@ -23,6 +23,8 @@
    THE ROOT IS LOCAL AND GIT-IGNORED. By default it is
    agent/records/snapshots/, inside agent/records/, which .gitignore
    already excludes. Pushing it anywhere is S5's, behind a guard, and
+   (6 Dec 2026: the guard is agent/maintenance/schedule/evidence-guard.mjs;
+   nothing is pushed while the reuse terms are undecided)
    behind the reuse terms the S2 document records. This module has no
    network code and no path outside its root.
 

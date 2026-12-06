@@ -29,7 +29,7 @@ node --test agent/snapshots/selftest.mjs                          # the suite; n
 
 `--root DIR` chooses another store. `verify`, `history` and `diff` read the live store unless `--mock` or `--root` says otherwise. Both
 default stores are inside `agent/records/`, which `.gitignore` already excludes: **nothing in a store is committed, and nothing is pushed**
-— pushing the store to an evidence branch is S5's, behind a guard, and behind the reuse terms of §8.
+— pushing the store to an evidence branch is S5's, behind a guard, and behind the reuse terms of §8. *(6 Dec 2026, Track M automation S5: the guard is written, `agent/maintenance/schedule/evidence-guard.mjs`; the job that would push is disabled in the workflow's code, because the author left the five points of §8 undecided (`docs/ROADMAP-v2.md` §8, «Track M automation S5: the five reuse points …»). Nothing has been pushed. `docs/REGULATORY-MAINTENANCE-WORKFLOW.md`.)*
 
 **`acquire` also writes the run's contract records to `agent/records/<trace_id>.jsonl`**, as `agent/cellar/cli.mjs` does without
 `--dry`. A working tree holding any record there refutes the governance anchor P-07 (`node agent/proposals/governance/cli.mjs check`:
@@ -245,13 +245,13 @@ The extractor found `eli`, 99 Article blocks, in that manifestation — a count 
 - **That `identical` means unchanged law.** It means the endpoint returned the same bytes for the same request. An act that amends this one
   without the endpoint saying so is not in these bytes (the architecture's §H).
 - **That the legacy path cuts Articles where a reader would.** It cuts at headings; the last Article holds the rest of the body.
-- **That the store is durable.** It is a local, git-ignored directory; a fresh container has none. Durability is S5's.
+- **That the store is durable.** It is a local, git-ignored directory; a fresh container has none. Durability is S5's. *(6 Dec 2026, Track M automation S5: still not durable — `record` is disabled until the reuse points are decided; `docs/REGULATORY-MAINTENANCE-WORKFLOW.md` §3.)*
 - **That the reuse terms permit pushing it** (§8).
 - **That a working tree after `acquire` passes the governance check**: it does not, while the run's records stay in `agent/records/` (§1).
 
 ## 12 · Left for the author, named and not done
 
-1. **The five open points of §8**, before S5 pushes anything.
+1. **The five open points of §8**, before S5 pushes anything. *(6 Dec 2026, Track M automation S5: left undecided by the author; S5 pushes nothing, and they are now the condition for enabling `record`, `docs/REGULATORY-MAINTENANCE-WORKFLOW.md` §3, §10.)*
 2. **`qa.yml`**: whether CI runs this suite, as for S1's (`docs/CELLAR-CONNECTOR.md` §11).
 3. **The `RegulatoryChange.source_snapshot` extension**: deferred to S3 (§8 of the roadmap), with the diff of §5 as its input.
    *(6 Dec 2026: approved in S3 with `comparison` as a fourth field; §8, «Track M automation S3: the

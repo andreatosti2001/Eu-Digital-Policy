@@ -765,9 +765,15 @@ test('R6 · this suite is in the list the agent runs for a change under agent/ o
      first code that turns a confirmed detection into an operation on data/ and applies it — in a
      temporary clone, the preview refused by C7 and the decided change accepted. An applier of
      operations on the legal record with nothing testing its refusals would be a gate on nothing; it
-     is 30. */
-  assert.equal(AGENT_SUITES.length, 30,
-    'twelve suites before SESSION 18, plus browser, implement (18/19), health (20), the orchestrator (22), the policy (23), the verification gate (23.5), the simulation harness (24), the limited-autonomy runner (26), the continuous improvement loop (27), the governance proposals (28), the production operating mode (29), the validators\' own suite (30), the release chain (4 Nov 2026), the documentation check (D3, 26 Nov 2026), the Cellar connector (Track M S1, 5 Dec 2026), the snapshot store (Track M S2, 5 Dec 2026), the maintenance engine (Track M S3, 6 Dec 2026) and the maintenance pipeline (Track M S4, 6 Dec 2026)');
+     is 30.
+     Track M automation S5 (6 Dec 2026) adds agent/maintenance/schedule/selftest.mjs, WITH its modules:
+     the guard every write to evidence/cellar passes, and the check that the scheduled workflow does
+     not publish, writes no main and reads no key. A guard nothing tests is a guard on nothing; it is
+     31. */
+  assert.equal(AGENT_SUITES.length, 31,
+    'twelve suites before SESSION 18, plus browser, implement (18/19), health (20), the orchestrator (22), the policy (23), the verification gate (23.5), the simulation harness (24), the limited-autonomy runner (26), the continuous improvement loop (27), the governance proposals (28), the production operating mode (29), the validators\' own suite (30), the release chain (4 Nov 2026), the documentation check (D3, 26 Nov 2026), the Cellar connector (Track M S1, 5 Dec 2026), the snapshot store (Track M S2, 5 Dec 2026), the maintenance engine (Track M S3, 6 Dec 2026), the maintenance pipeline (Track M S4, 6 Dec 2026) and the scheduled execution (Track M S5, 6 Dec 2026)');
+  assert.ok(AGENT_SUITES.includes('agent/maintenance/schedule/selftest.mjs'),
+    'the evidence guard and the workflow check are what stand between a scheduled run and a push; a change to either must run the suite that tests their refusals');
   assert.ok(AGENT_SUITES.includes('agent/maintenance/selftest.mjs'),
     'the maintenance pipeline composes and applies operations on data/ (in a temporary clone); a change to it must run the suite that tests its refusals');
   assert.ok(AGENT_SUITES.includes('agent/detector/store/selftest.mjs'),

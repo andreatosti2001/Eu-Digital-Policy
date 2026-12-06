@@ -1,0 +1,380 @@
+# ============================================================
+# Regulatory maintenance — acquire, assess, (record), (propose)
+#
+# OPERATING MODE:  OBSERVE BY DEFAULT. NOTHING REACHES main.
+#
+# Track M automation S5 (docs/prompts/v2-track-m-automation-s5.md;
+# docs/REGULATORY-MAINTENANCE-WORKFLOW.md; architecture
+# docs/TRACK-M-AUTOMATION-ARCHITECTURE.md §C.6, §C.7). Written on the
+# author's row «Track M automation S5: the workflow file under
+# .github/» (docs/ROADMAP-v2.md §8, 6 Dec 2026).
+#
+# WHAT IS SWITCHED OFF, AND WHAT WOULD SWITCH IT ON
+#   · no schedule: SA-0 is NOT adopted (§8, «Track M automation S5:
+#     SA-0»). The weekly schedule is a proposal in the document, not a
+#     trigger here. Only a person starts this workflow.
+#   · `record` is DISABLED IN CODE (`if: false`): the five reuse points
+#     of docs/SNAPSHOT-STORE.md §8 are undecided (§8, «Track M
+#     automation S5: the five reuse points …»). Enabling it is a commit
+#     that cites the §8 row deciding them; no variable enables it.
+#   · `propose` runs only when the repository variable
+#     REGULATORY_MAINTENANCE_PROPOSE is exactly `on`, which only the
+#     owner sets and nobody has set — and even then it is DRY: it holds
+#     contents:read, builds the preview commit in a temporary clone and
+#     uploads it as a git bundle. It pushes nothing and opens no pull
+#     request (§8, the same row: «propose dry»).
+#
+# THE JOB SPLIT IS A PERMISSION BOUNDARY, as in source-scout.yml.
+# `acquire` is the only job that makes a request beyond github.com, and
+# it holds contents:read and no credential in .git/config. Its host is
+# fixed in the code it runs (agent/cellar/acquire.mjs LIVE_OPTIONS:
+# publications.europa.eu, a redirect off it refused). `assess` makes no
+# request. `record`, the only job that could write, writes only
+# evidence/cellar, after agent/maintenance/schedule/evidence-guard.mjs.
+# No job holds a reviewer's Ed25519 key, so no job can produce a human
+# decision; no job reads a secret.
+#
+# This workflow does not publish: .github/workflows/pages.yml is the
+# only publisher (`node agent/release/cli.mjs workflows`).
+# ============================================================
+
+name: Regulatory maintenance
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'live = the Publications Office (publications.europa.eu only). mock = the scripted world on .invalid hosts, to test the workflow itself.'
+        type: choice
+        options: [mock, live]
+        default: mock
+
+permissions:
+  contents: read
+
+concurrency:
+  group: regulatory-maintenance
+  cancel-in-progress: false
+
+env:
+  # Attacker-controllable on a public repository. Bound to env vars and
+  # read as "$VAR" in run: blocks — never interpolated into a shell
+  # command where a crafted value would be executed.
+  MAINT_MODE: ${{ inputs.mode || 'mock' }}
+
+jobs:
+  # ----------------------------------------------------------
+  # 1. ACQUIRE — network in (one host), no write permission
+  # ----------------------------------------------------------
+  acquire:
+    name: Acquire (publications.europa.eu only)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+
+    # A fork running this on a schedule would poll the Publications
+    # Office on the author's behalf. There is no schedule today (SA-0 is
+    # not adopted); the guard is here so that adding one cannot forget it.
+    if: github.event_name != 'schedule' || github.repository == 'andreatosti2001/Eu-Digital-Policy'
+
+    outputs:
+      evidence_base: ${{ steps.start.outputs.evidence_base }}
+
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+
+      - name: Test the connector, the store, the engine, the pipeline and this workflow's own modules
+        run: |
+          node --test agent/schemas/selftest.mjs
+          node --test agent/cellar/selftest.mjs
+          node --test agent/snapshots/selftest.mjs
+          node --test agent/detector/store/selftest.mjs
+          node --test agent/maintenance/selftest.mjs
+          node --test agent/maintenance/schedule/selftest.mjs
+
+      - name: Check the contracts are satisfiable
+        run: node agent/schemas/cli.mjs check
+
+      # The store starts as a copy of evidence/cellar, read without a
+      # credential, so a check's previous_sha256 is the last one recorded.
+      # While the reuse terms are undecided the branch does not exist and
+      # every comparison of the run is no_previous.
+      - name: Start the store from the evidence branch, read-only
+        id: start
+        run: |
+          STORE="$RUNNER_TEMP/store"
+          mkdir -p "$STORE"
+          if git fetch --no-tags --depth=1 origin '+refs/heads/evidence/cellar:refs/remotes/origin/evidence/cellar' 2>/dev/null; then
+            git archive refs/remotes/origin/evidence/cellar | tar -x -C "$STORE"
+            echo "evidence_base=$(git rev-parse refs/remotes/origin/evidence/cellar)" >> "$GITHUB_OUTPUT"
+            echo "started from evidence/cellar $(git rev-parse refs/remotes/origin/evidence/cellar)"
+          else
+            echo "evidence_base=none" >> "$GITHUB_OUTPUT"
+            echo "::notice title=No evidence branch::evidence/cellar does not exist: the reuse terms are undecided (docs/ROADMAP-v2.md §8). Every comparison of this run is no_previous."
+          fi
+
+      - name: Confirm the working tree is clean before the run
+        run: |
+          if [ -n "$(git status --porcelain)" ]; then
+            echo "::error title=Dirty tree::The checkout was not clean before the run."
+            git status --porcelain
+            exit 1
+          fi
+          echo "clean"
+
+      - name: Acquire
+        run: |
+          STORE="$RUNNER_TEMP/store"
+          if [ "$MAINT_MODE" = "live" ]; then
+            node agent/snapshots/cli.mjs acquire --live --all --root "$STORE"
+          else
+            node agent/snapshots/cli.mjs acquire --mock --all --root "$STORE"
+          fi
+
+      - name: Verify the store, twice
+        run: node agent/snapshots/cli.mjs verify --twice --root "$RUNNER_TEMP/store"
+
+      # The run writes its records and its trace under git-ignored
+      # directories and its store under $RUNNER_TEMP. Anything else in
+      # the tracked tree is a write nobody allowed.
+      - name: Enforce the write boundary
+        run: |
+          if [ -n "$(git status --porcelain)" ]; then
+            echo "::error title=Write boundary::The run changed the tracked tree."
+            git status --porcelain
+            exit 1
+          fi
+          echo "the tracked tree is unchanged"
+
+      - name: Store the snapshot store
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: regulatory-store
+          path: ${{ runner.temp }}/store
+          if-no-files-found: warn
+          retention-days: 90
+
+      - name: Store the contract records
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: regulatory-acquire-records
+          path: agent/records/*.jsonl
+          if-no-files-found: warn
+          retention-days: 90
+
+      - name: Store the observability trace
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: regulatory-acquire-trace
+          path: agent/observability/runs/*.jsonl
+          if-no-files-found: warn
+          retention-days: 90
+
+  # ----------------------------------------------------------
+  # 2. ASSESS — no network, no write permission
+  # ----------------------------------------------------------
+  assess:
+    name: Assess (no network)
+    needs: acquire
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+
+      - name: Download the snapshot store
+        uses: actions/download-artifact@v8
+        with:
+          name: regulatory-store
+          path: ${{ runner.temp }}/store
+
+      - name: Detect, check, plan (composed, not applied), monitor
+        run: |
+          SIM=""
+          if [ "$MAINT_MODE" != "live" ]; then SIM="--simulated"; fi
+          node agent/maintenance/schedule/assess.mjs --root "$RUNNER_TEMP/store" --out "$RUNNER_TEMP/assessment" --as-of "$(date -u +%F)" $SIM
+          cat "$RUNNER_TEMP/assessment/summary.md" >> "$GITHUB_STEP_SUMMARY"
+          CHANGES="$(node -e "console.log(JSON.parse(require('fs').readFileSync(process.argv[1],'utf8')).counts.changes)" "$RUNNER_TEMP/assessment/assessment.json")"
+          if [ "$CHANGES" != "0" ]; then
+            echo "::warning title=Regulatory change::${CHANGES} relation(s) the corpus does not record. Nothing was applied; see the assessment artifact."
+          fi
+
+      - name: Enforce the write boundary
+        run: |
+          if [ -n "$(git status --porcelain)" ]; then
+            echo "::error title=Write boundary::The assessment changed the tracked tree."
+            git status --porcelain
+            exit 1
+          fi
+          echo "the tracked tree is unchanged"
+
+      - name: Store the assessment
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: regulatory-assessment
+          path: ${{ runner.temp }}/assessment
+          if-no-files-found: warn
+          retention-days: 90
+
+      - name: Store the contract records
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: regulatory-assess-records
+          path: agent/records/*.jsonl
+          if-no-files-found: warn
+          retention-days: 90
+
+      - name: Store the observability trace
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: regulatory-assess-trace
+          path: agent/observability/runs/*.jsonl
+          if-no-files-found: warn
+          retention-days: 90
+
+  # ----------------------------------------------------------
+  # 3. RECORD — DISABLED IN CODE until a §8 row decides the five
+  #    reuse points of docs/SNAPSHOT-STORE.md §8. evidence/cellar only.
+  # ----------------------------------------------------------
+  record:
+    name: Record on evidence/cellar (disabled — the reuse terms are undecided)
+    needs: [acquire, assess]
+    if: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+
+      - name: Download the snapshot store
+        uses: actions/download-artifact@v8
+        with:
+          name: regulatory-store
+          path: ${{ runner.temp }}/store
+
+      # The branch the acquire job started from must still be the
+      # branch's head: a store that began from another head would not
+      # be an append to this one, and the guard would refuse it anyway.
+      - name: Check out the evidence branch, outside the working tree
+        env:
+          EVIDENCE_BASE: ${{ needs.acquire.outputs.evidence_base }}
+        run: |
+          EVID="$RUNNER_TEMP/evidence"
+          if git clone -q --single-branch --branch evidence/cellar "https://github.com/${GITHUB_REPOSITORY}" "$EVID" 2>/dev/null; then
+            HEAD_NOW="$(git -C "$EVID" rev-parse HEAD)"
+          else
+            git init -q -b evidence/cellar "$EVID"
+            HEAD_NOW="none"
+          fi
+          if [ "$HEAD_NOW" != "$EVIDENCE_BASE" ]; then
+            echo "::error title=Evidence branch moved::acquire started from ${EVIDENCE_BASE}, the branch is at ${HEAD_NOW}. Nothing is recorded."
+            exit 1
+          fi
+
+      - name: Copy, commit and guard (no push)
+        run: node agent/maintenance/schedule/record.mjs --store "$RUNNER_TEMP/store" --repo "$RUNNER_TEMP/evidence"
+
+      - name: Push to evidence/cellar, and nowhere else
+        env:
+          PUSH_TOKEN: ${{ github.token }}
+        run: |
+          AUTH="$(printf 'x-access-token:%s' "$PUSH_TOKEN" | base64 -w0)"
+          git -C "$RUNNER_TEMP/evidence" -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $AUTH" \
+            push "https://github.com/${GITHUB_REPOSITORY}" HEAD:refs/heads/evidence/cellar
+
+  # ----------------------------------------------------------
+  # 4. PROPOSE — off unless the owner sets the variable; dry when on
+  # ----------------------------------------------------------
+  propose:
+    name: Propose, dry (off unless the owner switches it on)
+    needs: [acquire, assess]
+    if: ${{ !cancelled() && needs.assess.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    env:
+      PROPOSE_SWITCH: ${{ vars.REGULATORY_MAINTENANCE_PROPOSE }}
+
+    steps:
+      - name: Read the owner's switch
+        id: switch
+        run: |
+          if [ "$PROPOSE_SWITCH" = "on" ]; then
+            echo "on=true" >> "$GITHUB_OUTPUT"
+            echo "propose is switched on by the repository variable: previews are built and bundled, nothing is pushed."
+          else
+            echo "on=false" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Propose switched off::The repository variable REGULATORY_MAINTENANCE_PROPOSE is not «on». Nothing was cloned, applied, committed or proposed."
+            echo "### propose: switched off — nothing was cloned, applied, committed or proposed" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Check out the repository
+        if: steps.switch.outputs.on == 'true'
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Node
+        if: steps.switch.outputs.on == 'true'
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+
+      - name: Download the snapshot store
+        if: steps.switch.outputs.on == 'true'
+        uses: actions/download-artifact@v8
+        with:
+          name: regulatory-store
+          path: ${{ runner.temp }}/store
+
+      - name: Build each preview in a temporary clone, and bundle it
+        if: steps.switch.outputs.on == 'true'
+        run: |
+          SIM=""
+          if [ "$MAINT_MODE" != "live" ]; then SIM="--simulated"; fi
+          node agent/maintenance/schedule/propose.mjs --switch "$PROPOSE_SWITCH" --root "$RUNNER_TEMP/store" --out "$RUNNER_TEMP/previews" --as-of "$(date -u +%F)" $SIM
+
+      - name: Store the previews
+        if: steps.switch.outputs.on == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: regulatory-previews
+          path: ${{ runner.temp }}/previews
+          if-no-files-found: warn
+          retention-days: 90
