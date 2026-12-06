@@ -188,7 +188,7 @@ nothing, and the history that would make them comparable is S2's.
   reported in rows, not added to it.
 - **That the two queries ask everything P-09 asks.** Entry into force, the languages of every expression and proposals to amend are not
   among them (§5).
-- **That Cellar answers from GitHub Actions.** Measured here from one container; the scheduled run is S5's. *(6 Dec 2026, Track M automation S5: the workflow is written and has never run on GitHub; its first real dispatch is S6's, `docs/REGULATORY-MAINTENANCE-WORKFLOW.md`.)*
+- **That Cellar answers from GitHub Actions.** Measured here from one container; the scheduled run is S5's. *(6 Dec 2026, Track M automation S5: the workflow is written and has never run on GitHub; its first real dispatch is S6's, `docs/REGULATORY-MAINTENANCE-WORKFLOW.md`.)* *(6 Dec 2026, Track M automation S6: measured — it does; run `47700321870` retrieved the same 42 CELEX as this session's container, 126 of 126 checks with the same SHA-256. `docs/MAINTENANCE-FIRST-RUN-2026-12-06.md` §2.)*
 - **That the resolver's choice of `DOC_1` is right for every act.** It is the recorded practice for a 300; an act whose body is not
   `DOC_1` would be recorded as its `DOC_1`. The snapshot says a 300 was followed and names what else was listed.
 
