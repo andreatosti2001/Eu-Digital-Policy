@@ -1,0 +1,70 @@
+SA-2 · a machine-confirmed «no change» — A DRAFT FOR THE AUTHOR, NOT ADOPTED
+(Track M automation S4, S4.4; docs/TRACK-M-AUTOMATION-ARCHITECTURE.md §E.2;
+the text and the §E.3 items it would amend: docs/MAINTENANCE-PIPELINE.md §7)
+
+This patch is applied by agent/maintenance/selftest.mjs in a temporary clone
+only. agent/policy/ is on NEVER_AUTOMATIC_PATHS: a person writes it, after the
+author's §8 row; nothing in this repository applies the patch to the tree.
+
+What it does, in the clone: data/applicability.json becomes an eligible path
+for ONE grantable field, machine_check; `attestation` joins last_verified on
+NEVER_AUTOMATIC_FIELDS; the category machine_check_record exists, automatable.
+What it does not do: redefine RULE_STALE (tools/freshness.mjs), write any
+field, choose an interval, or touch the two suites that pin five automatable
+categories (agent/policy/selftest.mjs test 25, agent/autonomy/selftest.mjs
+test 32), which fail on the patched tree by design: a sixth category is a
+governance change, and they say so.
+
+diff --git a/agent/policy/categories.mjs b/agent/policy/categories.mjs
+index 2a69ac3..18158a5 100644
+--- a/agent/policy/categories.mjs
++++ b/agent/policy/categories.mjs
+@@ -104,6 +104,14 @@ export const ACTION_CATEGORIES = {
+     human_review: null,
+     automatable: true,
+   },
++  /* SA-2 DRAFT (agent/maintenance/drafts/sa-2.patch), NOT ADOPTED:
++     the category docs/TRACK-M-AUTOMATION-ARCHITECTURE.md §E.3 item 6 names. */
++  machine_check_record: {
++    what: 'recording, in a field separate from the human reading, that a machine compared the normalised text of the Articles a rule cites with a stored snapshot and found it identical, and found no relation the data does not record — with the snapshot ids and hashes compared.',
++    costs: 'a reader taking a machine comparison for a reading. That is why it has its own field, why last_verified and attestation stay never-automatic, and why it closes nothing unless the author redefines RULE_STALE.',
++    human_review: null,
++    automatable: true,
++  },
+ 
+   /* ---- everything protocol §19 reserves to a human ---- */
+   legal_interpretation: {
+diff --git a/agent/policy/governance.mjs b/agent/policy/governance.mjs
+index bb8aaa0..353eb48 100644
+--- a/agent/policy/governance.mjs
++++ b/agent/policy/governance.mjs
+@@ -118,6 +118,10 @@ export const GRANT_ACTIONS = ['enable', 'revoke'];
+ export const AUTOMATIC_ELIGIBLE_PATHS = Object.freeze([
+   Object.freeze(['data/sources.json',
+     'the source register. Protocol §20\'s first three low-risk categories are about this file and nothing else: url_status, retrieval bookkeeping, and a URL corrected after the document at it was retrieved and read. It is inside data/, so it is the legal record and every other guard still applies to it — the FIELD allowlist below is what separates its bookkeeping from what a source is said to support.']),
++  /* SA-2 DRAFT (agent/maintenance/drafts/sa-2.patch; docs/MAINTENANCE-PIPELINE.md §7). NOT ADOPTED:
++     this line exists only in a temporary clone, where the S4 suite applies the patch. */
++  Object.freeze(['data/applicability.json',
++    'SA-2, a draft for the author: the rules\' machine_check field and nothing else (GRANTABLE_FIELDS). A machine check records that the cited Articles\' normalised text is identical to a stored snapshot and that no relation is new; it is not a reading. last_verified and attestation, the human reading, stay on NEVER_AUTOMATIC_FIELDS, and RULE_STALE is redefined only by the author (tools/freshness.mjs, docs/CONTENT-FRESHNESS-POLICY.md §4–§5).']),
+   Object.freeze(['docs/',
+     'no reader\'s browser loads a file here, no dataset resolves against one, and design-qa.mjs does not read them. docs/AUTONOMY-POLICY.md Class A is "reports and proposals as new files under docs/", which is the narrowest write in the whole policy. It is inside the published surface, so a credential written here would be public — agent/implement/boundary.mjs R4 scans it on every run and that does not change.']),
+ ]);
+@@ -169,6 +173,10 @@ export const GRANTABLE_FIELDS = Object.freeze({
+     'freshness_window',
+     'url',               // only reachable through source_url_correction, which additionally requires retrieved_and_read
+   ]),
++  /* SA-2 DRAFT, NOT ADOPTED: one field, separate from the human reading. */
++  'data/applicability.json': Object.freeze([
++    'machine_check',     // { of, snapshot_ids, articles_sha256 }: what a machine compared, never what a person read
++  ]),
+ });
+ 
+ export const NEVER_AUTOMATIC_FIELDS = Object.freeze([
+@@ -177,6 +185,7 @@ export const NEVER_AUTOMATIC_FIELDS = Object.freeze([
+   Object.freeze(['role', 'primary/official/secondary — what the citation can support. docs/SOURCE-POLICY.md.']),
+   Object.freeze(['supports', 'what the evidence is said to establish. Changing it changes what a claim proves.']),
+   Object.freeze(['last_verified', 'bulk-stamping last_verified on a record nobody read is prohibition 3.']),
++  Object.freeze(['attestation', 'SA-2 DRAFT: the record of what a person read (docs/ATTESTATION-FORM.md). A machine check is a separate field and never this one.']),
+   Object.freeze(['verification_note', 'the record of what was and was not established.']),
+   Object.freeze(['requires_verification', 'clearing it is the move from uncertainty to certainty that prohibition 2 forbids.']),
+   Object.freeze(['reference_gap', 'the admitted gap. Removing one is prohibition 2 and AI-SAFE-BOUNDARIES §0.2.']),

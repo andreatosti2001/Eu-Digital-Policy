@@ -26,6 +26,11 @@
      · agent/orchestrator/dispatchers.mjs absent
      · fixtures on .invalid hosts, placeholder text, no legal text and
        no real date
+     · SA-2, a draft (S4.4): agent/maintenance/drafts/sa-2.patch applied
+       in a temporary clone only; a test grant in a temporary directory
+       admits machine_check and refuses last_verified and attestation;
+       the module in force refuses all three, and agent/policy/ and its
+       grant ledger are untouched
    and, besides, the refusals of the six conditions an operation
    needs, and the module's guard against the repository itself.
 
@@ -429,6 +434,77 @@ test('the monitoring document: per watched CELEX the last check, its hash, the r
 });
 
 /* ---------------------------------------------------------- invariants */
+
+/* ---------------------------------------------------------- S4.4: SA-2, a draft applied only in a clone */
+
+const SA2_PATCH = join(HERE, 'drafts', 'sa-2.patch');
+const SA2_NOW = '2000-01-01T00:00:00.000Z';
+const sa2Grant = (fields) => ({
+  action: 'enable',
+  categories: ['machine_check_record'],
+  path_allowlist: ['data/applicability.json'],
+  field_allowlist: { 'data/applicability.json': fields },
+  max_automatic_risk: 'low',
+  environments: ['local'],
+  decided_by: 'test-reviewer (this suite, a temporary directory)',
+  decided_at: SA2_NOW,
+  expires_at: '2000-02-01T00:00:00.000Z',
+  authority: 'agent/maintenance/selftest.mjs, S4.4: a test grant of the SA-2 draft, adopting nothing',
+  session: 'test',
+});
+const sa2Proposal = (field) => ({ dataset: 'data/applicability.json', proposed_change: { operations: [{ op: 'set', target: `data/applicability.json#rule-sim.${field}`, proposed: { of: '2000-01-01', snapshot_ids: ['snap-sim'], articles_sha256: { 'Art. 2': '0'.repeat(64) } } }] } });
+
+test('SA-2, a draft: in a temporary clone its patch admits a test grant of machine_check, in a temporary directory, and refuses last_verified and attestation; the module in force refuses all three', async () => {
+  const policyBefore = execFileSync('git', ['status', '--porcelain', '--', 'agent/policy'], { cwd: REPO, encoding: 'utf8' });
+  const real = await import('../policy/governance.mjs');
+  const ledgerReal = real.grantLedgerPath();
+  const ledgerBefore = existsSync(ledgerReal) ? readFileSync(ledgerReal) : null;
+
+  /* The module in force: the machine-check field is not grantable, its dataset is not eligible, its category does not exist. */
+  const refusedNow = real.validateGrant(sa2Grant(['machine_check']), { now: SA2_NOW }).map((r) => r.rule).sort();
+  assert.deepEqual([...new Set(refusedNow)], ['categories', 'fields', 'paths']);
+  const realDir = tmp('sa2-real-');
+  assert.throws(() => real.recordGrant(sa2Grant(['machine_check']), { dir: realDir, now: () => SA2_NOW }), real.GrantRefused);
+  assert.equal(existsSync(real.grantLedgerPath(realDir)), false, 'a refused grant writes nothing');
+
+  /* The draft, in a clone: the patch touches agent/policy/governance.mjs and categories.mjs and nothing else. */
+  const root = tmp('sa2-clone-');
+  cloneRepository({ into: root });
+  const touched = execFileSync('git', ['apply', '--numstat', SA2_PATCH], { cwd: root, encoding: 'utf8' }).trim().split('\n').map((l) => l.split('\t')[2]).sort();
+  assert.deepEqual(touched, ['agent/policy/categories.mjs', 'agent/policy/governance.mjs']);
+  execFileSync('git', ['apply', SA2_PATCH], { cwd: root });
+  const draft = await import(join(root, 'agent', 'policy', 'governance.mjs'));
+  assert.equal(draft.governanceSelfCheck().ok, true, draft.governanceSelfCheck().problems.join('; '));
+  assert.deepEqual(draft.GRANTABLE_FIELDS['data/applicability.json'], ['machine_check']);
+  assert.ok(draft.NEVER_AUTOMATIC_FIELD_NAMES.includes('last_verified') && draft.NEVER_AUTOMATIC_FIELD_NAMES.includes('attestation'));
+
+  /* A test grant, in a temporary directory: machine_check admitted. */
+  const dir = tmp('sa2-grants-');
+  const entry = draft.recordGrant(sa2Grant(['machine_check']), { dir, now: () => SA2_NOW });
+  assert.match(entry.grant_id, /^gov-[0-9a-f]{16}$/);
+  const { policy, active } = draft.policyInForce({ dir, now: SA2_NOW });
+  assert.equal(active.length, 1);
+  assert.deepEqual(policy.automatic_field_allowlist['data/applicability.json'], ['machine_check']);
+  assert.equal(draft.fieldsPermitted(sa2Proposal('machine_check'), policy).ok, true);
+
+  /* last_verified and attestation refused: as a grant, and as a write under the grant in force. */
+  for (const field of ['last_verified', 'attestation']) {
+    const err = (() => { try { draft.recordGrant(sa2Grant(['machine_check', field]), { dir, now: () => SA2_NOW }); return null; } catch (e) { return e; } })();
+    assert.ok(err instanceof draft.GrantRefused, field);
+    assert.ok(err.refusals.some((r) => r.rule === 'fields' && r.why.includes(`data/applicability.json.${field}`) && r.why.includes('may never be written automatically')), field);
+    const w = draft.fieldsPermitted(sa2Proposal(field), policy);
+    assert.equal(w.ok, false, field);
+    assert.match(w.refusals[0].why, /may never be written automatically/);
+  }
+  assert.equal(readFileSync(draft.grantLedgerPath(dir), 'utf8').trim().split('\n').length, 1, 'only the admitted grant was written');
+
+  /* After the expiry, it enables nothing. */
+  assert.equal(draft.policyInForce({ dir, now: '2000-03-01T00:00:00.000Z' }).active.length, 0);
+
+  /* The repository: agent/policy/ untouched, its grant ledger untouched. */
+  assert.equal(execFileSync('git', ['status', '--porcelain', '--', 'agent/policy'], { cwd: REPO, encoding: 'utf8' }), policyBefore);
+  assert.deepEqual(existsSync(ledgerReal) ? readFileSync(ledgerReal) : null, ledgerBefore);
+});
 
 test('agent/orchestrator/dispatchers.mjs is not created, and nothing in agent/maintenance/ imports a dispatcher', () => {
   assert.equal(existsSync(join(REPO, 'agent', 'orchestrator', 'dispatchers.mjs')), false);
