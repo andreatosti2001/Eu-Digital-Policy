@@ -70,7 +70,11 @@ export const A0_KINDS = Object.freeze(['applicability_rule', 'provision', 'claim
 /** What an A0 alert may reach (7 Dec 2026; docs/ROADMAP-v2.md §8, «Track M automation S8: T4, the grants»): data/claims.json
  *  stays never-automatic, so a claim reached is listed as held for a person, and an alert that reaches only claims is not
  *  eligible. */
-export const A0_REACHABLE = Object.freeze(['applicability_rule', 'provision']);
+export const A0_REACHABLE = Object.freeze(['applicability_rule']);
+/* 7 Dec 2026, S9 (§8, «Track M automation S9: provisions and the pre-rendered pages»): rules only. A provision's page,
+   instruments/<id>/index.html, is pre-rendered by tools/seo.mjs outside every eligible path, so an alert that reaches a
+   provision is held for a person, as one reaching a claim is — until S10 answers the regeneration for A1 and A0 alike. */
+const HELD_WHY = 'no grant reaches a claim (T4), and a provision\'s page is pre-rendered outside every eligible path (S9)';
 
 /**
  * The author's numbers. null = not decided. Each decided value names its §8 row.
@@ -185,11 +189,11 @@ function classify({ report, corpus, corrigenda }) {
       const reached = imp ? arr(imp.reaches).filter((n) => A0_KINDS.includes(n.kind)) : [];
       if (c.check === 'confirmed' && reached.length) {
         const pub = reached.filter((n) => A0_REACHABLE.includes(n.kind));
-        const held = reached.filter((n) => !A0_REACHABLE.includes(n.kind)).map((n) => n.node_id);
+        const held = reached.filter((n) => !A0_REACHABLE.includes(n.kind)).map((n) => n.node_id).sort();
         entries.push({ ...base, flags: [...base.flags], key: `A0|${c.change_id}`, class: 'A0', eligible: pub.length > 0, channels: 2, reaches: reached, held_for_person: held,
           why: pub.length
-            ? `A confirmed amendment reaches ${pub.map((n) => `${n.kind} ${n.node_id}`).join(', ')}: an alert that only adds uncertainty.${held.length ? ` Held for a person: ${held.join(', ')} — no grant reaches a claim (T4).` : ''}`
-            : `A confirmed amendment reaches only ${held.join(', ')}: no grant reaches a claim (T4, 7 Dec 2026), so the alert is held for a person.` });
+            ? `A confirmed amendment reaches ${pub.map((n) => `${n.kind} ${n.node_id}`).join(', ')}: an alert that only adds uncertainty.${held.length ? ` Held for a person: ${held.join(', ')} — ${HELD_WHY}.` : ''}`
+            : `A confirmed amendment reaches only ${held.join(', ')}: ${HELD_WHY}, so the alert is held for a person.` });
       }
       continue;
     }
@@ -203,12 +207,14 @@ function classify({ report, corpus, corrigenda }) {
     /* Q-3, decided 7 Dec 2026 (§8, «Track M automation S8: Q-3, A0 from a text alone»): one channel is enough for an
        alert, held to N like every A0; claims are held for a person (T4) */
     const claimIds = t.impact?.located ? arr(t.impact.articles).flatMap((a) => arr(a.claims)) : arr(t.impact?.reached?.claims);
-    const held = [...new Set(claimIds)].sort();
+    /* provisions held too (S9, rules only) */
+    const provIds = t.impact?.located ? arr(t.impact.articles).flatMap((a) => arr(a.provisions)) : arr(t.impact?.reached?.provisions);
+    const held = [...new Set([...claimIds, ...provIds])].sort();
     const pub = [...new Set(reach)].filter((id) => !held.includes(id));
     entries.push({ change_id: null, rel: null, celex: t.celex, subject: null, check: null, flags: ['A0-text'], key: `A0|text|${t.celex}|${t.snapshot_id}`, class: 'A0', eligible: pub.length > 0, channels: 1, reaches: [...new Set(reach)].sort().map((id) => ({ node_id: id })), held_for_person: held,
       why: pub.length
-        ? `A text that moved (${t.comparison}) reaches ${pub.length} rule(s) or provision(s): one channel, the text itself — enough for an alert (Q-3, 7 Dec 2026), held to N like every A0 (A0-text).${held.length ? ` Held for a person: ${held.join(', ')} — no grant reaches a claim (T4).` : ''}`
-        : `A text that moved (${t.comparison}) reaches only claim(s) ${held.join(', ')}: no grant reaches a claim (T4, 7 Dec 2026), so the alert is held for a person (A0-text).` });
+        ? `A text that moved (${t.comparison}) reaches ${pub.length} rule(s): one channel, the text itself — enough for an alert (Q-3, 7 Dec 2026), held to N like every A0 (A0-text).${held.length ? ` Held for a person: ${held.join(', ')} — ${HELD_WHY}.` : ''}`
+        : `A text that moved (${t.comparison}) reaches only claim(s) or provision(s) ${held.join(', ')}: ${HELD_WHY}, so the alert is held for a person (A0-text).` });
   }
   return entries.sort((a, b) => a.key.localeCompare(b.key));
 }

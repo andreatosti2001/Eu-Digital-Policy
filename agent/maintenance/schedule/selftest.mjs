@@ -931,8 +931,9 @@ test('S8.3 · Q-3: an A0 from a text alone is eligible, flagged A0-text; a claim
   const run = (impacts, text_changes) => shadowRun({ report: { ...report, impacts, text_changes }, store, corpus: loadCorpus({ dir: dataDir }), policy: UNDECIDED_POLICY, simulated: true }).entries.filter((e) => e.class === 'A0');
   const reach = (...r) => [{ change_id: x.change_id, assessment_id: 'imp-fixture', reaches: r.map(([node_id, kind]) => ({ node_id, kind })) }];
   const text = (articles) => [{ celex: S_A, snapshot_id: 'snap-fixture', comparison: 'text_changed', impact: { located: true, articles } }];
-  /* by a relation: a provision and a claim — eligible on the provision, the claim held */
-  const [both] = run(reach(['prv-fixture', 'provision'], ['clm-fixture', 'claim']), []);
+  /* by a relation: a rule and a claim — eligible on the rule, the claim held. (Until 7 Dec 2026 this read «a provision and
+     a claim — eligible on the provision»; S9's row «provisions and the pre-rendered pages» holds provisions too: see S9.3.) */
+  const [both] = run(reach(['rule-fixture', 'applicability_rule'], ['clm-fixture', 'claim']), []);
   assert.equal(both.eligible, true); assert.deepEqual(both.held_for_person, ['clm-fixture']); assert.equal(both.channels, 2);
   /* by a text: a rule — eligible, one channel, flagged, and held to N like every A0 */
   const [t] = run([], text([{ rules: ['rule-fixture'], claims: ['clm-fixture'], provisions: [] }]));
@@ -1094,6 +1095,29 @@ test('S9.2 · the review module writes only its file: no request, no git, no dat
   for (const w of writes) assert.match(w, /\(join\(dir|\(dir/, `every write is under the directory given: ${w}`);
   const { NEVER_AUTOMATIC_PATHS } = await import('../../policy/governance.mjs');
   assert.ok(NEVER_AUTOMATIC_PATHS.some(([n]) => n === 'agent/maintenance/review/'));
+});
+
+/* Track M automation S9 (7 Dec 2026; docs/ROADMAP-v2.md §8, «Track M automation S9: provisions and the pre-rendered
+   pages»): the A0 stage reaches rules only. A provision's page is pre-rendered (instruments/<id>/index.html) outside every
+   eligible path, so an alert that reaches a provision is held for a person, as one reaching a claim is. Placeholders only. */
+test('S9.3 · A0 reaches rules only: a provision is held for a person, by a relation and by a text', async () => {
+  const { A0_REACHABLE } = await import('./shadow.mjs');
+  assert.deepEqual([...A0_REACHABLE], ['applicability_rule']);
+  const dataDir = shadowData();
+  const { store, report } = await shadowWorld(tmp('shadow-store-'), dataDir);
+  const x = report.changes.find((c) => c.celex === S_X);
+  const run = (impacts, text_changes) => shadowRun({ report: { ...report, impacts, text_changes }, store, corpus: loadCorpus({ dir: dataDir }), policy: UNDECIDED_POLICY, simulated: true }).entries.filter((e) => e.class === 'A0');
+  const reach = (...r) => [{ change_id: x.change_id, assessment_id: 'imp-fixture', reaches: r.map(([node_id, kind]) => ({ node_id, kind })) }];
+  const text = (articles) => [{ celex: S_A, snapshot_id: 'snap-fixture', comparison: 'text_changed', impact: { located: true, articles } }];
+  const [prov] = run(reach(['prv-fixture', 'provision']), []);
+  assert.equal(prov.eligible, false); assert.deepEqual(prov.held_for_person, ['prv-fixture']); assert.equal(prov.would_publish, false);
+  assert.match(prov.why, /pre-rendered/);
+  const [mixed] = run(reach(['prv-fixture', 'provision'], ['rule-fixture', 'applicability_rule'], ['clm-fixture', 'claim']), []);
+  assert.equal(mixed.eligible, true); assert.deepEqual(mixed.held_for_person, ['clm-fixture', 'prv-fixture']);
+  const [tp] = run([], text([{ rules: [], claims: [], provisions: ['prv-fixture'] }]));
+  assert.equal(tp.eligible, false); assert.deepEqual(tp.held_for_person, ['prv-fixture']); assert.match(tp.why, /pre-rendered/);
+  const [tm] = run([], text([{ rules: ['rule-fixture'], claims: ['clm-fixture'], provisions: ['prv-fixture'] }]));
+  assert.equal(tm.eligible, true); assert.deepEqual(tm.held_for_person, ['clm-fixture', 'prv-fixture']);
 });
 
 /* ---------------------------------------------------------- the boundaries */
