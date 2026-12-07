@@ -112,6 +112,35 @@ export function machineDataProblems(beforeText, afterText, cls, file = 'data') {
   return problems;
 }
 
+/** The generated pages an A1 commit may carry beside its edge (S10.5, 7 Dec 2026; docs/ROADMAP-v2.md §8, «Track M
+ *  automation S10: the `instruments/` pages, and who regenerates them»): these two, and the instrument page of each end
+ *  of an edge the commit adds. Their bytes are proved by CI's generator check, as every commit's are. */
+export const A1_GENERATED_PAGES = Object.freeze(['network.html', 'datasets.html']);
+const INSTRUMENT_PAGE = /^instruments\/([^/]+)\/index\.html$/;
+
+/** What a machine commit's generated pages may not be: any for A0/A2; for A1, an instrument page of no added edge's end. */
+export function generatedPageProblems(files, cls, instruments) {
+  const pages = (files ?? []).filter((f) => f.startsWith('instruments/') || A1_GENERATED_PAGES.includes(f));
+  if (!pages.length) return [];
+  if (cls !== 'A1') return pages.map((f) => `${f}: a generated page — only an A1 commit carries the pages of the edge it adds`);
+  const ends = new Set();
+  try {
+    if (instruments) {
+      for (const d of diffPaths(JSON.parse(instruments.before), JSON.parse(instruments.after))) {
+        if (d.kind === 'added' && d.array === '$.relationships') { ends.add(d.value.from); ends.add(d.value.to); }
+      }
+    }
+  } catch { /* machineDataProblems names a file that does not parse */ }
+  const out = [];
+  for (const f of pages) {
+    if (A1_GENERATED_PAGES.includes(f)) continue;
+    const m = INSTRUMENT_PAGE.exec(f);
+    if (!m) out.push(`${f}: not an instrument's page (instruments/<id>/index.html)`);
+    else if (!ends.has(m[1])) out.push(`${f}: ${m[1]} is not an end of an edge this commit adds${ends.size ? ` (${[...ends].join(', ')})` : ' — it adds none'}`);
+  }
+  return out;
+}
+
 const parseLines = (text) => (text ?? '').split('\n').filter(Boolean).map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean);
 const trailer = (message, name) => new RegExp(`^${name}:[ \\t]*(\\S+)`, 'mi').exec(message)?.[1] ?? null;
 
@@ -144,5 +173,6 @@ export function judgeMachineCommit(cm, { grantsAtParent, data = {}, agents = nul
   if (outside.length) problems.push(`${outside.length} file(s) outside the paths grant ${grantId} names (${allow.join(', ') || 'none'}): ${outside.slice(0, 4).join(', ')}${outside.length > 4 ? ', …' : ''}`);
 
   for (const [file, { before, after }] of Object.entries(data)) problems.push(...machineDataProblems(before, after, cls, file));
+  problems.push(...generatedPageProblems(cm.files, cls, data['data/instruments.json'] ?? null));
   return problems;
 }

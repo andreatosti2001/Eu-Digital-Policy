@@ -1240,6 +1240,43 @@ test('G19c · a labelled A1 commit under a valid mode-2 grant passes C7; anythin
   assert.equal(status(world((d) => { d.relationships.push(machineEdge()); d.instruments[0].status = 'status:repealed'; }), 'C7'), FAIL);
 });
 
+/* S10.5 (7 Dec 2026; docs/ROADMAP-v2.md §8, «Track M automation S10: the `instruments/` pages, and who regenerates them»):
+   an A1 commit carries the generated pages of its edge — the two ends' instrument pages, network.html, datasets.html — and
+   nothing else; an A0/A2 commit carries none. Fixtures in a temporary repository; no grant is in force anywhere. */
+test('G19d · an A1 commit may carry the pages of its edge\'s two ends, network.html and datasets.html, under an A1 grant naming them; any other page, or a page in an A0 commit, is refused', async () => {
+  const { generatedPageProblems } = await import('./machine.mjs');
+  const grants = 'agent/policy/governance/grants.jsonl';
+  const grant = { grant_id: 'grant-mode2-pages', action: 'enable', categories: ['document_relation'], path_allowlist: ['data/instruments.json', 'instruments/', 'network.html', 'datasets.html'],
+    field_allowlist: { 'data/instruments.json': ['relationships[]', 'machine_record'] }, max_automatic_risk: 'low', environments: ['production'],
+    decided_by: 'a-named-person-who-is-not-an-agent', decided_at: '2026-12-07T00:00:00Z', expires_at: '2099-01-01T00:00:00Z',
+    authority: 'a fixture grant in a temporary repository; in force nowhere' };
+  const msg = 'maintenance-auto: one edge and its pages\n\nProposal: prop-edge-fixture-2\nGrant: grant-mode2-pages\nMachine-Class: A1\nChange-Id: rchg-fixture-0002';
+  const page = (w, rel, body) => { mkdirSync(join(w.root, dirname(rel)), { recursive: true }); writeFileSync(join(w.root, rel), body); };
+  const world = (pages) => {
+    const w = gateWorld();
+    mkdirSync(join(w.root, 'agent', 'policy', 'governance'), { recursive: true });
+    writeFileSync(join(w.root, grants), JSON.stringify(grant) + '\n');
+    writeFileSync(join(w.root, 'data', 'instruments.json'), txt(DATA));
+    for (const p of [...pages, 'instruments/inst-c/index.html']) page(w, p, '<p>before</p>\n');
+    commitAll(w.root, 'grant, data and pages, by a person');
+    writeFileSync(join(w.root, 'data', 'instruments.json'), variant((d) => d.relationships.push(machineEdge())));
+    for (const p of pages) page(w, p, '<p>after: the edge, regenerated</p>\n');
+    commitAll(w.root, msg);
+    return gateOn(w);
+  };
+  const good = world(['instruments/inst-a/index.html', 'instruments/inst-b/index.html', 'network.html', 'datasets.html']);
+  assert.equal(status(good, 'C7'), PASS, good.conditions.find((c) => c.id.startsWith('C7')).why);
+  const other = world(['instruments/inst-a/index.html', 'instruments/inst-c/index.html']);
+  assert.equal(status(other, 'C7'), FAIL, 'inst-c is not an end of the edge');
+  assert.match(other.conditions.find((c) => c.id.startsWith('C7')).why, /inst-c is not an end of an edge this commit adds/);
+  /* the rule, directly */
+  const instruments = { before: txt(DATA), after: variant((d) => d.relationships.push(machineEdge())) };
+  assert.deepEqual(generatedPageProblems(['data/instruments.json', 'instruments/inst-a/index.html', 'network.html'], 'A1', instruments), []);
+  assert.match(generatedPageProblems(['instruments/inst-a/style.css'], 'A1', instruments)[0], /not an instrument's page/);
+  assert.match(generatedPageProblems(['network.html'], 'A0', instruments)[0], /only an A1 commit/);
+  assert.match(generatedPageProblems(['instruments/inst-a/index.html'], 'A1', { before: txt(DATA), after: txt(DATA) })[0], /it adds none/);
+});
+
 /* ---- merge commits: what a merge changes ITSELF is judged (11 Nov 2026, P1; docs/AUDIT-2026-11-11-P1.md §4) ---- */
 
 const LINES = ['{', '"a": 1,', '"b": 2,', '"c": 3,', '"d": 4,', '"e": 5,', '"f": 6,', '"g": 7', '}'].join('\n') + '\n';

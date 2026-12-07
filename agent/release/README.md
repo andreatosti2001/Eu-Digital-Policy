@@ -111,6 +111,11 @@ exception: mode 2»); the `data/` rule is stricter than the paragraph by constru
 (A1) or a raised flag with its `machine_record` (A0, A2) is refused, a reorder included. **Nothing is switched on**: no grant names
 `uncertainty_flag`, `document_relation` or `production`, so every `maintenance-auto: ` commit is refused today.
 
+*(7 Dec 2026, S10: `docs/ROADMAP-v2.md` §8, «Track M automation S10: the `instruments/` pages, and who regenerates them». An A1
+commit may also carry the pages `tools/_footer.mjs` regenerates from its edge: `instruments/<end>/index.html` for each end of an
+added edge, `network.html` and `datasets.html`; any other page, and any page in an A0 or A2 commit, is refused (`machine.mjs`
+`generatedPageProblems`, test G19d). Whether the bytes are the generator's is CI's generator check, unchanged.)*
+
 `docs/DEPLOYMENT.md` §2a is the account of the gate in the pipeline; §3a lists the settings outside the tree; §3b is the
 procedure by which a person makes the approval this module checks for.
 
