@@ -117,6 +117,11 @@ export function anomaliesOf(report) {
   return out;
 }
 
+/** M-1, decided (7 Dec 2026; docs/ROADMAP-v2.md §8, «Track M automation S8: M-1, `repeals` beside a status»): a repeals
+ *  edge is eligible for A1 only beside this status, recorded by a person — it then confirms a status and never contradicts
+ *  one. With any other status it is held, flagged M-1. */
+export const M1_REPEALS_ONLY_BESIDE = 'status:repealed';
+
 /** One entry per (detection, class). The key is stable across runs: the class and the detection's own id. */
 function classify({ report, corpus, corrigenda }) {
   const entries = [];
@@ -149,7 +154,7 @@ function classify({ report, corpus, corrigenda }) {
     if (c.rel === 'amends' || c.rel === 'repeals') {
       const op = composed.get(c.change_id);
       const r = refused.get(c.change_id);
-      if (c.rel === 'repeals' && inst?.legislative_status === 'status:in-force') base.flags.push('M-1');
+      if (c.rel === 'repeals' && inst?.legislative_status !== M1_REPEALS_ONLY_BESIDE) base.flags.push('M-1');
       let eligible = false;
       let why;
       if (c.check === 'confirmed' && op) {
@@ -162,7 +167,10 @@ function classify({ report, corpus, corrigenda }) {
       } else {
         why = `Criterion 1: the second channel did not confirm it (naming check ${c.check ?? 'not run'}). Held, never published.`;
       }
-      if (base.flags.includes('M-1')) why += ` M-1: a «repeals» edge beside a «${inst.legislative_status}» status — mode 2 never changes a status (mechanism 3).`;
+      if (base.flags.includes('M-1')) {
+        eligible = false;
+        why += ` M-1 (decided 7 Dec 2026): a «repeals» edge beside a «${inst?.legislative_status ?? 'no'}» status is held for a person — it is eligible only beside ${M1_REPEALS_ONLY_BESIDE}, and mode 2 never changes a status (mechanism 3).`;
+      }
       entries.push({ ...base, key: `A1|${c.change_id}`, class: 'A1', eligible, channels: c.check === 'confirmed' ? 2 : 1, why });
 
       const imp = impacts.get(c.change_id);

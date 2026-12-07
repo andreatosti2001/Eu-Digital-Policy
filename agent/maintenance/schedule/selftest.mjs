@@ -825,6 +825,29 @@ test('S7.3 · the shadow mode classifies each detection — A1 confirmed and com
   assert.ok(q.A1.unmet.some((u) => /compared with a person's decision/.test(u)));
 });
 
+/* Track M automation S8 (7 Dec 2026; docs/ROADMAP-v2.md §8, «Track M automation S8: M-1, `repeals` beside a status»): a
+   repeals edge is eligible for A1 only when the act it repeals already carries status:repealed, recorded by a person. The
+   scenario's one confirmed, composed relation is turned into a repeals in a copy of the report; placeholders only. */
+test('S8.3 · M-1: a confirmed, composed repeals is held beside any status but status:repealed, and eligible beside it', async () => {
+  const dataDir = shadowData();
+  const { store, report } = await shadowWorld(tmp('shadow-store-'), dataDir);
+  const asRepeals = structuredClone(report);
+  const ch = asRepeals.changes.find((c) => c.rel === 'amends' && c.celex === S_X);
+  assert.equal(ch.check, 'confirmed'); ch.rel = 'repeals';
+  const held = entryOf(shadowRun({ report: asRepeals, store, corpus: loadCorpus({ dir: dataDir }), policy: UNDECIDED_POLICY, simulated: true }), 'repeals', S_X);
+  assert.equal(held.class, 'A1'); assert.deepEqual(held.flags, ['M-1']);
+  assert.equal(held.eligible, false, 'beside status:in-force a repeals edge is held for a person');
+  assert.equal(held.would_publish, false); assert.match(held.why, /M-1/); assert.match(held.why, /status:repealed/);
+  /* the same, with a person having recorded the act as repealed: eligible, no flag */
+  const ins = JSON.parse(readFileSync(join(dataDir, 'instruments.json'), 'utf8'));
+  ins.instruments.find((i) => i.id === ch.subject).legislative_status = 'status:repealed';
+  writeFileSync(join(dataDir, 'instruments.json'), JSON.stringify(ins, null, 2));
+  const ok = entryOf(shadowRun({ report: asRepeals, store, corpus: loadCorpus({ dir: dataDir }), policy: UNDECIDED_POLICY, simulated: true }), 'repeals', S_X);
+  assert.equal(ok.eligible, true); assert.deepEqual(ok.flags, []); assert.equal(ok.would_publish, null, 'eligible; N is the author\'s: NOT DETERMINED');
+  /* amends is unchanged */
+  assert.equal(entryOf(shadowRun({ report, store, corpus: loadCorpus({ dir: dataDir }), policy: UNDECIDED_POLICY, simulated: true }), 'amends', S_X).eligible, true);
+});
+
 test('S7.3 · with numbers given (a fixture), stability gates publication: one run is not enough, two consecutive are; above the cap everything goes to a person; an anomaly halts the run', async () => {
   const dataDir = shadowData();
   const corpus = loadCorpus({ dir: dataDir });
