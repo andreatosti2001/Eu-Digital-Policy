@@ -196,6 +196,12 @@ re-used, please contact us at op-copyright@publications.europa.eu».
 5. **The repository's own licence.** Whether storing these texts in a public repository licensed CC BY 4.0 needs a statement that they are
    not under that licence is the author's question, and the licence is red-tier (`docs/AI-SAFE-BOUNDARIES.md` §3).
 
+*Note, 7 Dec 2026 (Track M automation S9b; §8, «Track M automation S9b: point 4, for the shadow ledger»): the author decided that the
+**shadow ledger's** metadata — CELEX numbers, relation names, counts, classes, ids, read from SPARQL answers but holding no answer line and
+no text byte (measured) — may live in the public repository. This is the author's decision, not a reading of the notice; point 4 for the
+SPARQL answers themselves, and points 1, 2, 3 and 5, stay undecided. Since S9b a live run's `regulatory-store` artifact is kept 1 day
+(§8, «… the shadow step … and the store artifact»).*
+
 Until a §8 row decides these, **no byte of a stored text leaves the git-ignored store**; nothing in S2 pushes, and S5 inherits this as its
 entry condition. None of this is legal advice to anyone, and none of it is a reading of what Decision 2011/833/EU provides.
 

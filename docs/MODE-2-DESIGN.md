@@ -76,6 +76,10 @@ line fails `readLedger`, and `recordShadow` refuses to append to a ledger that d
 twice. **Its limit:** on GitHub every run starts from nothing while `record` is `if: false`, so stability across GitHub runs cannot be
 measured; a container's ledger lives as long as the container. A durable home is a later decision (with the five reuse points, or apart).
 
+*Note, 7 Dec 2026 (Track M automation S9b, §13): the ledger's durable home is now the branch `shadow/ledger`, written by the
+workflow's `shadow` job on `live` runs behind `agent/maintenance/schedule/shadow-branch.mjs` (§8, «Track M automation S9b: the shadow
+ledger's durable home»). The local default above stays git-ignored for runs in a container.*
+
 ## 4 · The shadow mode
 
 ```
@@ -317,3 +321,47 @@ the fields `rules[].requires_verification` and `machine_record`, an expiry), wri
 **What S9 did not do:** it wrote no grant and switched nothing on; it changed no workflow; it did not run `record`, `propose` or a live
 acquisition; it accepted no contract and wrote nothing to `data/`; it touched no A1 work (edges, `propose`, the preview pull request,
 M-2, Q-4); it adopted neither SA-0 nor SA-2; it changed no promotion criterion.
+
+## 13 · What S9b decided and built: real shadow runs, nothing published (Track M automation S9b, 7 Dec 2026)
+
+Written by **Track M automation S9b** (`docs/prompts/v2-track-m-automation-s9b.md`; `docs/ROADMAP-v2.md` §8, «The scope of the Track M
+automation session S9b» and the rows after it), on `claude/gallant-edison-cfw8qz` from `main` `07e6f74`. One change, one checkpoint: each
+row was committed before the commit applying it. **Nothing publishes**: no grant, no class switched on, `record` `if: false`, `propose`
+off, `data/` and `instruments/` byte-identical, no dispatch from this session.
+
+**S9b.1, measured** (§8, «Track M automation S9b: what a real shadow run needs, and the order»). On the suite's shadow scenario — every
+class present — with a sentinel sentence planted in the stored texts: **0 of 67 six-word runs of stored text and 0 of 9 SPARQL answer
+lines** reach `shadow-ledger.jsonl`, `shadow.json` or `shadow.md`; the sentinel is not in `assessment.json`. `shadow.mjs` reads from the
+store only the `corrigenda-eng-v1` answers, keeping a count. **Values read from SPARQL answers are in the ledger by design**: CELEX
+numbers, relation names, an English-expression count. So `record` depends on all five reuse points, a container run on none, a public
+ledger on point 4 alone. **F-S9b-1, found and fixed**: `assess` handed the shadow the planner's `text_changes`, stripped of `impact` and
+`snapshot_id`, so an A0 from a text (Q-3) could never appear in a real run (0 entries against the detector's 1); the suite built that
+input by hand.
+
+| Step | Row (§8, «Track M automation S9b: …») | Decided | Built |
+|---|---|---|---|
+| 1 | «F-S9b-1» | fixed with a test | `assess.mjs` pairs each planned text change with the detector's (checked by CELEX and comparison) and carries `snapshot_id` and the reach as record ids only; the test «S9b.1 · F-S9b-1» drives assess → shadow end to end, failed before, passes |
+| 2 | «point 4, for the shadow ledger» | the ledger's metadata may publish — **the author's decision, not a reading of the notice**; point 4 for the SPARQL answers, and points 1, 2, 3, 5, undecided | — |
+| 3 | «the shadow ledger's durable home» (F-S9-2) | the branch **`shadow/ledger`**, `shadow-ledger.jsonl` only | `agent/maintenance/schedule/shadow-branch.mjs`: commits the ledger file and nothing else, guards base..head (one path, append-only, chain verified, real runs only), never pushes; `parseLedger` factored out of `shadow.mjs`, one reader of the chain; test «S9b.3» |
+| 4 | «the shadow step … and the store artifact» | a fifth job, push on `live` only; `regulatory-store` kept **1 day** | the `shadow` job (`contents: write` only): shadow.mjs → guard → push to `refs/heads/shadow/ledger`, commit and push on `live` only; `workflow.mjs` M4 (five jobs), M5 (two writers), M7 (each its own branch), M9 (the token once in each writer), **M13** (the shadow job's order and live-only write), each with planted variants |
+| 5 | «the schedule, only the schedule» | **one weekly live schedule**, `41 4 * * 3`; **SA-0's text not adopted** (the session corrected its question first) | the trigger; a scheduled run reads as `live`; M2 admits exactly that schedule; four planted variants |
+
+**`promotionOf` on the real ledger, as reported:** no ledger in this container and none on GitHub yet — 0 real runs; A0 0 of 10 cases, 0
+read; A1 0 of 20; **not met**. What it takes from here: the first scheduled Wednesday after this reaches `main` starts `shadow/ledger`; the
+first run of a fresh ledger halts on the standing list (S7: 105 new, above the author's 20), which leaves the streaks intact; a case first
+counts at the fourth consecutive recorded run, **three weeks after the first**, and only once a person has read it into
+`agent/maintenance/review/reviews.jsonl` (A0, A2). A1 still has nothing to be compared with: the preview pull request is S10's.
+
+**Found and not changed:**
+
+- **F-S9b-2 · the shadow job's clone and an unreachable branch.** If cloning `shadow/ledger` fails for a reason other than its absence,
+  the job starts an empty ledger; its push is then refused as a non-fast-forward (no force), so nothing is lost, but that run is not
+  recorded. Not distinguished in the job; the run's log says it.
+- **F-S9b-3 · the owner's settings.** A ruleset forbidding force-push and deletion on `shadow/ledger`; that Actions may push with the
+  workflow token — whether the repository's Actions settings honour the job's declared `contents: write` is **not measured here**, and
+  the first scheduled run will say it. Neither is in the tree; neither was set by this session.
+- **F-S9-3 resolved itself:** `docs-check` gives 10 warnings at this session's start and end, the number S8 recorded.
+
+**What S9b did not do:** it switched no class on and wrote no grant; it did not enable `record`, decide points 1, 2, 3 or 5, or adopt
+SA-0's text (evidence branch, monitoring document, preview pull requests) or SA-2; it dispatched no workflow and pushed no branch but its
+own; it touched no A1 work (edges, `propose`, M-2, Q-4, the `instruments/` pages) and no promotion criterion; F-S9-1 is unassigned.
