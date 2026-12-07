@@ -17,7 +17,7 @@ node agent/release/cli.mjs dispatch --proposal <id>      REHEARSAL: every check,
 node agent/release/cli.mjs dispatch --proposal <id> --execute --as-of YYYY-MM-DD
 node agent/release/cli.mjs gate [--ci] [--head <sha>] [--artifact <dir>] [--needs-env <VAR>]
 node agent/release/cli.mjs keygen --out-dir <dir outside the repo> --reviewer-id <id> --name "<person>" --role "<role>"
-node --test agent/release/selftest.mjs                   62 tests on 7 Dec 2026 (13 of them group I, P0.1)
+node --test agent/release/selftest.mjs                   64 tests on 7 Dec 2026 (13 of them group I, P0.1)
 ```
 
 **No verb pushes, merges, writes the decision ledger or accepts a waiver.** There is no `--force`, `--skip`,
@@ -32,6 +32,7 @@ node --test agent/release/selftest.mjs                   62 tests on 7 Dec 2026 
 | `gate.mjs` | the deploy gate: `gatherFacts()` reads git and the artifact; `judge()` is a pure function of those facts, ten conditions C1…C10 |
 | `workflows.mjs` | a no-dependency reader of `.github/workflows/*.yml`: is `pages.yml` the only publisher; is the gate in its path |
 | `lifecycle.mjs` | proposed → technically validated → awaiting review → approved → rejected → published → superseded/withdrawn, **derived**, never stored |
+| `machine.mjs` | the machine decision path of mode 2 (7 Dec 2026): a `maintenance-auto: ` commit judged by its grant and the shape of its `data/` diff |
 | `policy.mjs` | every constant the above decide by, in one place |
 | `selftest.mjs` | positive and negative paths for all of it, on temporary repositories, ledgers and keys |
 
@@ -80,7 +81,7 @@ in the returned report; exit code 1 for refused/failed, 0 for rehearsed/dispatch
 | C5 | ledger | any chain, signature, registry, simulated-entry or agent-decider problem |
 | C6 | append-only | any commit changed a decision recorded before it — **a merge, against every parent** |
 | C7 | agent changes | a commit declaring a `Proposal` has no granted, signed, human decision **preceding it in history**, a mismatched hash/key, a file outside the approved scope, a later denial, an approval older than 30 days or dated after the commit; **a merge that declares a `Proposal` and carries content of its own** (a dispatched change is a one-parent commit); **a grant-based (`autonomy: `) commit** whose grant is not in `agent/policy/governance/grants.jsonl` as it stood at the commit's parent, or that changes a file outside every path its grants name (7 Dec 2026, Track M automation S8, test G16b; before, only the grant's presence at the head was checked) |
-| C8 | unledgered | agent-attributed commits to the published site citing no Proposal — a merge counted by **its own content** — **reported, blocking only with `--strict-unledgered`** |
+| C8 | unledgered | agent-attributed commits to the published site citing no Proposal — a merge counted by **its own content** — **reported, blocking only with `--strict-unledgered`**; a `maintenance-auto: ` commit without a `Grant` is counted too (7 Dec 2026, T2) |
 
 **Merge commits (11 Nov 2026).** A merge is judged by what it changed **itself**: `tools/commit-evidence.mjs mergeOwnFiles()`,
 the files that differ from every parent and from git's own re-merge. A clean merge has none; a conflict resolution or an
@@ -90,6 +91,25 @@ condition (`docs/AUDIT-2026-11-11.md` §5.4). A merge whose own content git cann
 `docs/AUDIT-2026-11-11-P1.md` §4.
 | C9 | artifact | any file off the allowlist, any dot path, any file not byte-identical to the commit's own blob, any published file missing, any credential shape |
 | C10 | registry pin | a deploy relying on a signature, with `RELEASE_REVIEWER_REGISTRY_SHA256` unset or not matching `reviewers.json` |
+
+## A machine decision path (mode 2)
+
+(7 Dec 2026; `docs/ROADMAP-v2.md` §8, «Track M automation S8: T2, the machine decision path».)
+
+A commit whose subject begins `maintenance-auto: ` is the maintenance pipeline's, under a grant. It carries `Proposal`, `Grant`,
+`Machine-Class` (A0 | A1 | A2) and `Change-Id`. No key signs it and no secret enters CI: the authority is the grant, written by a person in
+`agent/policy/governance/grants.jsonl`. C7 judges it as `machine_grant` and refuses it when: the grant is not in the ledger at the commit's
+parent, is expired at the commit's date, or does not name the class's category; a file lies outside the grant's paths; the `data/` diff
+removes or renames anything, changes a status, a date, `last_verified` or `attestation`, or clears `requires_verification`; an added record
+lacks `machine_record` (`docs/SCHEMA-EVOLUTION.md` §4). C5 is unchanged: no machine decision is ever written to `decisions.jsonl`. C8 counts
+`maintenance-auto: ` as an agent marker: one without a `Grant` is unledgered. What it is not: authentication. Which workflow pushed is branch
+protection's (`docs/DEPLOYMENT.md` §3a).
+
+*In the code* (`machine.mjs`, tests G19a, G19b): the grant is judged by `agent/policy/governance.mjs` `validateGrant()` at the commit's
+date — one home for what makes a grant valid — and must also name the environment `production` (`docs/AUTONOMY-POLICY.md`, «The one
+exception: mode 2»); the `data/` rule is stricter than the paragraph by construction: any difference that is not an added labelled edge
+(A1) or a raised flag with its `machine_record` (A0, A2) is refused, a reorder included. **Nothing is switched on**: no grant names
+`uncertainty_flag`, `document_relation` or `production`, so every `maintenance-auto: ` commit is refused today.
 
 `docs/DEPLOYMENT.md` §2a is the account of the gate in the pipeline; §3a lists the settings outside the tree; §3b is the
 procedure by which a person makes the approval this module checks for.

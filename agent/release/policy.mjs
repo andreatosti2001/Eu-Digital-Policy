@@ -52,12 +52,24 @@ export const TRAILERS = Object.freeze({
   dispatchKey: 'Dispatch-Key',
 });
 
+/** The machine decision path of mode 2 (Track M automation S8, 7 Dec 2026;
+ *  docs/ROADMAP-v2.md §8, «Track M automation S8: T2, the machine decision
+ *  path»; docs/AI-SAFE-BOUNDARIES.md §0a). A commit whose subject begins
+ *  with MACHINE_SUBJECT is judged by agent/release/machine.mjs. The class
+ *  names the category its grant must hold (T3). */
+export const MACHINE_SUBJECT = 'maintenance-auto: ';
+export const MACHINE_TRAILERS = Object.freeze({ grant: 'Grant', machineClass: 'Machine-Class', changeId: 'Change-Id' });
+export const MACHINE_CLASS_CATEGORY = Object.freeze({ A0: 'uncertainty_flag', A1: 'document_relation', A2: 'uncertainty_flag' });
+export const MACHINE_ENVIRONMENT = 'production';
+
 /** Strings that mark a commit as authored with an agent's help. A marker, not
  *  an authentication: its absence proves nothing, and the gate says so. */
 export const AGENT_COMMIT_MARKERS = Object.freeze([
   /^Co-Authored-By:.*(?:anthropic\.com|Claude)/im,
   /^Claude-Session:/im,
   /^autonomy: /m,
+  /* the machine decision path (T2): one without a Grant is unledgered */
+  /^maintenance-auto: /,
 ]);
 
 /** Where the release dispatcher keeps its run log. Git-ignored run state,
