@@ -1,0 +1,570 @@
+{
+  "$schema_version": 1,
+  "$description": "A rendering of one Source Scout run for human triage. This is a PREVIEW, not the record: every field here is a pointer or a summary of the SourceCandidate / DataGap records the run actually produced, which live only in agent/records/<trace_id>.jsonl (regenerable, git-ignored, uploaded as this run's workflow artifact). A candidate here is not a data/sources.json record and cannot become one until a human opens the document and reads it — AI-SAFE-BOUNDARIES.md §3.",
+  "$boundaries": "Generated read-only from a completed Scout run and from data/sources.json, read but never written. matches_bibliography and matches_prior_digest are REPORT-LAYER annotations — the Scout itself does not compute them (docs/SOURCE-SCOUT.md, known limitation 6) and they are never written back into any contract record.",
+  "digest_id": "digest-2026-12-07T19-44-48Z",
+  "trace_id": "27847cd8bda7d3e22e33f1642ba50a68",
+  "run_id": "7505ad204ef0287e",
+  "mode": "live",
+  "generated_at": "2026-12-07T19:44:48.676Z",
+  "started_at": "2026-12-07T19:44:21.118Z",
+  "duration_ms": 27558,
+  "environment": {
+    "env": "github-actions",
+    "node": "v22.23.5",
+    "runner_os": "Linux",
+    "workflow": "Source Scout",
+    "run_id": "47902640176",
+    "run_attempt": "1",
+    "event_name": "schedule",
+    "ref_name": "main",
+    "sha": "07e6f742e96a9bc327d2d09f9914341667447a25"
+  },
+  "status": "degraded",
+  "totals": {
+    "candidates": 17,
+    "new_against_bibliography": 15,
+    "duplicate_of_bibliography": 2,
+    "new_against_prior_digests": 8,
+    "previously_proposed": 9,
+    "high_relevance": 17,
+    "gaps": 1,
+    "failed_by_egress_policy": 0,
+    "failed_other": 1,
+    "screened_out": 3,
+    "fetched": 26,
+    "prior_digests_read": 9
+  },
+  "relevance_thresholds": [
+    {
+      "band": "high",
+      "min": 0.75
+    },
+    {
+      "band": "medium",
+      "min": 0.5
+    },
+    {
+      "band": "low",
+      "min": 0
+    }
+  ],
+  "unreadable_prior_digests": [],
+  "candidates": [
+    {
+      "candidate_id": "cand-7f60c1eb527d",
+      "url": "https://digital-strategy.ec.europa.eu/en/news/eu-ban-ai-nudification-apps-starts-apply",
+      "title": "EU ban on AI ‘nudification' apps starts to apply",
+      "publisher": "Shaping Europe’s digital future",
+      "publication_date": "unknown",
+      "authority_class": "authority:commission",
+      "tier_estimate": null,
+      "confidence": 0.75,
+      "relevance_band": "high",
+      "relevance": "Mentions dsa (alias \"digital services act\", 1×); ai-act (short_name \"AI Act\", 2×). Whether it is a development in any of them is not established here.",
+      "about": [
+        "dsa",
+        "ai-act"
+      ],
+      "state": "proposed",
+      "duplicate_candidate_ids": [],
+      "matches_bibliography": null,
+      "matches_prior_digest": null,
+      "retrieval": {
+        "retrieved_at": "2026-12-07T19:44:23.387Z",
+        "checksum": "a2c729f775ce1aab6ed57962b3b52a6a5a669af57a8830d7abaa7868746305e3"
+      }
+    },
+    {
+      "candidate_id": "cand-51b271b8f6a8",
+      "url": "https://digital-strategy.ec.europa.eu/en/news/commission-accepts-metas-commitments-under-dsa-simplify-reporting-illegal-content-and-challenging",
+      "title": "Commission accepts Meta’s commitments under the DSA to simplify reporting illegal content and challenging content moderation",
+      "publisher": "Shaping Europe’s digital future",
+      "publication_date": "unknown",
+      "authority_class": "authority:commission",
+      "tier_estimate": null,
+      "confidence": 0.75,
+      "relevance_band": "high",
+      "relevance": "Mentions dsa (alias \"digital services act\", 4×). Whether it is a development in any of them is not established here.",
+      "about": [
+        "dsa"
+      ],
+      "state": "proposed",
+      "duplicate_candidate_ids": [],
+      "matches_bibliography": null,
+      "matches_prior_digest": null,
+      "retrieval": {
+        "retrieved_at": "2026-12-07T19:44:24.272Z",
+        "checksum": "29676d406691ef203c5c6c2d12368eb42c43650f3489f0de898a55893bda72d4"
+      }
+    },
+    {
+      "candidate_id": "cand-a98e785e9faf",
+      "url": "https://digital-markets-act.ec.europa.eu/factsheet-how-dma-ensures-businesses-using-bookingcom-are-free-set-their-prices-and-bookingcom-2026-09-28_en",
+      "title": "Factsheet - How the DMA ensures businesses using Booking.com are free to set their prices on and off Booking.com",
+      "publisher": "Digital Markets Act (DMA)",
+      "publication_date": "unknown",
+      "authority_class": "authority:commission",
+      "tier_estimate": null,
+      "confidence": 0.75,
+      "relevance_band": "high",
+      "relevance": "Mentions dma (alias \"digital markets act\", 6×); dsa (alias \"digital services act\", 1×). Whether it is a development in any of them is not established here.",
+      "about": [
+        "dma",
+        "dsa"
+      ],
+      "state": "proposed",
+      "duplicate_candidate_ids": [],
+      "matches_bibliography": null,
+      "matches_prior_digest": {
+        "matched_on": "url",
+        "confidence": "exact",
+        "ref": {
+          "origin": "digest digest-2026-10-12T15-34-12Z",
+          "candidate_id": "cand-a98e785e9faf",
+          "title": "Factsheet - How the DMA ensures businesses using Booking.com are free to set their prices on and off Booking.com",
+          "url": "https://digital-markets-act.ec.europa.eu/factsheet-how-dma-ensures-businesses-using-bookingcom-are-free-set-their-prices-and-bookingcom-2026-09-28_en"
+        }
+      },
+      "retrieval": {
+        "retrieved_at": "2026-12-07T19:44:28.984Z",
+        "checksum": "427c1bdce33a24af38db58346bfab62574ab3aabbe1a842004f2c36a798bfd3e"
+      }
+    },
+    {
+      "candidate_id": "cand-d24f37949b72",
+      "url": "https://digital-markets-act.ec.europa.eu/seventh-meeting-digital-markets-act-high-level-group-2026-11-17_en",
+      "title": "Seventh meeting of the Digital Markets Act High-Level Group",
+      "publisher": "Digital Markets Act (DMA)",
+      "publication_date": "unknown",
+      "authority_class": "authority:commission",
+      "tier_estimate": null,
+      "confidence": 0.75,
+      "relevance_band": "high",
+      "relevance": "Mentions dma (alias \"digital markets act\", 9×); dsa (alias \"digital services act\", 2×); ai-act (alias \"artificial intelligence act\", 1×). Whether it is a development in any of them is not established here.",
+      "about": [
+        "dma",
+        "dsa",
+        "ai-act"
+      ],
+      "state": "proposed",
+      "duplicate_candidate_ids": [],
+      "matches_bibliography": null,
+      "matches_prior_digest": {
+        "matched_on": "url",
+        "confidence": "exact",
+        "ref": {
+          "origin": "digest digest-2026-11-23T18-18-06Z",
+          "candidate_id": "cand-d24f37949b72",
+          "title": "Seventh meeting of the Digital Markets Act High-Level Group",
+          "url": "https://digital-markets-act.ec.europa.eu/seventh-meeting-digital-markets-act-high-level-group-2026-11-17_en"
+        }
+      },
+      "retrieval": {
+        "retrieved_at": "2026-12-07T19:44:29.374Z",
+        "checksum": "d32118044187184d0547aa4617c458349bc21743dedb131eabf6029a184a4bae"
+      }
+    },
+    {
+      "candidate_id": "cand-51ac40bb90d6",
+      "url": "https://digital-markets-act.ec.europa.eu/commission-fines-google-eur890-million-breaches-digital-markets-act-2026-07-23_en",
+      "title": "Commission fines Google €890 million for breaches of the Digital Markets Act",
+      "publisher": "Digital Markets Act (DMA)",
+      "publication_date": "unknown",
+      "authority_class": "authority:commission",
+      "tier_estimate": null,
+      "confidence": 0.75,
+      "relevance_band": "high",
+      "relevance": "Mentions dma (alias \"digital markets act\", 9×); dsa (alias \"digital services act\", 1×). Whether it is a development in any of them is not established here.",
+      "about": [
+        "dma",
+        "dsa"
+      ],
+      "state": "proposed",
+      "duplicate_candidate_ids": [],
+      "matches_bibliography": {
+        "matched_on": "url",
+        "confidence": "exact",
+        "ref": {
+          "origin": "data/sources.json",
+          "id": "src-ec-google-dma-fine-2026",
+          "title": "Commission fines Google €890 million for breaches of the Digital Markets Act",
+          "url": "https://digital-markets-act.ec.europa.eu/commission-fines-google-eur890-million-breaches-digital-markets-act-2026-07-23_en"
+        }
+      },
+      "matches_prior_digest": {
+        "matched_on": "url",
+        "confidence": "exact",
+        "ref": {
+          "origin": "digest digest-2026-10-12T15-34-12Z",
+          "candidate_id": "cand-51ac40bb90d6",
+          "title": "Commission fines Google €890 million for breaches of the Digital Markets Act",
+          "url": "https://digital-markets-act.ec.europa.eu/commission-fines-google-eur890-million-breaches-digital-markets-act-2026-07-23_en"
+        }
+      },
+      "retrieval": {
+        "retrieved_at": "2026-12-07T19:44:30.370Z",
+        "checksum": "5b498d8b58d448fb8acddc7824e9f732ce21708f26501265876ac9c0c677bd5c"
+      }
+    },
+    {
+      "candidate_id": "cand-25ab34f927c6",
+      "url": "https://digital-markets-act.ec.europa.eu/commission-provides-guidance-google-ai-interoperability-android-and-sharing-google-search-data-under-2026-07-16_en",
+      "title": "Commission provides guidance to Google for AI interoperability on Android and sharing of Google Search data under the Digital Markets Act",
+      "publisher": "Digital Markets Act (DMA)",
+      "publication_date": "unknown",
+      "authority_class": "authority:commission",
+      "tier_estimate": null,
+      "confidence": 0.75,
+      "relevance_band": "high",
+      "relevance": "Mentions dma (alias \"digital markets act\", 8×); dsa (alias \"digital services act\", 1×); gdpr (short_name \"GDPR\", 1×). Whether it is a development in any of them is not established here.",
+      "about": [
+        "dma",
+        "dsa",
+        "gdpr"
+      ],
+      "state": "proposed",
+      "duplicate_candidate_ids": [],
+      "matches_bibliography": {
+        "matched_on": "url",
+        "confidence": "exact",
+        "ref": {
+          "origin": "data/sources.json",
+          "id": "src-ec-google-dma-specification-2026",
+          "title": "Commission provides guidance to Google for AI interoperability on Android and sharing of Google Search data under the Digital Markets Act",
+          "url": "https://digital-markets-act.ec.europa.eu/commission-provides-guidance-google-ai-interoperability-android-and-sharing-google-search-data-under-2026-07-16_en"
+        }
+      },
+      "matches_prior_digest": {
+        "matched_on": "url",
+        "confidence": "exact",
+        "ref": {
+          "origin": "digest digest-2026-10-12T15-34-12Z",
+          "candidate_id": "cand-25ab34f927c6",
+          "title": "Commission provides guidance to Google for AI interoperability on Android and sharing of Google Search data under the Digital Markets Act",
+          "url": "https://digital-markets-act.ec.europa.eu/commission-provides-guidance-google-ai-interoperability-android-and-sharing-google-search-data-under-2026-07-16_en"
+        }
+      },
+      "retrieval": {
+        "retrieved_at": "2026-12-07T19:44:31.953Z",
+        "checksum": "b54986a111dc0a7431c436711b3b226252dcd64d6ec129e01679d53948063a85"
+      }
+    },
+    {
+      "candidate_id": "cand-7fe90c4566bf",
+      "url": "https://www.edpb.europa.eu/news/hellenic-dpa-fines-teleperformance-greece-eur-100-000-for-gdpr-breaches_en",
+      "title": "Hellenic DPA fines Teleperformance Greece EUR 100 000 for GDPR breaches | European Data Protection Board",
+      "publisher": null,
+      "publication_date": "2026-11-25T12:00:00Z",
+      "authority_class": "authority:edpb",
+      "tier_estimate": "tier:2",
+      "confidence": 0.75,
+      "relevance_band": "high",
+      "relevance": "Mentions gdpr (alias \"general data protection regulation\", 1×). Whether it is a development in any of them is not established here.",
+      "about": [
+        "gdpr"
+      ],
+      "state": "proposed",
+      "duplicate_candidate_ids": [],
+      "matches_bibliography": null,
+      "matches_prior_digest": null,
+      "retrieval": {
+        "retrieved_at": "2026-12-07T19:44:33.350Z",
+        "checksum": "69c791b38b84139b6ec4f47345e173f8be0b7a669bac30ce64a2701a7ac564a4"
+      }
+    },
+    {
+      "candidate_id": "cand-49969343b1c2",
+      "url": "https://www.edpb.europa.eu/news/edpb-and-dpas-from-countries-and-organisation-with-eu-adequacy-decision-take-stock-of-progress_en",
+      "title": "EDPB and DPAs from countries and organisation with EU adequacy decision take stock of progress and set 2027 priorities | European Data Protection Board",
+      "publisher": null,
+      "publication_date": "2026-11-19T12:00:00Z",
+      "authority_class": "authority:edpb",
+      "tier_estimate": "tier:2",
+      "confidence": 0.75,
+      "relevance_band": "high",
+      "relevance": "Mentions gdpr (short_name \"GDPR\", 1×). Whether it is a development in any of them is not established here.",
+      "about": [
+        "gdpr"
+      ],
+      "state": "proposed",
+      "duplicate_candidate_ids": [],
+      "matches_bibliography": null,
+      "matches_prior_digest": null,
+      "retrieval": {
+        "retrieved_at": "2026-12-07T19:44:34.350Z",
+        "checksum": "101c651a60e1f129d610095d03e53d389f6c8c1447a56cf26459342088835fd0"
+      }
+    },
+    {
+      "candidate_id": "cand-2feeaf1e45a9",
+      "url": "https://www.edpb.europa.eu/news/norwegian-dpa-fines-private-individual-for-credit-check-and-publication-of-personal-data_en",
+      "title": "Norwegian DPA fines private individual for credit check and publication of personal data without a lawful basis | European Data Protection Board",
+      "publisher": null,
+      "publication_date": "2026-11-19T12:00:00Z",
+      "authority_class": "authority:edpb",
+      "tier_estimate": "tier:2",
+      "confidence": 0.75,
+      "relevance_band": "high",
+      "relevance": "Mentions gdpr (short_name \"GDPR\", 4×). Whether it is a development in any of them is not established here.",
+      "about": [
+        "gdpr"
+      ],
+      "state": "proposed",
+      "duplicate_candidate_ids": [],
+      "matches_bibliography": null,
+      "matches_prior_digest": {
+        "matched_on": "url",
+        "confidence": "exact",
+        "ref": {
+          "origin": "digest digest-2026-11-23T18-18-06Z",
+          "candidate_id": "cand-2feeaf1e45a9",
+          "title": "Norwegian DPA fines private individual for credit check and publication of personal data without a lawful basis | European Data Protection Board",
+          "url": "https://www.edpb.europa.eu/news/norwegian-dpa-fines-private-individual-for-credit-check-and-publication-of-personal-data_en"
+        }
+      },
+      "retrieval": {
+        "retrieved_at": "2026-12-07T19:44:35.351Z",
+        "checksum": "601117b9f0c29b37b718bbe23b5ef11b46aa5b2d4fb4830a6a2050179ba0f28b"
+      }
+    },
+    {
+      "candidate_id": "cand-27602b615354",
+      "url": "https://www.edpb.europa.eu/news/the-norwegian-data-protection-authority-fines-social-garden-as-for-publishing-personal-data_en",
+      "title": "The Norwegian Data Protection Authority fines Social Garden AS for publishing personal data without a lawful basis | European Data Protection Board",
+      "publisher": null,
+      "publication_date": "2026-11-19T12:00:00Z",
+      "authority_class": "authority:edpb",
+      "tier_estimate": "tier:2",
+      "confidence": 0.75,
+      "relevance_band": "high",
+      "relevance": "Mentions gdpr (short_name \"GDPR\", 5×). Whether it is a development in any of them is not established here.",
+      "about": [
+        "gdpr"
+      ],
+      "state": "proposed",
+      "duplicate_candidate_ids": [],
+      "matches_bibliography": null,
+      "matches_prior_digest": {
+        "matched_on": "url",
+        "confidence": "exact",
+        "ref": {
+          "origin": "digest digest-2026-11-23T18-18-06Z",
+          "candidate_id": "cand-27602b615354",
+          "title": "The Norwegian Data Protection Authority fines Social Garden AS for publishing personal data without a lawful basis | European Data Protection Board",
+          "url": "https://www.edpb.europa.eu/news/the-norwegian-data-protection-authority-fines-social-garden-as-for-publishing-personal-data_en"
+        }
+      },
+      "retrieval": {
+        "retrieved_at": "2026-12-07T19:44:36.351Z",
+        "checksum": "a38394c3bd150604cb3be74326982a17be5ef7d433f23091b7f8be41783622ce"
+      }
+    },
+    {
+      "candidate_id": "cand-c732842b4b6f",
+      "url": "https://www.edps.europa.eu/data-protection/our-work/publications/annual-reports/2026-05-07-annual-report-2025-protecting-people-changing-digital-world_en",
+      "title": "Annual Report 2025: protecting people in a changing digital world",
+      "publisher": "European Data Protection Supervisor",
+      "publication_date": "unknown",
+      "authority_class": "authority:edps",
+      "tier_estimate": "tier:2",
+      "confidence": 0.75,
+      "relevance_band": "high",
+      "relevance": "Mentions ai-act (short_name \"AI Act\", 7×); charter (short_name \"Charter\", 1×). Whether it is a development in any of them is not established here.",
+      "about": [
+        "ai-act",
+        "charter"
+      ],
+      "state": "proposed",
+      "duplicate_candidate_ids": [],
+      "matches_bibliography": null,
+      "matches_prior_digest": null,
+      "retrieval": {
+        "retrieved_at": "2026-12-07T19:44:39.357Z",
+        "checksum": "349f41effee379155208ed1088f3b5581021192c8c34306c2bcb7732f6c40c08"
+      }
+    },
+    {
+      "candidate_id": "cand-f4635ba18e05",
+      "url": "https://www.edps.europa.eu/data-protection/our-work/publications/opinions/2026-11-12-edps-opinion-362026-regulation-eu-kids-act-eu-keeping-internet-digital-spaces-accountable-and-trustworthy",
+      "title": "EDPS Opinion 36/2026 on the Proposal for a Regulation EU KIDS Act - 'EU Keeping Internet Digital Spaces Accountable and Trustworthy'",
+      "publisher": "European Data Protection Supervisor",
+      "publication_date": "unknown",
+      "authority_class": "authority:edps",
+      "tier_estimate": "tier:2",
+      "confidence": 0.75,
+      "relevance_band": "high",
+      "relevance": "Mentions ai-act (short_name \"AI Act\", 7×); charter (short_name \"Charter\", 3×); gdpr (short_name \"GDPR\", 1×). Whether it is a development in any of them is not established here.",
+      "about": [
+        "ai-act",
+        "charter",
+        "gdpr"
+      ],
+      "state": "proposed",
+      "duplicate_candidate_ids": [],
+      "matches_bibliography": null,
+      "matches_prior_digest": null,
+      "retrieval": {
+        "retrieved_at": "2026-12-07T19:44:41.361Z",
+        "checksum": "f95f47f29355d517dc63fce3a1be5e168166060ed67ed4937d4641c862f6f6ee"
+      }
+    },
+    {
+      "candidate_id": "cand-28fb8e3876f8",
+      "url": "https://www.edps.europa.eu/organisation/data-protection-within-edps_en",
+      "title": "Data protection within the EDPS",
+      "publisher": "European Data Protection Supervisor",
+      "publication_date": "unknown",
+      "authority_class": "authority:edps",
+      "tier_estimate": "tier:2",
+      "confidence": 0.75,
+      "relevance_band": "high",
+      "relevance": "Mentions ai-act (short_name \"AI Act\", 7×). Whether it is a development in any of them is not established here.",
+      "about": [
+        "ai-act"
+      ],
+      "state": "proposed",
+      "duplicate_candidate_ids": [],
+      "matches_bibliography": null,
+      "matches_prior_digest": null,
+      "retrieval": {
+        "retrieved_at": "2026-12-07T19:44:42.362Z",
+        "checksum": "1b5d6bdf77096eaada8c0bf8f43642e422b8b900f737f272c04390f9284401b5"
+      }
+    },
+    {
+      "candidate_id": "cand-d290c7a411e7",
+      "url": "https://www.edps.europa.eu/about/data-protection-within-edps/data-protection-officer-edps_en",
+      "title": "The Data Protection Officer at the EDPS",
+      "publisher": "European Data Protection Supervisor",
+      "publication_date": "unknown",
+      "authority_class": "authority:edps",
+      "tier_estimate": "tier:2",
+      "confidence": 0.75,
+      "relevance_band": "high",
+      "relevance": "Mentions gdpr (alias \"general data protection regulation\", 1×); ai-act (short_name \"AI Act\", 7×). Whether it is a development in any of them is not established here.",
+      "about": [
+        "gdpr",
+        "ai-act"
+      ],
+      "state": "proposed",
+      "duplicate_candidate_ids": [],
+      "matches_bibliography": null,
+      "matches_prior_digest": null,
+      "retrieval": {
+        "retrieved_at": "2026-12-07T19:44:43.360Z",
+        "checksum": "1df1ce6a96aa6f0f26d5b10d78d927e233b754d8b6fec777caf06e327a539b13"
+      }
+    },
+    {
+      "candidate_id": "cand-7ce978315d49",
+      "url": "https://www.enisa.europa.eu/news/enisa-reveals-the-state-of-cybersecurity-in-the-union",
+      "title": "ENISA reveals the State of Cybersecurity in the Union | ENISA",
+      "publisher": null,
+      "publication_date": "2026-11-10T13:02:54+02:00",
+      "authority_class": "authority:enisa",
+      "tier_estimate": "tier:2",
+      "confidence": 0.75,
+      "relevance_band": "high",
+      "relevance": "Mentions cra (alias \"cyber resilience act\", 1×); csa (alias \"cyber solidarity act\", 1×); nis2 (short_name \"NIS2\", 6×). Whether it is a development in any of them is not established here.",
+      "about": [
+        "cra",
+        "csa",
+        "nis2"
+      ],
+      "state": "proposed",
+      "duplicate_candidate_ids": [],
+      "matches_bibliography": null,
+      "matches_prior_digest": {
+        "matched_on": "url",
+        "confidence": "exact",
+        "ref": {
+          "origin": "digest digest-2026-11-16T15-54-39Z",
+          "candidate_id": "cand-7ce978315d49",
+          "title": "ENISA reveals the State of Cybersecurity in the Union | ENISA",
+          "url": "https://www.enisa.europa.eu/news/enisa-reveals-the-state-of-cybersecurity-in-the-union"
+        }
+      },
+      "retrieval": {
+        "retrieved_at": "2026-12-07T19:44:45.382Z",
+        "checksum": "36c21b6e17b2946e31602eddef33263b914923909245bc58e935c304b83221e7"
+      }
+    },
+    {
+      "candidate_id": "cand-e11f3e4fe661",
+      "url": "https://www.enisa.europa.eu/news/exploring-the-evolution-of-the-cyber-threat-landscape-how-dependencies-weaken-our-digital-resilience",
+      "title": "Exploring the evolution of the cyber threat landscape: How dependencies weaken our digital resilience | ENISA",
+      "publisher": null,
+      "publication_date": "2026-09-22T13:02:38+03:00",
+      "authority_class": "authority:enisa",
+      "tier_estimate": "tier:2",
+      "confidence": 0.75,
+      "relevance_band": "high",
+      "relevance": "Mentions nis2 (short_name \"NIS2\", 2×). Whether it is a development in any of them is not established here.",
+      "about": [
+        "nis2"
+      ],
+      "state": "proposed",
+      "duplicate_candidate_ids": [],
+      "matches_bibliography": null,
+      "matches_prior_digest": {
+        "matched_on": "url",
+        "confidence": "exact",
+        "ref": {
+          "origin": "digest digest-2026-10-12T15-34-12Z",
+          "candidate_id": "cand-e11f3e4fe661",
+          "title": "Exploring the evolution of the cyber threat landscape: How dependencies weaken our digital resilience | ENISA",
+          "url": "https://www.enisa.europa.eu/news/exploring-the-evolution-of-the-cyber-threat-landscape-how-dependencies-weaken-our-digital-resilience"
+        }
+      },
+      "retrieval": {
+        "retrieved_at": "2026-12-07T19:44:46.530Z",
+        "checksum": "9a360b1776d93c3d45c9bc6a6a5b48c4bd04628768677c8e7d729637d0e97981"
+      }
+    },
+    {
+      "candidate_id": "cand-44e9b03047e6",
+      "url": "https://www.enisa.europa.eu/news/the-cra-single-reporting-platform-is-launched",
+      "title": "The CRA Single Reporting Platform is launched | ENISA",
+      "publisher": null,
+      "publication_date": "2026-09-11T12:00:00Z",
+      "authority_class": "authority:enisa",
+      "tier_estimate": "tier:2",
+      "confidence": 0.75,
+      "relevance_band": "high",
+      "relevance": "Mentions cra (alias \"cyber resilience act\", 3×). Whether it is a development in any of them is not established here.",
+      "about": [
+        "cra"
+      ],
+      "state": "proposed",
+      "duplicate_candidate_ids": [],
+      "matches_bibliography": null,
+      "matches_prior_digest": {
+        "matched_on": "url",
+        "confidence": "exact",
+        "ref": {
+          "origin": "digest digest-2026-10-12T15-34-12Z",
+          "candidate_id": "cand-44e9b03047e6",
+          "title": "The CRA Single Reporting Platform is launched | ENISA",
+          "url": "https://www.enisa.europa.eu/news/the-cra-single-reporting-platform-is-launched"
+        }
+      },
+      "retrieval": {
+        "retrieved_at": "2026-12-07T19:44:47.943Z",
+        "checksum": "fadbf0fcc18d092e87c9a0841cd5fe31a6d4f8408b7802546b5f51047c5643c6"
+      }
+    }
+  ],
+  "gaps": [
+    {
+      "gap_id": "gap-3d3d635f9c74",
+      "gap_kind": "retrieval_blocked",
+      "url": "https://eur-lex.europa.eu/",
+      "blocked_by_egress": false,
+      "why_open": "Retrieval failed: origin answered 202 (status 202).",
+      "closes_with": "Retrieving https://eur-lex.europa.eu/ successfully and reading what it says.",
+      "state": "open"
+    }
+  ],
+  "redactions": 0
+}
