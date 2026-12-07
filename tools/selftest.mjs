@@ -4715,3 +4715,50 @@ test('S9.3 · machine_record: its shape checked wherever it appears, before any 
   /* the contract is not accepted: the field is still refused there, by S9's row */
   assert.ok(conformance(withRule(mr()), readContract()).some((e) => /machine_record: a field the accepted shape does not have/.test(e)));
 });
+
+/* Track M automation S9 (7 Dec 2026; docs/ROADMAP-v2.md §8, «Track M automation S9: the page label, mechanism 7 (T7)»): a
+   record a machine flagged says so, derived from machine_record alone; without the field every page is what it was. The
+   change id and the dates below are placeholders. */
+test('S9.3 · the page label: derived from machine_record, the deadline the author\'s 30 days, no output changed without the field', async () => {
+  const { machineNotice, REVIEW_DEADLINE_DAYS, addDays } = await import('../js/machine-record.js');
+  const { PROMOTION_CRITERIA } = await import('../agent/maintenance/schedule/shadow.mjs');
+  assert.equal(REVIEW_DEADLINE_DAYS, PROMOTION_CRITERIA.A0.review_deadline_days, 'one number, the author\'s');
+  assert.equal(addDays('2026-12-07', 30), '2027-01-06');
+  assert.equal(addDays('0000-12-31', 1), '0001-01-01');
+  assert.equal(machineNotice({ requires_verification: true }), null, 'no machine_record, no label');
+  const mr = { class: 'A0', recorded_at: '2026-12-07', change_id: 'rchg-placeholder', verification_id: null };
+  const n = machineNotice({ machine_record: mr, requires_verification: true }, { kind: 'rule', today: null });
+  assert.equal(n.title, 'Flagged by a machine reading — no person has read it');
+  assert.equal(n.body, 'On 7 Dec 2026 the maintenance pipeline recorded a change (rchg-placeholder) that reaches this rule. It adds uncertainty and changes nothing else: what the rule says has not been re-read. Review due by 6 Jan 2027.');
+  assert.equal(n.overdue, false);
+  const late = machineNotice({ machine_record: mr }, { kind: 'rule', today: '2027-01-07' });
+  assert.equal(late.overdue, true);
+  assert.match(late.body, /Review overdue since 6 Jan 2027: no person has read this alert in the 30 days the author set\.$/);
+  assert.equal(machineNotice({ machine_record: mr }, { today: '2027-01-06' }).overdue, false, 'due on the day, not overdue');
+  assert.match(machineNotice({ machine_record: { ...mr, class: 'A2' } }, { kind: 'rule' }).body, /recorded a corrigendum \(rchg-placeholder\) to the act this rule reads/);
+  const p = machineNotice({ machine_record: mr }, { kind: 'provision' });
+  assert.equal(p.badge, 'flagged by a machine reading, not yet read by a person');
+  assert.equal(p.badgeTitle, 'Recorded 7 Dec 2026, change rchg-placeholder; review due by 6 Jan 2027.');
+
+  /* the instrument view: the badge replaces the article-number badge, which an alert would make false */
+  const { renderInstrument } = await import('../js/instrument-view.js');
+  const db = loadDb();
+  const inst = db.instruments.instruments.find((i) => (i.provisions ?? []).length);
+  const before = renderInstrument(inst, { ix: buildIndex(db), db, overlay: {}, today: null, root: '' });
+  assert.doesNotMatch(before, /data-machine="1"/, 'no record carries the field today');
+  const flagged = loadDb();
+  const fi = flagged.instruments.instruments.find((i) => i.id === inst.id);
+  Object.assign(fi.provisions[0], { requires_verification: true, machine_record: mr });
+  const html = renderInstrument(fi, { ix: buildIndex(flagged), db: flagged, overlay: {}, today: null, root: '' });
+  assert.match(html, /data-machine="1" title="Recorded 7 Dec 2026, change rchg-placeholder; review due by 6 Jan 2027\.">flagged by a machine reading, not yet read by a person</);
+  assert.doesNotMatch(html, /article number not confirmed against the consolidated text/, 'the alert is not a doubt about the article number');
+  /* a person's flag, without machine_record, reads as it always did */
+  const person = loadDb();
+  const pi = person.instruments.instruments.find((i) => i.id === inst.id);
+  pi.provisions[0].requires_verification = true;
+  assert.match(renderInstrument(pi, { ix: buildIndex(person), db: person, overlay: {}, today: null, root: '' }), /article number not confirmed against the consolidated text/);
+  /* the rule view reads the same derivation */
+  const applies = readFileSync(join(ROOT, 'js', 'applies.js'), 'utf8');
+  assert.match(applies, /import \{ machineNotice \} from '\.\/machine-record\.js'/);
+  assert.match(applies, /machineNotice\(r, \{ kind: 'rule'/);
+});

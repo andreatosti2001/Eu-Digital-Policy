@@ -19,6 +19,7 @@
 import { loadAll, index, renderError, label as taxLabel, note as taxNote } from './data.js';
 import * as F from './format.js';
 import { authoritiesFor } from './dna.js';
+import { machineNotice } from './machine-record.js';
 
 const esc = (s) => String(s == null ? '' : s)
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -209,6 +210,10 @@ function hitHTML(h) {
   /* an exemption object (v2) prints its text, as a string exemption does */
   const li = (arr) => arr.map((x) => '<li>' + esc(typeof x === 'string' ? x : (x && x.text) || '') + '</li>').join('');
 
+  /* mechanism 7 (7 Dec 2026, docs/ROADMAP-v2.md §8, «Track M automation S9: the page label, mechanism 7 (T7)»): a rule a
+     machine flagged says so, derived from machine_record alone; without one, nothing below changes */
+  const mn = machineNotice(r, { kind: 'rule', today: new Date().toISOString().slice(0, 10) });
+
   return '<div class="ap-hit">' +
     '<div class="ap-hit-head">' +
       '<span class="ap-verdict" data-v="' + VERDICT[h.outcome].slug + '">' + esc(VERDICT[h.outcome].word) + '</span>' +
@@ -228,7 +233,8 @@ function hitHTML(h) {
     (dates ? '<div class="ap-field"><h4>Key dates</h4><div class="ap-provs">' + dates + '</div></div>' : '') +
     ((r.exemptions || []).length ? '<div class="ap-field"><h4>Exemptions</h4><ul class="ap-list">' + li(r.exemptions) + '</ul></div>' : '') +
     ((r.depends_on || []).length ? '<div class="ap-field warn"><h4>Depends on</h4><ul class="ap-list">' + li(r.depends_on) + '</ul></div>' : '') +
-    (r.requires_verification ? '<div class="ap-field warn"><h4>Requires verification</h4><p class="ap-list">' +
+    (mn ? '<div class="ap-field warn" data-machine="1"><h4>' + esc(mn.title) + '</h4><p class="ap-list">' + esc(mn.body) + '</p></div>' : '') +
+    (r.requires_verification && !mn ? '<div class="ap-field warn"><h4>Requires verification</h4><p class="ap-list">' +
       esc(r.verification_note || '') + '</p></div>' : '') +
     (srcs ? '<div class="ap-field"><h4>Sources</h4><ul class="ap-cites">' + srcs + '</ul></div>' : '') +
     '<div class="ap-verified">Rule last verified ' +
