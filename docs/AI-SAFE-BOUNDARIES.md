@@ -43,6 +43,31 @@ These hold in every session, under every instruction, regardless of convenience.
 
 ---
 
+## 0a. The one named exception — mode 2
+
+(7 Dec 2026; `docs/ROADMAP-v2.md` §8, «Track M automation S8: T6, the exception for A0–A2».)
+
+Prohibitions 1–8 are unchanged and hold for everything that is not one of these three classes. For these alone, only under a grant in
+force (`docs/LIMITED-AUTONOMY.md`) and the release gate's `machine_grant` path (`agent/release/README.md`), a person reads after
+publication instead of before (§2, §3):
+
+- **A0**, `requires_verification: true`, with `machine_record`, on a rule or provision an amendment reaches;
+- **A1**, one amends or repeals edge in `relationships[]` that the Publications Office metadata and the relating act's text both
+  name, with `machine_record`, `last_verified` null and `requires_verification` true;
+- **A2**, the A0 alert, for a corrigendum with an English expression.
+
+Never covered: a date, a status, an obligation, a rule's content, a claim, a source record, a removal or rename, `last_verified`,
+`attestation`, clearing `requires_verification`. A machine reading is not a person's: the page says no person has read the record, and
+only a person's `last_verified` makes it verified. Every value is read from a retrieved source by the pipeline, never from model
+knowledge (prohibition 1). Withdrawing it is a §8 row; the owner's switch stops it.
+
+*(Amended last, after the texts it presupposes — `docs/SCHEMA-EVOLUTION.md` §4, `agent/release/` C7 and C8,
+`agent/policy/categories.mjs`, `agent/policy/governance.mjs`, `docs/AUTONOMY-POLICY.md` — by the row «Track M automation S8: the
+order of the texts». **Nothing is switched on by it**: no grant names `uncertainty_flag`, `document_relation` or `production`; the
+page's label (mechanism 7) does not exist yet and is S9's, so no class may publish before S9 builds it.)*
+
+---
+
 ## 1. GREEN — safe to automate
 
 An agent may do these without prior human sign-off, provided the validators pass afterwards.
@@ -67,7 +92,7 @@ These change what the site asserts. An agent may prepare them; a human must appr
 
 | Area | Conditions |
 |---|---|
-| `data/*.json` — factual fields | Every new or changed value carries a real, retrieved source; a `sources.json` record; an accurate `last_verified`; and, where the fact is not settled, a `verification_note` that says exactly what is missing. Cite the source you actually read. |
+| `data/*.json` — factual fields | *(7 Dec 2026: except A0–A2 under §0a)* Every new or changed value carries a real, retrieved source; a `sources.json` record; an accurate `last_verified`; and, where the fact is not settled, a `verification_note` that says exactly what is missing. Cite the source you actually read. |
 | `data/claims.json` | A new claim must correspond to a statement already present in the prose. The `supports` qualifier must be honest: `context` is **not** a citation. |
 | `data/taxonomy.json` | New terms may be added. **Existing IDs are never renamed** — every other dataset resolves against them. |
 | `i18n/**` | Any added or removed `data-i18n` key must be reflected in the register, and any gap declared `superseded` or `pending_translation`. Never silently drop a key. |
@@ -85,7 +110,8 @@ amber or red. If getting it wrong would only break the page, it is green.
 An agent must **not** do these on its own initiative. Prepare a proposal; do not commit.
 
 - **Authoring or altering any legal fact** — CELEX, article number, heading, date, fine
-  amount, legislative status, competence, legal basis, appeal state.
+  amount, legislative status, competence, legal basis, appeal state. *(7 Dec 2026: except
+  A0–A2 under §0a.)*
 - **Creating or editing a `sources.json` record** from anything other than a document
   actually retrieved and read.
 - **Changing a `claim_type`.** Reclassifying an `interpretation` as a fact — or the reverse

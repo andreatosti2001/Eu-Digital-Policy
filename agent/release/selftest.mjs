@@ -1102,7 +1102,9 @@ test('G15 · AGENT-ATTRIBUTED COMMITS WITH NO PROPOSAL are reported; --strict-un
 test('G16 · a grant-based (autonomy) commit must name a grant the tracked grant ledger holds', () => {
   const w = gateWorld();
   mkdirSync(join(w.root, 'agent', 'policy', 'governance'), { recursive: true });
-  writeFileSync(join(w.root, 'agent/policy/governance/grants.jsonl'), '{"grant_id":"grant-real-1"}\n');
+  /* the grant names its paths, as every real grant does (agent/policy/governance.mjs validateGrant);
+     since Track M automation S8 (7 Dec 2026) C7 holds the commit to them — G16b */
+  writeFileSync(join(w.root, 'agent/policy/governance/grants.jsonl'), '{"grant_id":"grant-real-1","path_allowlist":["data/"]}\n');
   commitAll(w.root, 'grants');
   writeFileSync(join(w.root, 'data', 'x.json'), '{"a":1}\n');
   commitAll(w.root, 'autonomy: a change\n\nProposal:  prop-x (C, produced by a)\nGrant(s):  grant-real-1 by Someone on 2026-11-04, expires 2027-03-09');
@@ -1110,6 +1112,132 @@ test('G16 · a grant-based (autonomy) commit must name a grant the tracked grant
   writeFileSync(join(w.root, 'data', 'x.json'), '{"a":2}\n');
   commitAll(w.root, 'autonomy: another\n\nProposal:  prop-y (C, produced by a)\nGrant(s):  grant-invented-9 by Someone on 2026-11-04, expires 2027-03-09');
   assert.equal(status(gateOn(w), 'C7'), FAIL);
+});
+
+/* Track M automation S8 (7 Dec 2026; docs/ROADMAP-v2.md §8, «Track M automation S8: T2, the machine decision
+   path», the part that lands in S8): before, C7 checked only that the grant an autonomy commit names is in the
+   ledger AT THE HEAD. A commit could add the grant itself, or write outside every path the grant names, and pass. */
+test('G16b · a grant-based commit stays inside its grant\'s paths, and the grant precedes it', () => {
+  const grants = 'agent/policy/governance/grants.jsonl';
+  const msg = (p) => `autonomy: ${p}\n\nProposal:  ${p} (C, produced by a)\nGrant(s):  grant-docs-1 by Someone on 2026-11-04, expires 2027-03-09`;
+  const world = () => {
+    const w = gateWorld();
+    mkdirSync(join(w.root, 'agent', 'policy', 'governance'), { recursive: true });
+    mkdirSync(join(w.root, 'docs'), { recursive: true });
+    return w;
+  };
+  /* inside the grant's paths, the grant committed first: passes */
+  const ok = world();
+  writeFileSync(join(ok.root, grants), '{"grant_id":"grant-docs-1","path_allowlist":["docs/"]}\n'); commitAll(ok.root, 'grants');
+  writeFileSync(join(ok.root, 'docs', 'a.md'), 'a\n'); commitAll(ok.root, msg('prop-in'));
+  assert.equal(status(gateOn(ok), 'C7'), PASS);
+  /* a file outside every path the grant names: refused, and the file is named */
+  writeFileSync(join(ok.root, 'data', 'x.json'), '{"a":9}\n'); commitAll(ok.root, msg('prop-out'));
+  const out = gateOn(ok);
+  assert.equal(status(out, 'C7'), FAIL);
+  assert.match(out.conditions.find((c) => c.id.startsWith('C7')).why, /data\/x\.json/);
+  /* the grant added in the same commit as the change it would authorise: refused */
+  const same = world();
+  writeFileSync(join(same.root, grants), '{"grant_id":"grant-docs-1","path_allowlist":["docs/"]}\n');
+  writeFileSync(join(same.root, 'docs', 'b.md'), 'b\n'); commitAll(same.root, msg('prop-same'));
+  const s = gateOn(same);
+  assert.equal(status(s, 'C7'), FAIL);
+  assert.match(s.conditions.find((c) => c.id.startsWith('C7')).why, /parent/);
+});
+
+/* ---- the machine decision path of mode 2 (Track M automation S8, 7 Dec 2026; docs/ROADMAP-v2.md §8, «Track M
+   automation S8: T2, the machine decision path»; docs/AI-SAFE-BOUNDARIES.md §0a). Placeholder records only: no
+   CELEX, no date, no relation here is a legal fact. ---- */
+
+const MR = (cls) => ({ class: cls, recorded_at: '2026-12-07', change_id: 'rchg-fixture-0001', verification_id: cls === 'A1' ? 'ver-fixture-0001' : null });
+const EDGE = { id: 'rel-fixture-1', from: 'inst-a', to: 'inst-b', kind: 'relationship_kind:amends', last_verified: '2026-01-01', summary: 'a fixture edge, read by a person', provisions: [], claims: [], sources: [], symmetric: false };
+const DATA = { $schema_version: '1.0.0', instruments: [{ id: 'inst-a', status: 'status:in-force', provisions: [{ id: 'inst-a:p1', requires_verification: false }, { id: 'inst-a:p2', requires_verification: true }] }], relationships: [EDGE] };
+const txt = (o) => JSON.stringify(o, null, 2) + '\n';
+const variant = (f) => { const d = structuredClone(DATA); f(d); return txt(d); };
+const machineEdge = (over = {}) => ({ id: 'rel-machine-1', from: 'inst-b', to: 'inst-a', kind: 'relationship_kind:repeals', last_verified: null, requires_verification: true, summary: 'a fixture edge, composed by the pipeline', provisions: [], claims: [], sources: [], symmetric: false, machine_record: MR('A1'), ...over });
+
+test('G19a · machine data diff: A1 adds edges only, each labelled; A0/A2 only raise a flag, labelled', async () => {
+  const { machineDataProblems } = await import('./machine.mjs');
+  const base = txt(DATA);
+  /* A1: one labelled edge added — nothing to say */
+  assert.deepEqual(machineDataProblems(base, variant((d) => d.relationships.push(machineEdge())), 'A1'), []);
+  /* A1: last_verified written, machine_record missing, attestation, an existing edge changed or removed, a status changed */
+  assert.match(machineDataProblems(base, variant((d) => d.relationships.push(machineEdge({ last_verified: '2026-12-07' }))), 'A1').join(' '), /last_verified/);
+  assert.match(machineDataProblems(base, variant((d) => { const e = machineEdge(); delete e.machine_record; d.relationships.push(e); }), 'A1').join(' '), /machine_record/);
+  assert.match(machineDataProblems(base, variant((d) => d.relationships.push(machineEdge({ attestation: {} }))), 'A1').join(' '), /attestation/);
+  assert.match(machineDataProblems(base, variant((d) => { d.relationships[0].kind = 'relationship_kind:repeals'; }), 'A1').join(' '), /rel-fixture-1.*kind/);
+  assert.match(machineDataProblems(base, variant((d) => { d.relationships = []; }), 'A1').join(' '), /removed/);
+  assert.match(machineDataProblems(base, variant((d) => { d.instruments[0].status = 'status:repealed'; }), 'A1').join(' '), /status/);
+  /* A0: requires_verification raised with machine_record — nothing to say; and on a record already flagged */
+  assert.deepEqual(machineDataProblems(base, variant((d) => { Object.assign(d.instruments[0].provisions[0], { requires_verification: true, machine_record: MR('A0') }); }), 'A0'), []);
+  assert.deepEqual(machineDataProblems(base, variant((d) => { d.instruments[0].provisions[1].machine_record = MR('A2'); }), 'A2'), []);
+  /* A0: a flag cleared; machine_record without the flag; the flag without machine_record; an edge added; the wrong class */
+  assert.match(machineDataProblems(base, variant((d) => { Object.assign(d.instruments[0].provisions[1], { requires_verification: false, machine_record: MR('A0') }); }), 'A0').join(' '), /requires_verification/);
+  assert.match(machineDataProblems(base, variant((d) => { d.instruments[0].provisions[0].machine_record = MR('A0'); }), 'A0').join(' '), /without requires_verification/);
+  assert.match(machineDataProblems(base, variant((d) => { d.instruments[0].provisions[0].requires_verification = true; }), 'A0').join(' '), /requires_verification/);
+  assert.match(machineDataProblems(base, variant((d) => d.relationships.push(machineEdge())), 'A0').join(' '), /added/);
+  assert.match(machineDataProblems(base, variant((d) => { Object.assign(d.instruments[0].provisions[0], { requires_verification: true, machine_record: MR('A1') }); }), 'A0').join(' '), /class/);
+  /* a reorder is a change too */
+  const two = variant((d) => d.relationships.push({ ...EDGE, id: 'rel-fixture-2' }));
+  assert.match(machineDataProblems(two, txt({ ...JSON.parse(two), relationships: [...JSON.parse(two).relationships].reverse() }), 'A1').join(' '), /reordered/);
+});
+
+test('G19b · C7 judges a maintenance-auto commit by its grant, not as a decision; C8 counts one without a Grant', () => {
+  const grants = 'agent/policy/governance/grants.jsonl';
+  const auto = (extra = '') => `maintenance-auto: one edge\n\nProposal: prop-edge-fixture-1\nMachine-Class: A1\nChange-Id: rchg-fixture-0001${extra}`;
+  const world = () => { const w = gateWorld(); mkdirSync(join(w.root, 'agent', 'policy', 'governance'), { recursive: true }); return w; };
+  const why = (r, id) => r.conditions.find((c) => c.id.startsWith(id)).why;
+  /* a grant that exists before the commit but cannot hold for mode 2 under today's policy */
+  const w = world();
+  writeFileSync(join(w.root, grants), '{"grant_id":"grant-m-1","action":"enable","categories":["document_relation"],"path_allowlist":["data/"],"environments":["production"]}\n');
+  commitAll(w.root, 'grants');
+  writeFileSync(join(w.root, 'data', 'x.json'), '{"a":1}\n'); commitAll(w.root, auto('\nGrant: grant-m-1'));
+  const r = gateOn(w);
+  assert.equal(status(r, 'C7'), FAIL);
+  assert.match(why(r, 'C7'), /grant grant-m-1 does not hold at the commit's date/);
+  assert.doesNotMatch(why(r, 'C7'), /no Approval trailer/);
+  /* the grant added in the same commit */
+  const s = world();
+  writeFileSync(join(s.root, grants), '{"grant_id":"grant-m-2","action":"enable"}\n');
+  writeFileSync(join(s.root, 'data', 'x.json'), '{"a":2}\n'); commitAll(s.root, auto('\nGrant: grant-m-2'));
+  assert.match(why(gateOn(s), 'C7'), /parent/);
+  /* no Grant trailer: C7 says so, and C8 counts it unledgered */
+  const n = world();
+  writeFileSync(join(n.root, 'data', 'x.json'), '{"a":3}\n'); commitAll(n.root, auto());
+  const nr = gateOn(n);
+  assert.match(why(nr, 'C7'), /names no Grant/);
+  assert.equal(status(nr, 'C8'), WARN);
+  /* and without a Proposal either: C7 sees nothing, C8 still counts it */
+  const q = world();
+  writeFileSync(join(q.root, 'data', 'x.json'), '{"a":4}\n'); commitAll(q.root, 'maintenance-auto: unannounced\n\nMachine-Class: A0');
+  assert.equal(status(gateOn(q), 'C8'), WARN);
+});
+
+/* The end-to-end pass T2 deferred to T4 (7 Dec 2026): a grant a person wrote, naming document_relation and
+   production, BEFORE a maintenance-auto commit that adds one labelled edge — C7 passes it as a machine grant. The
+   same commit with the edge's last_verified written, or a status changed, is refused. */
+test('G19c · a labelled A1 commit under a valid mode-2 grant passes C7; anything beyond it does not', () => {
+  const grants = 'agent/policy/governance/grants.jsonl';
+  const grant = { grant_id: 'grant-mode2-1', action: 'enable', categories: ['document_relation'], path_allowlist: ['data/instruments.json'],
+    field_allowlist: { 'data/instruments.json': ['relationships[]', 'machine_record'] }, max_automatic_risk: 'low', environments: ['production'],
+    decided_by: 'a-named-person-who-is-not-an-agent', decided_at: '2026-12-07T00:00:00Z', expires_at: '2099-01-01T00:00:00Z',
+    authority: 'a fixture grant in a temporary repository; in force nowhere' };
+  const msg = 'maintenance-auto: one edge\n\nProposal: prop-edge-fixture-1\nGrant: grant-mode2-1\nMachine-Class: A1\nChange-Id: rchg-fixture-0001';
+  const world = (edit) => {
+    const w = gateWorld();
+    mkdirSync(join(w.root, 'agent', 'policy', 'governance'), { recursive: true });
+    writeFileSync(join(w.root, grants), JSON.stringify(grant) + '\n');
+    writeFileSync(join(w.root, 'data', 'instruments.json'), txt(DATA));
+    commitAll(w.root, 'grant and data, by a person');
+    writeFileSync(join(w.root, 'data', 'instruments.json'), variant(edit));
+    commitAll(w.root, msg);
+    return gateOn(w);
+  };
+  const ok = world((d) => d.relationships.push(machineEdge()));
+  assert.equal(status(ok, 'C7'), PASS, ok.conditions.find((c) => c.id.startsWith('C7')).why);
+  assert.match(ok.conditions.find((c) => c.id.startsWith('C7')).why, /machine grant/);
+  assert.equal(status(world((d) => d.relationships.push(machineEdge({ last_verified: '2026-12-07' }))), 'C7'), FAIL);
+  assert.equal(status(world((d) => { d.relationships.push(machineEdge()); d.instruments[0].status = 'status:repealed'; }), 'C7'), FAIL);
 });
 
 /* ---- merge commits: what a merge changes ITSELF is judged (11 Nov 2026, P1; docs/AUDIT-2026-11-11-P1.md §4) ---- */

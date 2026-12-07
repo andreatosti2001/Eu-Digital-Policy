@@ -777,8 +777,11 @@ test('25 · every category declares what it is, what it costs, and whether any p
      governed_metadata_maintenance — was missing from
      ACTION_CATEGORIES until SESSION 22's independent list of the
      same five was merged in and disagreed. A sixth is a governance
-     change. */
-  assert.equal(AUTOMATABLE_CATEGORIES.length, 5, 'protocol §20 names five, and a sixth is a governance change');
+     change. Track M automation S8 (7 Dec 2026) is that change: the
+     author's row «Track M automation S8: T3, the categories» adds two,
+     eligible and not enabled — an eighth is another row. */
+  assert.equal(AUTOMATABLE_CATEGORIES.length, 7, 'protocol §20 names five; T3 of 7 Dec 2026 adds two, and an eighth is a governance change');
+  assert.ok(AUTOMATABLE_CATEGORIES.includes('uncertainty_flag') && AUTOMATABLE_CATEGORIES.includes('document_relation'));
   assert.ok(HUMAN_ONLY_CATEGORIES.length >= 13);
 });
 
@@ -1027,4 +1030,47 @@ test('S1-e · the five conditions that are measurements of a change are still `u
   assert.notEqual(measured.route, 'blocked', measured.why);
   const failedValidators = evaluate(applyReq({ facts: cleanFacts({ verification: undefined, conflicts: undefined, validators: { verdict: 'fail', blocking_findings: ['tools/validate.mjs: 1 error'] } }) }));
   assert.equal(failedValidators.route, 'blocked', 'measured validators that fail still block the docs/-only proposal');
+});
+
+/* Track M automation S8 (7 Dec 2026; docs/ROADMAP-v2.md §8, «Track M automation S8: T3, the categories»): the two
+   mode-2 categories are DERIVED from the operations, and only when every operation matches; anything else falls to the
+   stricter branch, as before. Placeholder records: nothing here is a legal fact. */
+test('S8 · T3 · uncertainty_flag and document_relation are derived only from operations that are wholly theirs', () => {
+  const MR = (cls) => ({ class: cls, recorded_at: '2026-12-07', change_id: 'rchg-fixture-0001', verification_id: cls === 'A1' ? 'ver-fixture-0001' : null });
+  const TAIL = '\n    }\n  ]\n}';
+  const edgeOp = (edge) => ({ op: 'modify', target: 'data/instruments.json', current: TAIL,
+    proposed: `\n    },\n${JSON.stringify(edge, null, 2).split('\n').map((l) => `    ${l}`).join('\n')}\n  ]\n}`, rationale: 'fixture' });
+  const EDGE = { id: 'rel-machine-1', from: 'inst-b', to: 'inst-a', kind: 'relationship_kind:repeals', last_verified: null, requires_verification: true, machine_record: MR('A1') };
+  const rec = { id: 'rule-fixture-1', outcome: 'outcome:applies' };
+  const flagOp = (over = {}, cls = 'A0', file = 'data/applicability.json#rules[rule-fixture-1]') => ({ op: 'modify', target: file,
+    current: JSON.stringify(rec), proposed: JSON.stringify({ ...rec, requires_verification: true, machine_record: MR(cls), ...over }), rationale: 'fixture' });
+  const prop = (operations, extra = {}) => ({ contract: 'DataProposal', dataset: operations[0].target.split('#')[0], proposed_change: { summary: 'fixture', operations }, ...extra });
+  const cat = (p) => categoriseProposal(p).category;
+
+  assert.equal(cat(prop([edgeOp(EDGE)])), 'document_relation');
+  assert.equal(cat(prop([flagOp()])), 'uncertainty_flag');
+  assert.equal(cat(prop([flagOp({}, 'A2', 'data/instruments.json#provisions[inst-a:p1]')])), 'uncertainty_flag');
+  /* an edge a person must still date, or one without its label: not the category */
+  assert.equal(cat(prop([edgeOp({ ...EDGE, last_verified: '2026-12-07' })])), 'substantive_data_change');
+  const unlabelled = { ...EDGE }; delete unlabelled.machine_record;
+  assert.equal(cat(prop([edgeOp(unlabelled)])), 'substantive_data_change');
+  assert.equal(cat(prop([edgeOp({ ...EDGE, machine_record: MR('A0') })])), 'substantive_data_change');
+  /* a flag op that also changes the record, lowers the flag, or names A1: not the category */
+  assert.equal(cat(prop([flagOp({ outcome: 'outcome:does-not-apply' })])), 'substantive_data_change');
+  assert.equal(cat(prop([flagOp({ requires_verification: false })])), 'substantive_data_change');
+  assert.equal(cat(prop([flagOp({}, 'A1')])), 'substantive_data_change');
+  /* claims are never reached (T4), whatever the operation looks like */
+  assert.equal(cat(prop([flagOp({}, 'A0', 'data/claims.json#claims[c-1]')])), 'substantive_data_change');
+  /* MIXED: the two kinds together, or either beside another edit — the stricter branch governs */
+  assert.equal(cat(prop([edgeOp(EDGE), flagOp()])), 'substantive_data_change');
+  assert.equal(cat(prop([flagOp(), { op: 'modify', target: 'data/applicability.json#rules[rule-fixture-2]', current: '{}', proposed: '{"x":1}', rationale: 'fixture' }])), 'substantive_data_change');
+  /* and every refusal above step 6 still comes first */
+  assert.equal(cat(prop([edgeOp(EDGE), { op: 'remove', target: 'data/instruments.json#relationships[x]', current: '{}', proposed: null, rationale: 'fixture' }])), 'deletion');
+  assert.equal(cat(prop([edgeOp(EDGE)], { epistemic: { interpretation: [{ statement: 'what the repeal means' }] } })), 'legal_interpretation');
+  assert.equal(cat(prop([flagOp()], { substantive: true })), 'substantive_data_change');
+  /* eligible, never enabled by the base policy */
+  for (const c of ['uncertainty_flag', 'document_relation']) {
+    assert.equal(ACTION_CATEGORIES[c].automatable, true);
+    assert.ok(!DEFAULT_POLICY.enabled_categories.includes(c));
+  }
 });

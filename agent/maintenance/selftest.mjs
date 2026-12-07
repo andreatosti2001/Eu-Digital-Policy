@@ -71,7 +71,7 @@ import { recordDecision } from '../implement/ledger.mjs';
 import { generateReviewerKey } from '../implement/attestation.mjs';
 import { preflight } from '../implement/preflight.mjs';
 
-import { MaintenancePlanner, CLASS_TODAY, EDGE_HOME, EXPECTED_FAILURES, composeEdge, locateNaming } from './plan.mjs';
+import { MaintenancePlanner, CLASS_TODAY, EDGE_HOME, EXPECTED_FAILURES, composeEdge, locateNaming, edgeProposalId } from './plan.mjs';
 import { assertTemporary, cloneRepository, preview, decided, gateReading } from './preview.mjs';
 import { PASS, FAIL } from '../release/gate.mjs';
 import { renderMonitor, monitorModel } from './monitor.mjs';
@@ -220,6 +220,9 @@ test('a confirmed relation becomes ONE operation, human_only, exact, with every 
   for (const f of EXPECTED_FAILURES) assert.ok(proposal.proposed_change.scope_note.includes(`${f.check} ${f.code}`));
   assert.deepEqual(proposal.verification_refs, [c.verification.verification_id]);
   assert.ok(proposal.affected_entities.some((e) => e.kind === 'page' && e.path === 'network.html'));
+  /* Track M automation S8 (7 Dec 2026; §8, «… the comparison with the person, A1»): the join key — derived from the
+     composed edge alone, it is the DataProposal's own id, so a shadow entry and a person's decision can be joined */
+  assert.equal(edgeProposalId(c), proposal.proposal_id);
 
   /* agent/implement/ reads it: pending, never granted, until a person decides */
   const pf = preflight(proposal.proposal_id, { records: { byId: new Map([[proposal.proposal_id, proposal], [approval.approval_id, approval]]), approvalRequests: [approval], traces: [] }, ledger: { decisions: [] } });
@@ -463,9 +466,12 @@ test('SA-2, a draft: in a temporary clone its patch admits a test grant of machi
   const ledgerReal = real.grantLedgerPath();
   const ledgerBefore = existsSync(ledgerReal) ? readFileSync(ledgerReal) : null;
 
-  /* The module in force: the machine-check field is not grantable, its dataset is not eligible, its category does not exist. */
+  /* The module in force: the machine-check field is not grantable, its category does not exist. Its dataset is
+     eligible since 7 Dec 2026 — for A0/A2's fields only (docs/ROADMAP-v2.md §8, «Track M automation S8: T4,
+     the grants»), so `paths` no longer refuses and `fields` still does. */
   const refusedNow = real.validateGrant(sa2Grant(['machine_check']), { now: SA2_NOW }).map((r) => r.rule).sort();
-  assert.deepEqual([...new Set(refusedNow)], ['categories', 'fields', 'paths']);
+  assert.deepEqual([...new Set(refusedNow)], ['categories', 'fields']);
+  assert.equal(real.GRANTABLE_FIELDS['data/applicability.json'].includes('machine_check'), false);
   const realDir = tmp('sa2-real-');
   assert.throws(() => real.recordGrant(sa2Grant(['machine_check']), { dir: realDir, now: () => SA2_NOW }), real.GrantRefused);
   assert.equal(existsSync(real.grantLedgerPath(realDir)), false, 'a refused grant writes nothing');
@@ -478,7 +484,8 @@ test('SA-2, a draft: in a temporary clone its patch admits a test grant of machi
   execFileSync('git', ['apply', SA2_PATCH], { cwd: root });
   const draft = await import(join(root, 'agent', 'policy', 'governance.mjs'));
   assert.equal(draft.governanceSelfCheck().ok, true, draft.governanceSelfCheck().problems.join('; '));
-  assert.deepEqual(draft.GRANTABLE_FIELDS['data/applicability.json'], ['machine_check']);
+  /* T4's fields stay; the draft adds machine_check beside them (rebased in S8). */
+  assert.deepEqual(draft.GRANTABLE_FIELDS['data/applicability.json'], [...real.GRANTABLE_FIELDS['data/applicability.json'], 'machine_check']);
   assert.ok(draft.NEVER_AUTOMATIC_FIELD_NAMES.includes('last_verified') && draft.NEVER_AUTOMATIC_FIELD_NAMES.includes('attestation'));
 
   /* A test grant, in a temporary directory: machine_check admitted. */

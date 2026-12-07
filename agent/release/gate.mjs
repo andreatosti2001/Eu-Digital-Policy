@@ -57,10 +57,11 @@ import { AGENT_NAMES } from '../orchestrator/capabilities.mjs';
 import { refusal, verify as verifyArtifact } from '../../tools/pages-artifact.mjs';
 import { mergeOwnFiles } from '../../tools/commit-evidence.mjs';
 import { auditWorkflows } from './workflows.mjs';
+import { isMachineCommit, judgeMachineCommit } from './machine.mjs';
 import { dispatchKey } from './dispatch.mjs';
 import {
   AGENT_COMMIT_MARKERS, EXPECTED_REPOSITORY, MAX_APPROVAL_AGE_DAYS, PUBLISHING_WORKFLOW, PUBLISH_EVENTS, PUBLISH_REF,
-  REGISTRY_PIN_ENV, REQUIRED_GATE_JOBS, TRAILERS,
+  MACHINE_TRAILERS, REGISTRY_PIN_ENV, REQUIRED_GATE_JOBS, TRAILERS,
 } from './policy.mjs';
 
 export const LEDGER_PATH = 'agent/implement/decisions/decisions.jsonl';
@@ -144,6 +145,24 @@ export function gatherFacts({
   facts.ledgerText = facts.head ? blobAt(facts.head, LEDGER_PATH, root) : null;
   facts.registryText = facts.head ? blobAt(facts.head, REVIEWERS_PATH, root) : null;
   facts.grantsText = facts.head ? blobAt(facts.head, GRANTS_PATH, root) : null;
+  /* the grant ledger as it stood at the parent of each grant-based commit: a
+     grant has to precede the change it authorises, as a decision does (Track M
+     automation S8, 7 Dec 2026) */
+  facts.grantsAtParent = {};
+  for (const c of facts.commits ?? []) {
+    if (c.parents.length === 1 && /^autonomy: /m.test(c.message) && !trailer(c.message, TRAILERS.approval)) {
+      facts.grantsAtParent[c.sha] = blobAt(c.parents[0], GRANTS_PATH, root);
+    }
+  }
+  /* the machine decision path (T2, docs/AI-SAFE-BOUNDARIES.md §0a): the grant ledger at the parent, and each
+     data/*.json file the commit changed, before and after — agent/release/machine.mjs judges the shape */
+  facts.machineData = {};
+  for (const c of facts.commits ?? []) {
+    if (c.parents.length !== 1 || !isMachineCommit(c.message)) continue;
+    facts.grantsAtParent[c.sha] = blobAt(c.parents[0], GRANTS_PATH, root);
+    facts.machineData[c.sha] = Object.fromEntries((c.files ?? []).filter((f) => /^data\/[^/]+\.json$/.test(f))
+      .map((f) => [f, { before: blobAt(c.parents[0], f, root), after: blobAt(c.sha, f, root) }]));
+  }
   facts.ledgerAtParent = {};
   facts.ledgerHistory = [];
   for (const c of facts.commits ?? []) {
@@ -231,6 +250,13 @@ export function judgeAgentChanges(facts, ledgerView) {
     results.push(r);
     const bad = (why) => r.problems.push(why);
 
+    if (isMachineCommit(cm.message)) {
+      /* the machine decision path of mode 2 (Track M automation S8, T2): judged by its grant, never as a
+         decision — no machine decision is written to decisions.jsonl (C5 unchanged) */
+      r.kind = 'machine_grant';
+      for (const p of judgeMachineCommit(cm, { grantsAtParent: facts.grantsAtParent?.[cm.sha] ?? null, data: facts.machineData?.[cm.sha] ?? {}, agents: agentNamesOf() })) bad(p);
+      continue;
+    }
     if (/^autonomy: /m.test(cm.message) && !trailer(cm.message, TRAILERS.approval)) {
       /* a grant-based change: no per-change decision exists, a CATEGORY was
          decided. It must name a grant that the tracked grant ledger holds. */
@@ -239,6 +265,24 @@ export function judgeAgentChanges(facts, ledgerView) {
       r.kind = 'grant_based';
       if (!ids.length) bad('an autonomy commit names no grant');
       for (const id of ids) if (!(facts.grantsText ?? '').includes(`"grant_id":"${id}"`) && !(facts.grantsText ?? '').includes(`"grant_id": "${id}"`)) bad(`grant ${id} is not in ${GRANTS_PATH}`);
+      /* Track M automation S8 (7 Dec 2026; docs/ROADMAP-v2.md §8, «Track M automation S8: T2, the
+         machine decision path»): the grant must already be in the ledger at the commit's PARENT, and
+         every file the commit changes must lie inside a path one of its grants names — the same
+         matching as agent/policy/conditions.mjs scope_permitted. Before, a commit could add its own
+         grant, or write anywhere, and pass. */
+      const atParent = (facts.grantsAtParent?.[cm.sha] ?? '').split('\n').filter(Boolean)
+        .map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean);
+      const named = [];
+      for (const id of ids) {
+        const g = atParent.find((x) => x.grant_id === id);
+        if (g) named.push(g);
+        else bad(`grant ${id} is not in ${GRANTS_PATH} as it stood at this commit's parent: a grant has to precede the change it authorises`);
+      }
+      if (named.length) {
+        const allow = named.flatMap((g) => (Array.isArray(g.path_allowlist) ? g.path_allowlist : []));
+        const outside = (cm.files ?? []).filter((f) => !allow.some((a) => f === a || f.startsWith(a)));
+        if (outside.length) bad(`${outside.length} file(s) outside every path its grant(s) name (${allow.length ? allow.join(', ') : 'none'}): ${outside.slice(0, 4).join(', ')}${outside.length > 4 ? ', …' : ''}`);
+      }
       continue;
     }
     r.kind = 'decision_based';
@@ -360,14 +404,14 @@ export function judge(facts) {
   const badChanges = changes.filter((x) => x.problems.length);
   cs.push(c('C7-agent-changes', badChanges.length ? FAIL : changes.length ? PASS : NA,
     badChanges.length ? badChanges.map((x) => `${x.sha.slice(0, 12)} (${x.proposal_id}): ${x.problems.join('; ')}`).join(' · ')
-      : changes.length ? `${changes.length} commit(s) declaring a Proposal each trace to an approval that precedes them: ${changes.map((x) => x.kind === 'grant_based' ? `${x.proposal_id} (grant)` : `${x.proposal_id} by ${x.decided_by}`).join(', ')}` : 'no commit in range declares a Proposal',
+      : changes.length ? `${changes.length} commit(s) declaring a Proposal each trace to an approval that precedes them: ${changes.map((x) => x.kind === 'grant_based' ? `${x.proposal_id} (grant)` : x.kind === 'machine_grant' ? `${x.proposal_id} (machine grant)` : `${x.proposal_id} by ${x.decided_by}`).join(', ')}` : 'no commit in range declares a Proposal',
     { changes }));
 
   /* C8 unledgered agent-attributed commits */
   /* a merge counts by what it changed ITSELF (readCommits); its merged-in
      commits are judged on their own */
   const unledgered = (facts.commits ?? []).filter((x) => Array.isArray(x.files)
-    && !trailer(x.message, TRAILERS.proposal)
+    && (!trailer(x.message, TRAILERS.proposal) || (isMachineCommit(x.message) && !trailer(x.message, MACHINE_TRAILERS.grant)))
     && AGENT_COMMIT_MARKERS.some((re) => re.test(x.message))
     && x.files.some((f) => refusal(f) === null));
   cs.push(c('C8-unledgered', unledgered.length ? (facts.strictUnledgered ? FAIL : WARN) : PASS,

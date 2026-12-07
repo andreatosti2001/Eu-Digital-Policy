@@ -36,7 +36,7 @@ and the protocol's §18 list of twelve mandatory conditions had no home at all.
 ```
 node agent/policy/cli.mjs policy       # what is switched on. Nothing is.
 node agent/policy/cli.mjs matrix       # 84 rows: every actor against every action
-node agent/policy/cli.mjs categories   # 18 categories, 4 eligible for autonomy
+node agent/policy/cli.mjs categories   # 21 categories, 7 eligible for autonomy (7 Dec 2026)
 node agent/policy/cli.mjs evaluate --proposal <id>
 node --test agent/policy/selftest.mjs  # 34 tests, including SESSION 23's twenty
 ```
@@ -139,11 +139,19 @@ near this.
 
 ## 5 · The categories
 
-Nineteen, of which **five are eligible for autonomy** — the five protocol §20 names — and
+Twenty-one, of which seven are eligible: **the five protocol §20 names, and two the author added on 7 Dec 2026** — and
 **fourteen may never be automated by any policy**. Eligible is not enabled.
 
+*(7 Dec 2026, Track M automation S8: `docs/ROADMAP-v2.md` §8, «Track M automation S8: T3, the categories», under the exception of
+`docs/AI-SAFE-BOUNDARIES.md` §0a. Before, this read «Nineteen, of which five are eligible». The two —
+`uncertainty_flag` (A0, A2) and `document_relation` (A1) — are derived by `categoriseProposal()` only when every operation of a
+proposal is wholly one of them, before the four maintenance categories and after every refusal; a grant enables them, and none does:
+the grant in force names the five below and no others. What the documents call «the five §20 names» elsewhere stays true of protocol
+§20; it is no longer the whole eligible list.)*
+
 **Eligible (the five protocol §20 names):** `source_metadata_maintenance` · `retrieval_metadata` ·
-`source_url_correction` · `machine_derived_field` · `governed_metadata_maintenance`.
+`source_url_correction` · `machine_derived_field` · `governed_metadata_maintenance`. **Eligible since 7 Dec 2026 (mode 2):**
+`uncertainty_flag` · `document_relation`.
 
 **Never:** `legal_interpretation` · `legal_conclusion` · `critique` ·
 `substantive_analytical_change` · `substantive_editorial_change` · `schema_change` ·

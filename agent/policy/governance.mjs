@@ -118,6 +118,11 @@ export const GRANT_ACTIONS = ['enable', 'revoke'];
 export const AUTOMATIC_ELIGIBLE_PATHS = Object.freeze([
   Object.freeze(['data/sources.json',
     'the source register. Protocol §20\'s first three low-risk categories are about this file and nothing else: url_status, retrieval bookkeeping, and a URL corrected after the document at it was retrieved and read. It is inside data/, so it is the legal record and every other guard still applies to it — the FIELD allowlist below is what separates its bookkeeping from what a source is said to support.']),
+  /* Track M automation S8, 7 Dec 2026 (docs/ROADMAP-v2.md §8, «Track M automation S8: T4, the grants»; the
+     exception of docs/AI-SAFE-BOUNDARIES.md §0a). Mode 2's two datasets, reachable only through the fields below
+     and, for production, only by a grant whose every category is one of MODE2_CATEGORIES. */
+  Object.freeze(['data/instruments.json', 'mode 2: relationships[] add-only (A1, document_relation), and provisions[] requires_verification raised to true (A0, A2, uncertainty_flag), each with machine_record. Never a status, a date, a removal or a rename; the release gate refuses any other difference (agent/release/machine.mjs).']),
+  Object.freeze(['data/applicability.json', 'mode 2: rules[] requires_verification raised to true (A0, A2, uncertainty_flag), with machine_record. Never a rule\'s content: its conditions, outcome, exemptions or sources stay a person\'s.']),
   Object.freeze(['docs/',
     'no reader\'s browser loads a file here, no dataset resolves against one, and design-qa.mjs does not read them. docs/AUTONOMY-POLICY.md Class A is "reports and proposals as new files under docs/", which is the narrowest write in the whole policy. It is inside the published surface, so a credential written here would be public — agent/implement/boundary.mjs R4 scans it on every run and that does not change.']),
 ]);
@@ -169,7 +174,25 @@ export const GRANTABLE_FIELDS = Object.freeze({
     'freshness_window',
     'url',               // only reachable through source_url_correction, which additionally requires retrieved_and_read
   ]),
+  /* mode 2 (T4, 7 Dec 2026): what each class may write, and nothing else */
+  'data/instruments.json': Object.freeze([
+    'relationships[]',                     // one edge added, labelled — A1, document_relation
+    'provisions[].requires_verification',  // ONE WAY: raised to true — A0, A2, uncertainty_flag
+    'machine_record',                      // the provenance field, docs/SCHEMA-EVOLUTION.md §4
+  ]),
+  'data/applicability.json': Object.freeze([
+    'rules[].requires_verification',       // ONE WAY: raised to true — A0, A2, uncertainty_flag
+    'machine_record',
+  ]),
 });
+
+/** Fields on the never-automatic list that a grant may name in ONE direction only (T4, 7 Dec 2026). The value is
+ *  the only one a grant may write, and the category that may write it. requires_verification stays on
+ *  NEVER_AUTOMATIC_FIELDS for every other write: clearing it is prohibition 2, and the release gate refuses a clear. */
+export const ONE_WAY_FIELDS = Object.freeze([
+  Object.freeze(['requires_verification', true, 'uncertainty_flag', 'raising it adds uncertainty — an alert that says too much at worst; lowering it is the move prohibition 2 forbids, and stays a person\'s.']),
+]);
+const leafOf = (name) => String(name).replace(/^.*[.\]]/, '');
 
 export const NEVER_AUTOMATIC_FIELDS = Object.freeze([
   Object.freeze(['tier', 'the tier decides the evidence grade a claim derives at render time. Re-tiering a source to change a derived grade is prohibition 5.']),
@@ -196,6 +219,11 @@ export const GRANT_RISK_CEILING = 'low';
  *  repository deploys, GitHub Pages publishes `main` on push, and a
  *  push to `main` is Class D under docs/AUTONOMY-POLICY.md. */
 export const GRANTABLE_ENVIRONMENTS = Object.freeze(['local', 'ci']);
+
+/** `production` (T4, 7 Dec 2026, under docs/AUTONOMY-POLICY.md «The one exception: mode 2»): grantable only to a
+ *  grant whose EVERY category is one of these two. Any other category beside it is refused. */
+export const MODE2_ENVIRONMENT = 'production';
+export const MODE2_CATEGORIES = Object.freeze(['uncertainty_flag', 'document_relation']);
 
 /* ---------------------------------------------------------- ids */
 
@@ -301,8 +329,11 @@ export function validateGrant(body, { now = new Date().toISOString(), agents = n
         continue;
       }
       for (const n of names ?? []) {
-        const never = NEVER_AUTOMATIC_FIELDS.find(([f]) => f === n);
-        if (never) { out.push(refusal('fields', `"${dataset}.${n}" may never be written automatically: ${never[1]}`)); continue; }
+        /* the never list is matched on the name AND its leaf (T4): «provisions[].last_verified» is last_verified */
+        const never = NEVER_AUTOMATIC_FIELDS.find(([f]) => f === n || f === leafOf(n));
+        const oneWay = ONE_WAY_FIELDS.find(([f]) => f === leafOf(n) && n !== f);
+        if (never && !oneWay) { out.push(refusal('fields', `"${dataset}.${n}" may never be written automatically: ${never[1]}`)); continue; }
+        if (oneWay && !cats.includes(oneWay[2])) { out.push(refusal('fields', `"${dataset}.${n}" may be named only one way, to ${JSON.stringify(oneWay[1])}, by a grant enabling ${oneWay[2]}: ${oneWay[3]}`)); continue; }
         if (!grantable.includes(n)) {
           out.push(refusal('fields', `"${dataset}.${n}" is not on the grantable field list for that dataset: ${grantable.join(', ')}.`));
         }
@@ -328,6 +359,11 @@ export function validateGrant(body, { now = new Date().toISOString(), agents = n
   const envs = body.environments ?? [];
   if (!Array.isArray(envs) || !envs.length) out.push(refusal('environments', 'a grant names the environments it covers.'));
   for (const e of envs) {
+    if (e === MODE2_ENVIRONMENT && Array.isArray(cats) && cats.length && cats.every((c) => MODE2_CATEGORIES.includes(c))) continue;
+    if (e === MODE2_ENVIRONMENT) {
+      out.push(refusal('environments', `"${e}" is grantable only to a grant whose every category is one of ${MODE2_CATEGORIES.join(', ')} (docs/AUTONOMY-POLICY.md, «The one exception: mode 2»); this one enables ${(cats ?? []).join(', ') || 'nothing'}.`));
+      continue;
+    }
     if (!GRANTABLE_ENVIRONMENTS.includes(e)) {
       out.push(refusal('environments', `"${e}" is not a grantable environment. The set is ${GRANTABLE_ENVIRONMENTS.join(', ')}: nothing in this repository deploys, GitHub Pages publishes main on push, and pushing to main is Class D.`));
     }
@@ -352,9 +388,13 @@ export function governanceSelfCheck() {
   }
   for (const [dataset, fields] of Object.entries(GRANTABLE_FIELDS)) {
     for (const f of fields) {
-      const never = NEVER_AUTOMATIC_FIELDS.find(([n]) => n === f);
-      if (never) problems.push(`"${dataset}.${f}" is on both the grantable and the never-automatic field list: ${never[1]}`);
+      const never = NEVER_AUTOMATIC_FIELDS.find(([n]) => n === f || n === leafOf(f));
+      const oneWay = ONE_WAY_FIELDS.find(([n]) => n === leafOf(f) && n !== f);
+      if (never && !oneWay) problems.push(`"${dataset}.${f}" is on both the grantable and the never-automatic field list: ${never[1]}`);
     }
+  }
+  for (const c of MODE2_CATEGORIES) {
+    if (!ACTION_CATEGORIES[c]?.automatable) problems.push(`"${c}" is a mode 2 category and is not an eligible one in agent/policy/categories.mjs`);
   }
   for (const c of AUTOMATABLE_CATEGORIES) {
     if (!ACTION_CATEGORIES[c].automatable) problems.push(`"${c}" is in AUTOMATABLE_CATEGORIES and its own metadata says automatable:false`);

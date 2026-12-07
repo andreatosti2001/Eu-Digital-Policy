@@ -319,6 +319,11 @@ every run and never saves.*
 
 ### E.3 Every text that would need an explicit amendment (none is amended here)
 
+*(7 Dec 2026, Track M automation S8: items 5, 6 and 7 are amended for mode 2 only, each by its own §8 row — «… T5, the publishing
+exception», «… T3, the categories», «… T4, the grants»; items 5's SA-0 and SA-2 points, 8 and 9 are **not amended** (SA-0 and SA-2
+not adopted). Item 6's «§19–§20» is the SESSION 23 protocol's numbering: the document's text is its §5. Every other item stands as
+written. `docs/MODE-2-DESIGN.md` §11 lists each text with its row.)*
+
 1. `docs/SESSION-ARCHITECTURE.md` — the place of this programme (a track of its own, or inside Track M).
 2. `docs/ROADMAP-v2.md` §8 — one row per decision, in the author's words.
 3. `docs/RULE-MAINTENANCE.md` §2 («no tool … runs it», «no answer is kept») and §8 («anything about automating a step»).
@@ -390,7 +395,9 @@ then A1. Historical replay (the concordance of §F.1) and fault injection on top
 criteria asked of the author; **S8** the texts below, each behind its own checkpoint; **S9** A0 switched on; **S10** A1 switched on, only
 if the shadow mode met the criteria.
 
-**The texts it would need amended** (named, not amended): `docs/AI-SAFE-BOUNDARIES.md` §0 and §3 (a narrow, named exception for A0–A2);
+**The texts it would need amended** (named, not amended; *7 Dec 2026: amended by Track M automation S8, each by its own §8 row,
+the exception last — see `docs/MODE-2-DESIGN.md` §11; the frontend is S9's; «`tools/validate.mjs` refuses» below is the data contract
+and `tools/map-audit.mjs` M-09, and T1's row moves their enforcement to the first machine record*): `docs/AI-SAFE-BOUNDARIES.md` §0 and §3 (a narrow, named exception for A0–A2);
 the release gate, `agent/release/` C5, C7 and C8 (a machine decision path); `docs/SCHEMA-EVOLUTION.md` §4 and the validators (a provenance
 field apart from `last_verified`; today `tools/validate.mjs` refuses an edge whose `last_verified` is null, and must keep doing so for
 records without that provenance); `agent/policy/` and `docs/AUTONOMY-AUTHORIZATION-POLICY.md` (categories and grants); `docs/AUTONOMY-POLICY.md`;

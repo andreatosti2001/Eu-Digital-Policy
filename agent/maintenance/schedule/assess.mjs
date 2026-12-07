@@ -49,7 +49,7 @@ import { REPO_ROOT } from '../../implement/baseline.mjs';
 import { StoreDetector } from '../../detector/store/detect.mjs';
 import { rowOf } from '../../detector/store/delta.mjs';
 import { NamingCheck } from '../../verifier/naming.mjs';
-import { MaintenancePlanner } from '../plan.mjs';
+import { MaintenancePlanner, edgeProposalId } from '../plan.mjs';
 import { renderMonitor } from '../monitor.mjs';
 import { loadData } from '../../cellar/watchlist.mjs';
 
@@ -105,7 +105,7 @@ export async function assess({ tracer, records, store, dataDir = join(REPO_ROOT,
     /* Track M automation S7 (S7.1, F-1): what each confirmed change reaches, per record — the input the shadow
        mode reads to tell an A0 alert (a rule, provision or claim reached) from an edge alone. */
     impacts: impacts.map((a) => ({ change_id: a.change_id, assessment_id: a.assessment_id, reaches: reachesOf(a) })),
-    composed: plan.composed.map((c) => ({ change_id: c.change.change_id, edge_id: c.edge.id, from: c.from, to: c.to, kind: c.kind, at: c.loc.unit, applied: false })),
+    composed: plan.composed.map((c) => ({ change_id: c.change.change_id, edge_id: c.edge.id, proposal_id: edgeProposalId(c), from: c.from, to: c.to, kind: c.kind, at: c.loc.unit, applied: false })),
     refused: plan.refused.map(({ change_id, code, why }) => ({ change_id, code, why })),
     text_changes: plan.text_changes,
     no_detection: detection.no_detection,

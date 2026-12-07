@@ -105,6 +105,21 @@ export const ACTION_CATEGORIES = {
     automatable: true,
   },
 
+  /* ---- mode 2 (Track M automation S8, 7 Dec 2026; docs/ROADMAP-v2.md §8, «Track M automation S8: T3, the
+     categories»). Eligible, not enabled: a grant enables them. ---- */
+  uncertainty_flag: {
+    what: 'setting requires_verification: true, with machine_record, on a rule, provision or claim an amendment or a corrigendum with an English expression reaches (classes A0, A2) — adding uncertainty, never removing it.',
+    costs: 'a notice that says too much: a reader is told to check a record that did not need it. It asserts nothing about what the law requires.',
+    human_review: null,
+    automatable: true,
+  },
+  document_relation: {
+    what: 'adding one amends or repeals edge to data/instruments.json relationships[], with machine_record, last_verified null and requires_verification true, when the Publications Office metadata and the relating act\'s text both name the act (class A1). Add-only: never a removal, a rename or a status.',
+    costs: 'a relation between two documents no person has read, labelled as such; a wrong edge is reverted (mechanism 6) or caught by the 30-day review.',
+    human_review: null,
+    automatable: true,
+  },
+
   /* ---- everything protocol §19 reserves to a human ---- */
   legal_interpretation: {
     what: 'reading an instrument and saying what it means, requires, or implies.',
@@ -264,6 +279,35 @@ const DERIVATION_MODULES = ['js/format.js', 'js/pipeline.js', 'js/applies.js'];
  *  `agent/implement/scope.mjs` reads them. Kept local rather than
  *  imported so a category can be derived from a proposal that is not
  *  being implemented. */
+/* Mode 2's operation shapes (T3). A1: agent/maintenance/plan.mjs edgeOperation —
+   a modify of data/instruments.json whose `current` is the file's tail and whose
+   `proposed` inserts exactly one edge. A0/A2: a modify of one rule or provision,
+   `<file>#<array>[<id>]`, whose `proposed` record equals `current` with
+   requires_verification raised to true and machine_record added, and nothing
+   else. data/claims.json is never one (T4: it stays never-automatic). */
+const EDGE_TAIL = '\n    }\n  ]\n}';
+const EDGE_HEAD = '\n    },\n';
+const MODE2_RECORD = /^data\/(applicability\.json#rules|instruments\.json#provisions)\[[^\]]+\]$/;
+const isPlain = (x) => x !== null && typeof x === 'object' && !Array.isArray(x);
+const parseOr = (t) => { try { return JSON.parse(t); } catch { return undefined; } };
+const machineRecordOf = (m, classes) => isPlain(m) && classes.includes(m.class) && typeof m.change_id === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(m.recorded_at ?? '');
+function isMachineEdgeOp(op) {
+  if (op?.op !== 'modify' || op.target !== 'data/instruments.json' || op.current !== EDGE_TAIL) return false;
+  const p = String(op.proposed ?? '');
+  if (!p.startsWith(EDGE_HEAD) || !p.endsWith('\n  ]\n}')) return false;
+  const edge = parseOr(p.slice(EDGE_HEAD.length, -'\n  ]\n}'.length));
+  return isPlain(edge) && edge.last_verified === null && edge.requires_verification === true && !('attestation' in edge)
+    && machineRecordOf(edge.machine_record, ['A1']);
+}
+function isMachineFlagOp(op) {
+  if (op?.op !== 'modify' || !MODE2_RECORD.test(String(op.target ?? ''))) return false;
+  const cur = parseOr(op.current); const pro = parseOr(op.proposed);
+  if (!isPlain(cur) || !isPlain(pro) || pro.requires_verification !== true || !machineRecordOf(pro.machine_record, ['A0', 'A2'])) return false;
+  const { requires_verification: _a, machine_record: _b, ...rest } = pro;
+  const { requires_verification: _c, ...before } = cur;
+  return !('machine_record' in cur) && JSON.stringify(rest) === JSON.stringify(before);
+}
+
 function pathsOf(proposal) {
   const out = new Set();
   for (const e of proposal?.affected_entities ?? []) if (typeof e.path === 'string') out.add(e.path);
@@ -361,6 +405,20 @@ export function categoriseProposal(proposal) {
   if (proposal.substantive === true) {
     signals.push('the proposal declares itself substantive');
     return at('substantive_data_change', 'the proposal\'s own `substantive` field is true. A proposal that says it is substantive is taken at its word in the strict direction.');
+  }
+
+  /* 6a · mode 2's two categories (T3, 7 Dec 2026). Reached only by a
+     proposal that has passed every refusal above, and only when EVERY
+     operation is wholly one of them: one mixed proposal falls to 7. */
+  if (proposal.contract === 'DataProposal' && ops.length) {
+    if (ops.every(isMachineEdgeOp)) {
+      signals.push(`${ops.length} labelled edge(s) added, nothing else`);
+      return at('document_relation', `every operation (${ops.length}) adds one amends or repeals edge to data/instruments.json relationships[] carrying machine_record (A1), last_verified null and requires_verification true, and changes nothing else.`);
+    }
+    if (ops.every(isMachineFlagOp)) {
+      signals.push(`${ops.length} record(s) flagged, nothing else`);
+      return at('uncertainty_flag', `every operation (${ops.length}) sets requires_verification: true and adds machine_record (A0 or A2) on one rule or provision, and changes nothing else about it.`);
+    }
   }
 
   /* 6 · the four maintenance categories. Reached only by a proposal

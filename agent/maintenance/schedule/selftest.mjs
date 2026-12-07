@@ -825,6 +825,44 @@ test('S7.3 · the shadow mode classifies each detection — A1 confirmed and com
   assert.ok(q.A1.unmet.some((u) => /compared with a person's decision/.test(u)));
 });
 
+/* Track M automation S8 (7 Dec 2026; docs/ROADMAP-v2.md §8, «Track M automation S8: M-1, `repeals` beside a status»): a
+   repeals edge is eligible for A1 only when the act it repeals already carries status:repealed, recorded by a person. The
+   scenario's one confirmed, composed relation is turned into a repeals in a copy of the report; placeholders only. */
+test('S8.3 · M-1: a confirmed, composed repeals is held beside any status but status:repealed, and eligible beside it', async () => {
+  const dataDir = shadowData();
+  const { store, report } = await shadowWorld(tmp('shadow-store-'), dataDir);
+  const asRepeals = structuredClone(report);
+  const ch = asRepeals.changes.find((c) => c.rel === 'amends' && c.celex === S_X);
+  assert.equal(ch.check, 'confirmed'); ch.rel = 'repeals';
+  const held = entryOf(shadowRun({ report: asRepeals, store, corpus: loadCorpus({ dir: dataDir }), policy: UNDECIDED_POLICY, simulated: true }), 'repeals', S_X);
+  assert.equal(held.class, 'A1'); assert.deepEqual(held.flags, ['M-1']);
+  assert.equal(held.eligible, false, 'beside status:in-force a repeals edge is held for a person');
+  assert.equal(held.would_publish, false); assert.match(held.why, /M-1/); assert.match(held.why, /status:repealed/);
+  /* the same, with a person having recorded the act as repealed: eligible, no flag */
+  const ins = JSON.parse(readFileSync(join(dataDir, 'instruments.json'), 'utf8'));
+  ins.instruments.find((i) => i.id === ch.subject).legislative_status = 'status:repealed';
+  writeFileSync(join(dataDir, 'instruments.json'), JSON.stringify(ins, null, 2));
+  const ok = entryOf(shadowRun({ report: asRepeals, store, corpus: loadCorpus({ dir: dataDir }), policy: UNDECIDED_POLICY, simulated: true }), 'repeals', S_X);
+  assert.equal(ok.eligible, true); assert.deepEqual(ok.flags, []); assert.equal(ok.would_publish, null, 'eligible; N is the author\'s: NOT DETERMINED');
+  /* amends is unchanged */
+  assert.equal(entryOf(shadowRun({ report, store, corpus: loadCorpus({ dir: dataDir }), policy: UNDECIDED_POLICY, simulated: true }), 'amends', S_X).eligible, true);
+});
+
+/* Track M automation S8 (7 Dec 2026; docs/ROADMAP-v2.md §8, «Track M automation S8: the comparison with the person,
+   A1»): composed[] carries the proposal_id — the key a person's decision is recorded under — and the A1 shadow entry carries
+   it too. That it equals the DataProposal's own id is agent/maintenance/selftest.mjs's assertion. */
+test('S8.4 · the join key: composed[] and the A1 shadow entry carry the proposal_id; nothing else changes', async () => {
+  const dataDir = shadowData();
+  const { store, report } = await shadowWorld(tmp('shadow-store-'), dataDir);
+  assert.equal(report.composed.length, 1);
+  const c = report.composed[0];
+  assert.match(c.proposal_id ?? '', /^prop-edge-[0-9a-f]+$/);
+  const run = shadowRun({ report, store, corpus: loadCorpus({ dir: dataDir }), policy: UNDECIDED_POLICY, simulated: true });
+  assert.equal(entryOf(run, 'amends', S_X).proposal_id, c.proposal_id);
+  assert.equal(entryOf(run, 'amends', S_Y).proposal_id, null, 'nothing composed, no proposal to join');
+  assert.equal(entryOf(run, 'amends', S_X).person, null, 'the key exists; a person\'s decision does not');
+});
+
 test('S7.3 · with numbers given (a fixture), stability gates publication: one run is not enough, two consecutive are; above the cap everything goes to a person; an anomaly halts the run', async () => {
   const dataDir = shadowData();
   const corpus = loadCorpus({ dir: dataDir });
@@ -873,11 +911,40 @@ test('S7.3 · A0: a confirmed amendment whose impact reaches a rule, provision o
   const a0 = run.entries.filter((e) => e.class === 'A0');
   assert.equal(a0.length, 2);
   const byChange = a0.find((e) => e.change_id === x.change_id);
-  assert.equal(byChange.eligible, true); assert.deepEqual(byChange.reaches.map((r) => r.node_id), ['clm-fixture'], 'an instrument reached alone is not A0');
+  assert.deepEqual(byChange.reaches.map((r) => r.node_id), ['clm-fixture'], 'an instrument reached alone is not A0');
+  /* 7 Dec 2026, S8: a claim is reached by no grant (§8, «… T4, the grants»), so an alert reaching only a claim is held;
+     and a text alone is an eligible A0 (§8, «… Q-3, A0 from a text alone») — see «S8.3 · Q-3» below */
+  assert.equal(byChange.eligible, false); assert.deepEqual(byChange.held_for_person, ['clm-fixture']);
   const byText = a0.find((e) => e.flags.includes('A0-text'));
-  assert.equal(byText.eligible, false); assert.match(byText.why, /One channel/);
+  assert.equal(byText.eligible, true); assert.equal(byText.channels, 1);
   /* without the reach, no A0 at all — as on GH-1 (S6 §8, M-3) */
   assert.equal(shadowRun({ report, store, corpus: loadCorpus({ dir: dataDir }), simulated: true }).entries.filter((e) => e.class === 'A0').length, 0);
+});
+
+/* Track M automation S8 (7 Dec 2026; docs/ROADMAP-v2.md §8, «Track M automation S8: Q-3, A0 from a text alone» and
+   «… T4, the grants»): a text alone is an eligible A0, held to N like every A0; a claim is never reached by mode 2, so
+   it is listed as held for a person, and an alert that reaches only claims is not eligible. Placeholders only. */
+test('S8.3 · Q-3: an A0 from a text alone is eligible, flagged A0-text; a claim is held for a person in every A0', async () => {
+  const dataDir = shadowData();
+  const { store, report } = await shadowWorld(tmp('shadow-store-'), dataDir);
+  const x = report.changes.find((c) => c.celex === S_X);
+  const run = (impacts, text_changes) => shadowRun({ report: { ...report, impacts, text_changes }, store, corpus: loadCorpus({ dir: dataDir }), policy: UNDECIDED_POLICY, simulated: true }).entries.filter((e) => e.class === 'A0');
+  const reach = (...r) => [{ change_id: x.change_id, assessment_id: 'imp-fixture', reaches: r.map(([node_id, kind]) => ({ node_id, kind })) }];
+  const text = (articles) => [{ celex: S_A, snapshot_id: 'snap-fixture', comparison: 'text_changed', impact: { located: true, articles } }];
+  /* by a relation: a provision and a claim — eligible on the provision, the claim held */
+  const [both] = run(reach(['prv-fixture', 'provision'], ['clm-fixture', 'claim']), []);
+  assert.equal(both.eligible, true); assert.deepEqual(both.held_for_person, ['clm-fixture']); assert.equal(both.channels, 2);
+  /* by a text: a rule — eligible, one channel, flagged, and held to N like every A0 */
+  const [t] = run([], text([{ rules: ['rule-fixture'], claims: ['clm-fixture'], provisions: [] }]));
+  assert.equal(t.eligible, true); assert.equal(t.channels, 1); assert.deepEqual(t.flags, ['A0-text']);
+  assert.deepEqual(t.held_for_person, ['clm-fixture']); assert.equal(t.would_publish, null, 'eligible; N is the author\'s: NOT DETERMINED');
+  /* by a text that reaches only claims — not eligible */
+  const [onlyClaims] = run([], text([{ rules: [], claims: ['clm-fixture'], provisions: [] }]));
+  assert.equal(onlyClaims.eligible, false); assert.equal(onlyClaims.would_publish, false); assert.match(onlyClaims.why, /claim/);
+  /* the author's N = 4: one run is not enough for a text alone either */
+  const authors = shadowRun({ report: { ...report, impacts: [], text_changes: text([{ rules: ['rule-fixture'], claims: [], provisions: [] }]) }, store, corpus: loadCorpus({ dir: dataDir }), simulated: true });
+  const ta = authors.entries.find((e) => e.flags.includes('A0-text'));
+  assert.equal(ta.would_publish, false); assert.match(ta.why_not, /fewer than the author's 4/);
 });
 
 test('S7.3 · the ledger: append-only and chained, the stability between consecutive recorded runs, the same assessment not appended twice, a rewritten or cut line refused — and nothing written outside the directory given', async () => {

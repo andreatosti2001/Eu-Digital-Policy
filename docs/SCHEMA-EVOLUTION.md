@@ -100,6 +100,21 @@ this repository makes, and none of them is blocked (`tools/selftest.mjs` SE6). *
 the readers that hold the old id — another dataset, an overlay key, a literal in a module — are what `validate.mjs` §3, `i18n-audit.mjs` §5
 and the term-literal scan now find.
 
+**A record no person has read** (7 Dec 2026; `docs/ROADMAP-v2.md` §8, «Track M automation S8: T1, the provenance field»). A
+relationship in `data/instruments.json` `relationships[]` (class A1), or a rule, provision or claim on which the maintenance pipeline set
+`requires_verification: true` (classes A0, A2), may carry `machine_record`: `{ "class": "A0" | "A1" | "A2", "recorded_at": "<YYYY-MM-DD of
+the run>", "change_id": "<rchg-…>", "verification_id": "<…>" | null }`, every value copied from the run, none read from a legal text. It is
+written only by the pipeline, under a grant. A relationship carrying it has `last_verified: null` and `requires_verification: true`, and is
+the only kind whose `last_verified` may be null; without it a date is required, as before. No machine writes `last_verified` or
+`attestation`, and none removes `requires_verification`. A person who reads the record adds `last_verified` in a commit of their own;
+`machine_record` stays. Whether a record was read is derived from `last_verified`, its review deadline from `recorded_at`: neither is
+stored. The field is added by steps 1–6 above; `accept` is run by a person.
+
+*(7 Dec 2026, the same session: «or claim» is reached by no grant — `data/claims.json` stays on `NEVER_AUTOMATIC_PATHS`
+(`docs/ROADMAP-v2.md` §8, «Track M automation S8: T4, the grants»), so an A0 alert that reaches a claim is held for a person. Until the
+first machine record (S9 for A0 and A2, S10 for A1) the paragraph is enforced by nothing: the data contract still requires
+`relationships[].last_verified` as a string and `tools/map-audit.mjs` M-09 still refuses a null, by T1's row.)*
+
 ## 5 · Where a version is kept, and where one was deliberately not added
 
 | Format | Version | Reader on an unknown version | Status |

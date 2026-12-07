@@ -105,6 +105,13 @@ action and come from the repository author.
   script, stylesheet, font or analytics of any kind.
 - Redesigning the website.
 
+**The one exception: mode 2** (7 Dec 2026; `docs/ROADMAP-v2.md` §8, «Track M automation S8: T5, the publishing exception»). A
+commit by the maintenance pipeline, under a grant in force that names `uncertainty_flag` or `document_relation` and the environment
+`production`, may reach `main` and be published without a per-change human decision, when the release gate's `machine_grant` path
+admits it (`agent/release/README.md`). It is Class D in every other respect: the grant naming `production` is a person's, named and
+recorded; the owner's switch turns it off; nothing else in Class D, and none of the prohibited automatic actions 1–14 and 16–19, is
+relaxed.
+
 ---
 
 ## Prohibited automatic actions
@@ -137,7 +144,9 @@ action:
     fact without both a generator and a drift check
     (`DATA-GOVERNANCE.md` §5).
 14. **Adding a build step, generator, dependency or service worker.**
-15. **Pushing to `main`, force-pushing, or rewriting history.**
+15. **Pushing to `main`, force-pushing, or rewriting history** — except a commit the release gate's `machine_grant` path admits
+    (the exception above), which may reach `main`; force-pushing and rewriting history have no exception. *(7 Dec 2026; before,
+    without the exception.)*
 16. **Weakening a validator** — deleting a check, widening an exemption, or
     downgrading an error to a warning — to make a change pass.
 17. **Reporting "verified" or "validated" on the strength of a passing

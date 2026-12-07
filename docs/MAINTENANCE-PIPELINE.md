@@ -124,6 +124,12 @@ by hand, on the patched clone and not by the suite: `agent/policy/selftest.mjs` 
 each pinning **five** automatable categories («protocol §20 names five») — a sixth category is a governance change, and those two
 assertions say so; every other suite that imports the policy passed.
 
+*Note, 7 Dec 2026 (Track M automation S8, `docs/ROADMAP-v2.md` §8, «Track M automation S8: T4, the grants» and «… T3, the
+categories»): T4 made `data/applicability.json` an eligible path for A0/A2's fields (`rules[].requires_verification`,
+`machine_record`), so the patch was rebased: it no longer adds the path, and adds `machine_check` beside T4's two fields instead of
+alone. What SA-2 proposes is unchanged, and it stays a draft. The module in force now refuses the same grant on two rules
+(categories, fields), not three; the two pins count **seven** automatable categories (T3), and an eighth fails them by design.*
+
 **The texts of §E.3 it would need amended — named, not modified:** 2 (the §8 row); 5 (`docs/AUTONOMY-POLICY.md`: that prohibitions 2
 and 3 concern `last_verified`); 6 (`docs/AUTONOMY-AUTHORIZATION-POLICY.md` §19–§20 and `agent/policy/categories.mjs` —
 `machine_check_record`; with them, the two pins above, which §E.3 does not name); 7 (`docs/LIMITED-AUTONOMY.md`,
