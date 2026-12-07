@@ -45,6 +45,14 @@
        bare repository, refuses it
      · replay: a run_id twice writes nothing; assess twice, the same
        report apart from the trace id
+
+   Added by Track M automation S7 (6 Dec 2026; docs/prompts/v2-track-m-
+   automation-s7.md), still without network:
+     · F-1: the not_compared rows and the coverage gaps, listed in
+       assessment.json and summary.md
+     · the shadow mode (shadow.mjs): classes, «would publish», the
+       ledger and its chain, stability between runs — writing nothing
+       outside the directory it is given
    ============================================================ */
 
 import { test } from 'node:test';
@@ -78,6 +86,8 @@ import { recordRun } from './record.mjs';
 import { assess, summaryOf, writeAssessment, ASSESS_FILES } from './assess.mjs';
 import { propose, isOn, OFF_MESSAGE, PROPOSE_VARIABLE } from './propose.mjs';
 import { auditMaintenance, auditMaintenanceWorkflow, MAINTENANCE_WORKFLOW, JOBS } from './workflow.mjs';
+import { shadowRun, recordShadow, readLedger, promotionOf, SHADOW_POLICY, PROMOTION_CRITERIA, SHADOW_FILES, LEDGER_FILE, CLASSES } from './shadow.mjs';
+import { loadCorpus } from '../../integrate/canonical.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = join(HERE, '..', '..', '..');
@@ -553,7 +563,8 @@ test('S6.2 · a SPARQL row that changes between two runs: on an instrument\'s CE
   assert.equal(report.composed.length, 0, 'nothing composed without a confirmed check');
 
   /* the same row on a CELEX no instrument carries: the detector names it not_compared, with its reason.
-     (S6 finding: assessment.json and summary.md carry no not_compared field — the report names it.) */
+     (S6 finding: assessment.json and summary.md carry no not_compared field — the report names it.)
+     (6 Dec 2026, Track M automation S7: fixed — both carry it now; the test «S7.1 · F-1» below.) */
   const root2 = tmp('sched-fault-row-src-');
   await mockRun(root2, 1);
   const second = await runWith(root2, withExtraRow(onSourceOnly), 2);
@@ -662,6 +673,270 @@ test('S6.3 · replay: the same run_id twice writes nothing; assess twice on the 
   delete pa.trace_id; delete c.trace_id;
   assert.deepEqual(c, pa, 'apart from trace_id, a different run of assess says the same');
   assert.deepEqual(listing(), before, 'assess wrote nothing in the store');
+});
+
+/* ---------------------------------------------------------- S7.1 · F-1, what the assessment leaves out
+   Track M automation S7 (docs/prompts/v2-track-m-automation-s7.md, S7.1;
+   docs/ROADMAP-v2.md §8, «Track M automation S6: what the assessment leaves
+   out»). The detector names rows it could not compare and coverage gaps it
+   could not classify; assessment.json and summary.md carried neither the
+   rows nor the gaps, only a count of the gaps. This test failed on the code
+   of S5/S6 (measured in S7: report.not_compared and report.coverage_gaps
+   undefined) and passes after. Keys from the watchlist derived from the
+   real data/; every answer scripted on .invalid hosts. */
+
+/** The scripted world, with extra relations rows on given CELEX: { celex: 'rel,celex,date' lines }. */
+function withRows(extra) {
+  const base = cellarResponder();
+  return async (url, headers) => {
+    const u = new URL(url);
+    const q = u.searchParams.get('query') ?? '';
+    if (u.pathname === '/webapi/rdf/sparql' && /SELECT DISTINCT \?rel/.test(q)) {
+      const hit = Object.keys(extra).find((c) => q.includes(`"${c}"^^`));
+      if (hit) return { ...faultAnswer(200, { type: 'text/csv', body: `rel,celex,date\r\n${extra[hit].join('\r\n')}\r\n` }), final_url: url };
+    }
+    return base(url, headers);
+  };
+}
+
+test('S7.1 · F-1: assessment.json and summary.md list the detector\'s not_compared rows with their reason and its coverage gaps, not only a count', async () => {
+  const db = loadData();
+  const entries = deriveWatchlist(db).entries;
+  const onSourceOnly = entries.find((e) => !/[()]/.test(e.celex) && e.from.every((f) => f.kind !== 'instrument'))?.celex;
+  /* a corrigendum row on an act whose status the transition table has no kind for: a coverage gap (S6 §9 measured 18 such on GH-1) */
+  const partly = db.instruments.instruments.find((i) => i.legislative_status === 'status:partly-applicable' && i.celex && entries.some((e) => e.celex === i.celex));
+  assert.ok(onSourceOnly && partly, 'the watchlist derived from data/ has a source-only CELEX and a partly-applicable instrument');
+
+  const root = tmp('sched-f1-');
+  await mockRun(root, 1);
+  const { store } = await runWith(root, withRows({ [onSourceOnly]: ['amends,30000R9998,'], [partly.celex]: [`corrects,${partly.celex}R(99),`] }), 2);
+  const { report, detection } = await assess({ tracer: newTracer(70), records: new MemoryRecordStore({ allowSimulated: true }), store, asOf: '2000-01-01', simulated: true });
+
+  assert.ok(detection.not_compared.length >= 1 && detection.gaps.length >= 1, 'the detector names both');
+  assert.ok(Array.isArray(report.not_compared), 'assessment.json carries not_compared');
+  assert.deepEqual(report.not_compared, detection.not_compared.map((n) => ({ celex: n.celex, row: n.row, why: n.why })), 'every not_compared row, with its reason');
+  assert.equal(report.counts.not_compared, detection.not_compared.length);
+  assert.ok(Array.isArray(report.coverage_gaps), 'assessment.json carries the coverage gaps');
+  assert.equal(report.coverage_gaps.length, report.counts.gaps);
+  assert.deepEqual(report.coverage_gaps.map((g) => g.gap_id), detection.gaps.map((g) => g.gap_id));
+  const gap = report.coverage_gaps.find((g) => g.entities.some((e) => e.id === partly.id));
+  assert.ok(gap?.what_is_missing && gap?.closes_with, 'a gap says what is missing and what closes it');
+
+  const md = summaryOf(report);
+  assert.match(md, new RegExp(`not compared by the detector: ${detection.not_compared.length}`));
+  assert.ok(md.includes('30000R9998'), 'the summary names the row it could not compare');
+  for (const g of report.coverage_gaps) assert.ok(md.includes(g.gap_id), `the summary names ${g.gap_id}`);
+});
+
+/* ---------------------------------------------------------- S7.3 · the shadow mode
+   docs/MODE-2-DESIGN.md; docs/TRACK-M-AUTOMATION-ARCHITECTURE.md §E.4. A
+   scenario of placeholder acts of the year 30000 in a temporary data/ and
+   the scripted world: X amends A and its text names A in an Article
+   (confirmed), Y amends A and does not name it, Z repeals A and is not in
+   the store, three corrigenda of A (an English expression, none, no row),
+   and a corrigendum of B, whose status the transition table has no kind
+   for. THE NUMBERS IN `FIXTURE_POLICY` ARE A FIXTURE, NOT THE AUTHOR'S:
+   SHADOW_POLICY holds the author's, and the suite asserts it below. */
+
+const S_A = '30000R0101', S_X = '30000R0199', S_Y = '30000R0198', S_Z = '30000R0197', S_B = '30000R0102';
+const S_AC1 = '30000R0101R(01)', S_AC2 = '30000R0101R(02)', S_AC3 = '30000R0101R(03)', S_BC = '30000R0102R(01)';
+const S_NAMES_A = 'Placeholder paragraph. Regulation 0000/101 is named here. Not a legal text.';
+const FIXTURE_POLICY = Object.freeze({ stable_runs: { A0: 2, A1: 2 }, cap_per_run: { A0: 5, A1: 5 }, halt_new: null });
+/** Every number undecided: the path a run takes before the author gives one — NOT DETERMINED, never yes or no. */
+const UNDECIDED_POLICY = Object.freeze({ stable_runs: { A0: null, A1: null }, cap_per_run: { A0: null, A1: null }, halt_new: null });
+
+function shadowData() {
+  const dir = tmp('shadow-data-');
+  const url = (c) => `https://${MOCK_HOST}/resource/celex/${c}`;
+  const inst = (id, celex, status = 'status:in-force') => ({ id, aliases: [], celex, short_name: id.toUpperCase(), full_name: `Simulated act ${id}: a fixture, not an act`, kind: 'kind:regulation', scope_class: 'scope:core', brief_part: null, legislative_status: status, status_as_of: '0000-12-31', status_note: 'A fixture.', milestones: [], transposition: null, dna: null, provisions: [], claims: [], sources: [`src-${id}`], last_verified: '0000-12-31', legal_basis: null });
+  const src = (id, celex) => ({ id, tier: 'tier:1', type: 'source-type:regulation', publisher: 'eu', publisher_name: 'Simulated publisher', title: `Simulated text ${celex}: a fixture`, url: url(celex), url_status: 'url:live', published: '0000-12-31', accessed: '0000-12-31', language: 'en', note: 'A fixture.' });
+  const edge = { id: 'rel-sim-y-sim-b-overlaps', from: 'sim-y', to: 'sim-b', kind: 'rel-kind:overlaps', symmetric: true, summary: 'A placeholder edge.', provisions: [], claims: [], sources: [], last_verified: '0000-12-31', requires_verification: false, verification_note: 'A fixture.' };
+  const ins = { instruments: [inst('sim-a', S_A), inst('sim-x', S_X), inst('sim-y', S_Y), inst('sim-b', S_B, 'status:partly-applicable')], relationships: [edge] };
+  writeFileSync(join(dir, 'instruments.json'), JSON.stringify(ins, null, 2));
+  const files = { sources: { sources: [src('src-sim-a', S_A), src('src-sim-x', S_X), src('src-sim-y', S_Y), src('src-sim-b', S_B)] }, applicability: { rules: [] }, claims: { claims: [] }, timeline: { events: [] } };
+  for (const [n, b] of Object.entries(files)) writeFileSync(join(dir, `${n}.json`), JSON.stringify(b, null, 2));
+  return dir;
+}
+
+/** One acquisition of the scenario into `root` (fresh or not), then assess: { store, report }. */
+async function shadowWorld(root, dataDir, { seed = 1, shape = false } = {}) {
+  const store = new SnapshotStore({ root });
+  const w = scriptedWorld();
+  w.set(S_A, { xhtml: eliDoc({ articles: [para(1), para(2)] }) });
+  w.set(S_X, { xhtml: eliDoc({ articles: [para(1), S_NAMES_A] }) });
+  w.set(S_Y, { xhtml: eliDoc({ articles: [para(1)] }) });
+  w.set(S_B, { xhtml: eliDoc({ articles: [para(1)] }) });
+  w.rows(S_A, 'relations', ['rel,celex,date', `amends,${S_X},`, `amends,${S_Y},`, `repeals,${S_Z},`, `corrects,${S_AC1},`, `corrects,${S_AC2},`, `corrects,${S_AC3},`, ...(shape ? [`cites,${S_X},`] : []), ''].join('\r\n'));
+  w.rows(S_A, 'corrigenda', ['celex,eng', `${S_AC1},1`, `${S_AC2},0`, ''].join('\r\n'));
+  w.rows(S_B, 'relations', ['rel,celex,date', `corrects,${S_BC},`, ''].join('\r\n'));
+  const transport = new HttpTransport(MOCK_LIMITS, { request: w.responder });
+  await acquire({ tracer: newTracer(seed), transport, records: new MemoryRecordStore({ allowSimulated: true }), store, options: MOCK_OPTIONS, db: scenarioDb([S_A, S_X, S_Y, S_B]), all: true, mode: 'mock' });
+  const { report } = await assess({ tracer: newTracer(seed + 100), records: new MemoryRecordStore({ allowSimulated: true }), store, dataDir, asOf: '0000-12-31', simulated: true });
+  return { store, report };
+}
+
+const entryOf = (run, rel, celex) => run.entries.find((e) => e.rel === rel && e.celex === celex);
+
+test('S7.3 · the shadow mode classifies each detection — A1 confirmed and composed, A1 held by criterion 1, M-1 flagged, A2 with an English expression, a corrigendum outside every class — and with the author\'s numbers undecided says NOT DETERMINED, never yes or no', async () => {
+  /* the author's numbers, as §8 records them on 7 Dec 2026 («… the promotion criteria of the A0 stage», «… of the A1 stage») */
+  assert.deepEqual(JSON.parse(JSON.stringify(SHADOW_POLICY)), { stable_runs: { A0: 4, A1: 4 }, cap_per_run: { A0: 10, A1: 3 }, halt_new: 20 });
+  assert.deepEqual([PROMOTION_CRITERIA.A0.min_cases, PROMOTION_CRITERIA.A1.min_cases, PROMOTION_CRITERIA.A1.false_positives], [10, 20, 0]);
+
+  const dataDir = shadowData();
+  const { store, report } = await shadowWorld(tmp('shadow-store-'), dataDir);
+  const run = shadowRun({ report, store, corpus: loadCorpus({ dir: dataDir }), policy: UNDECIDED_POLICY, simulated: true });
+  assert.equal(run.halted, false);
+
+  const x = entryOf(run, 'amends', S_X);
+  assert.equal(x.class, 'A1'); assert.equal(x.check, 'confirmed'); assert.equal(x.eligible, true); assert.equal(x.channels, 2);
+  assert.equal(x.would_publish, null, 'eligible, but N is the author\'s: NOT DETERMINED');
+  assert.match(x.why_not, /NOT DETERMINED/);
+  const y = entryOf(run, 'amends', S_Y);
+  assert.equal(y.class, 'A1'); assert.equal(y.eligible, false); assert.equal(y.would_publish, false); assert.match(y.why_not, /Criterion 1/);
+  const z = entryOf(run, 'repeals', S_Z);
+  assert.equal(z.class, 'A1'); assert.equal(z.check, 'source_unavailable'); assert.equal(z.would_publish, false);
+  assert.deepEqual(z.flags, ['M-1'], 'a repeals edge beside an in-force status is flagged');
+  const c1 = entryOf(run, 'corrects', S_AC1);
+  assert.equal(c1.class, 'A2'); assert.equal(c1.english, 1); assert.equal(c1.eligible, true); assert.equal(c1.would_publish, null);
+  const c2 = entryOf(run, 'corrects', S_AC2);
+  assert.equal(c2.class, 'none'); assert.equal(c2.english, 0); assert.equal(c2.would_publish, false);
+  const c3 = entryOf(run, 'corrects', S_AC3);
+  assert.equal(c3.class, 'none'); assert.equal(c3.english, null, 'no row is not «no English expression»'); assert.match(c3.why, /not known/);
+  assert.ok(!run.entries.some((e) => e.celex === S_BC), 'a coverage gap is not a detection the shadow classifies');
+  assert.equal(run.counts.coverage_gaps, 1);
+
+  for (const e of run.entries) assert.ok([true, false, null].includes(e.would_publish), 'three states, no other');
+  const n = run.counts;
+  for (const c of CLASSES) assert.equal(n.would_publish[c] + n.not_determined[c] + n.would_not[c], n.entries[c], `${c}: every entry counted once, NOT DETERMINED apart`);
+  assert.equal(run.person_comparison.available, false);
+  for (const e of run.entries) assert.equal(e.person, null, 'no person\'s decision exists to compare with');
+
+  /* with the author's numbers, one run is never enough: N = 4 */
+  const authors = shadowRun({ report, store, corpus: loadCorpus({ dir: dataDir }), simulated: true });
+  assert.equal(entryOf(authors, 'amends', S_X).would_publish, false);
+  assert.match(entryOf(authors, 'amends', S_X).why_not, /fewer than the author's 4/);
+
+  /* promotion: a scripted run is never a real case, and without a person's verdict nothing is met */
+  const p = promotionOf([authors]);
+  assert.equal(p.A0.real_runs, 0); assert.equal(p.A0.met, false); assert.equal(p.A1.met, false);
+  const realish = { ...authors, simulated: false, entries: authors.entries.map((e) => (e.class === 'A1' && e.eligible ? { ...e, would_publish: true } : e)) };
+  const q = promotionOf([realish]);
+  assert.equal(q.A1.cases, 1); assert.equal(q.A1.compared, 0); assert.equal(q.A1.met, false);
+  assert.ok(q.A1.unmet.some((u) => /compared with a person's decision/.test(u)));
+});
+
+test('S7.3 · with numbers given (a fixture), stability gates publication: one run is not enough, two consecutive are; above the cap everything goes to a person; an anomaly halts the run', async () => {
+  const dataDir = shadowData();
+  const corpus = loadCorpus({ dir: dataDir });
+  const root = tmp('shadow-store-');
+  const first = await shadowWorld(root, dataDir, { seed: 1 });
+  const r1 = shadowRun({ report: first.report, store: first.store, corpus, policy: FIXTURE_POLICY, simulated: true });
+  assert.equal(entryOf(r1, 'amends', S_X).would_publish, false);
+  assert.match(entryOf(r1, 'amends', S_X).why_not, /Stable in 1 consecutive run/);
+  assert.equal(entryOf(r1, 'amends', S_X).new, true);
+
+  const second = await shadowWorld(root, dataDir, { seed: 2 });
+  const r2 = shadowRun({ report: second.report, store: second.store, corpus, previous: r1, policy: FIXTURE_POLICY, simulated: true });
+  const x2 = entryOf(r2, 'amends', S_X);
+  assert.equal(x2.new, false, 'the same change_id in the next run: not new');
+  assert.equal(x2.streak, 2);
+  assert.equal(x2.would_publish, true, 'stable in two runs, under the cap, no anomaly');
+  assert.equal(entryOf(r2, 'corrects', S_AC1).would_publish, true, 'A2 answers to the A0 stage');
+  assert.equal(entryOf(r2, 'amends', S_Y).would_publish, false, 'held by criterion 1 however stable');
+  assert.deepEqual(r2.stability.new, []); assert.deepEqual(r2.stability.gone, []);
+  assert.equal(r2.stability.compared_with, null, 'an unrecorded previous run has no id');
+
+  const capped = shadowRun({ report: second.report, store: second.store, corpus, previous: r1, policy: { ...FIXTURE_POLICY, cap_per_run: { A0: 5, A1: 0 } }, simulated: true });
+  assert.equal(entryOf(capped, 'amends', S_X).would_publish, false);
+  assert.match(entryOf(capped, 'amends', S_X).why_not, /above the author's cap/);
+
+  const halting = shadowRun({ report: second.report, store: second.store, corpus, previous: r1, policy: { ...FIXTURE_POLICY, halt_new: -1 }, simulated: true });
+  assert.equal(halting.halted, true); assert.ok(halting.anomalies.some((a) => a.kind === 'too_many_new'));
+
+  const shaped = await shadowWorld(tmp('shadow-store-'), dataDir, { shape: true });
+  const r3 = shadowRun({ report: shaped.report, store: shaped.store, corpus, policy: FIXTURE_POLICY, simulated: true });
+  assert.equal(r3.halted, true);
+  assert.ok(r3.anomalies.some((a) => a.kind === 'source_shape'), 'a relation the query does not ask for: the source changed shape');
+  for (const e of r3.entries) assert.equal(e.would_publish, false, 'a halted run publishes nothing');
+});
+
+test('S7.3 · A0: a confirmed amendment whose impact reaches a rule, provision or claim is an alert; a text that moved and reaches one is held, one channel', async () => {
+  /* The impact graph is the repository's data/, built once per process (agent/detector/graph.mjs) — not the
+     temporary data/ assess is given (S7 finding F-2, docs/MODE-2-DESIGN.md). So A0's rule is driven here with an
+     impact entry in the shape assess emits, on the scenario's real report. */
+  const dataDir = shadowData();
+  const { store, report } = await shadowWorld(tmp('shadow-store-'), dataDir);
+  const x = report.changes.find((c) => c.celex === S_X);
+  const withReach = { ...report, impacts: [{ change_id: x.change_id, assessment_id: 'imp-fixture', reaches: [{ node_id: 'clm-fixture', kind: 'claim', dataset: 'data/claims.json' }, { node_id: 'sim-a', kind: 'instrument', dataset: 'data/instruments.json' }] }],
+    text_changes: [{ celex: S_A, snapshot_id: 'snap-fixture', comparison: 'text_changed', impact: { located: true, articles: [{ rules: ['rule-fixture'], claims: [], provisions: [] }] } }] };
+  const run = shadowRun({ report: withReach, store, corpus: loadCorpus({ dir: dataDir }), policy: FIXTURE_POLICY, simulated: true });
+  const a0 = run.entries.filter((e) => e.class === 'A0');
+  assert.equal(a0.length, 2);
+  const byChange = a0.find((e) => e.change_id === x.change_id);
+  assert.equal(byChange.eligible, true); assert.deepEqual(byChange.reaches.map((r) => r.node_id), ['clm-fixture'], 'an instrument reached alone is not A0');
+  const byText = a0.find((e) => e.flags.includes('A0-text'));
+  assert.equal(byText.eligible, false); assert.match(byText.why, /One channel/);
+  /* without the reach, no A0 at all — as on GH-1 (S6 §8, M-3) */
+  assert.equal(shadowRun({ report, store, corpus: loadCorpus({ dir: dataDir }), simulated: true }).entries.filter((e) => e.class === 'A0').length, 0);
+});
+
+test('S7.3 · the ledger: append-only and chained, the stability between consecutive recorded runs, the same assessment not appended twice, a rewritten or cut line refused — and nothing written outside the directory given', async () => {
+  const dataDir = shadowData();
+  const corpus = loadCorpus({ dir: dataDir });
+  const root = tmp('shadow-store-');
+  const parent = tmp('shadow-out-');
+  const dir = join(parent, 'ledger');
+
+  const first = await shadowWorld(root, dataDir, { seed: 1 });
+  const a = recordShadow({ dir, run: shadowRun({ report: first.report, store: first.store, corpus, simulated: true, assessment_sha256: 'a'.repeat(64) }) });
+  assert.equal(a.appended, true); assert.equal(a.run.sequence, 1); assert.equal(a.run.previous_sha256, null);
+  const again = recordShadow({ dir, run: shadowRun({ report: first.report, store: first.store, corpus, simulated: true, assessment_sha256: 'a'.repeat(64) }) });
+  assert.equal(again.appended, false, 'the same assessment is not recorded twice');
+
+  const second = await shadowWorld(root, dataDir, { seed: 2 });
+  const prev = readLedger(dir).runs.at(-1);
+  const b = recordShadow({ dir, run: shadowRun({ report: second.report, store: second.store, corpus, previous: prev, simulated: true, assessment_sha256: 'b'.repeat(64) }) });
+  assert.equal(b.run.sequence, 2);
+  assert.equal(b.run.stability.compared_with, a.run.shadow_run_id);
+  assert.equal(b.run.stability.same, b.run.entries.length, 'nothing changed in the world: every entry the same');
+  assert.deepEqual([b.run.stability.changed, b.run.stability.new, b.run.stability.gone], [[], [], []]);
+  const ledger = readLedger(dir);
+  assert.equal(ledger.ok, true); assert.equal(ledger.runs.length, 2);
+  assert.deepEqual(readdirSync(parent), ['ledger'], 'nothing outside the directory given');
+  assert.deepEqual(readdirSync(dir).sort(), [...SHADOW_FILES].sort());
+  assert.match(readFileSync(join(dir, 'shadow.md'), 'utf8'), /Nothing was published/);
+
+  const path = join(dir, LEDGER_FILE);
+  const good = readFileSync(path, 'utf8');
+  writeFileSync(path, good.replace('"sequence":1', '"sequence":7'));
+  assert.equal(readLedger(dir).ok, false, 'a rewritten line is refused');
+  assert.throws(() => recordShadow({ dir, run: b.run }), /does not verify/);
+  writeFileSync(path, good.split('\n')[1] + '\n');
+  assert.ok(readLedger(dir).errors.some((e) => /does not chain/.test(e)), 'a removed line breaks the chain');
+  writeFileSync(path, good.slice(0, -10));
+  assert.ok(readLedger(dir).errors.some((e) => /partial/.test(e)), 'a cut line is named');
+});
+
+test('S7.3 · the CLIs end to end: assess writes assessment.json, shadow reads it with the store and writes its directory only — on the real data/, which stays byte-identical', async () => {
+  const root = tmp('shadow-cli-store-');
+  await mockRun(root, 1);
+  const out = tmp('shadow-cli-out-');
+  const records = tmp('shadow-cli-records-');
+  execFileSync(process.execPath, [join(HERE, 'assess.mjs'), '--root', root, '--out', out, '--as-of', '2000-01-01', '--simulated', '--records', records], { cwd: REPO, stdio: 'pipe' });
+  const dir = join(tmp('shadow-cli-ledger-'), 'l');
+  const said = execFileSync(process.execPath, [join(HERE, 'shadow.mjs'), '--assessment', join(out, 'assessment.json'), '--root', root, '--dir', dir], { cwd: REPO, encoding: 'utf8' });
+  assert.match(said, /Nothing was published/); assert.match(said, /appended to/);
+  const twice = execFileSync(process.execPath, [join(HERE, 'shadow.mjs'), '--assessment', join(out, 'assessment.json'), '--root', root, '--dir', dir], { cwd: REPO, encoding: 'utf8' });
+  assert.match(twice, /not appended: the same assessment/);
+  assert.equal(readLedger(dir).runs.length, 1);
+  assert.deepEqual(dataFiles(), DATA_BEFORE);
+});
+
+test('S7.3 · the shadow module publishes nothing: no write but its directory, no request, no dispatcher, no git', () => {
+  const src = readFileSync(join(HERE, 'shadow.mjs'), 'utf8');
+  assert.doesNotMatch(src, /fetch\(|HttpTransport|child_process|execFile|spawn\(|dispatchers\.mjs|last_verified\s*[:=]|attestation\s*[:=]/);
+  const writes = src.match(/(writeFileSync|appendFileSync|mkdirSync)\(([^,)]+)/g) ?? [];
+  for (const w of writes) assert.match(w, /\(join\(dir|\(dir/, `every write is under the directory given: ${w}`);
 });
 
 /* ---------------------------------------------------------- the boundaries */

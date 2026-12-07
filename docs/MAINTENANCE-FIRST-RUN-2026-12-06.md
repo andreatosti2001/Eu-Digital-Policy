@@ -81,7 +81,9 @@ The object rewritten, a line changed and the branch rewritten **in git** were al
 **F-1 · what the assessment leaves out.** `agent/maintenance/schedule/assess.mjs` writes into `assessment.json` and `summary.md` neither
 the rows the detector names `not_compared` nor the list of the detector's coverage gaps, which it only counts — 31 on GH-1 (§6). Both stay
 in the contract records, which the workflow uploads. The job summary can therefore read more complete than the detector's own output.
-**Not fixed in S6**, by the author's row «Track M automation S6: what the assessment leaves out»: S7 carries it.
+**Not fixed in S6**, by the author's row «Track M automation S6: what the assessment leaves out»: S7 carries it. *(7 Dec 2026, Track M
+automation S7: fixed — both files list the `not_compared` rows with their reason and the coverage gaps with what each lacks; the test
+«S7.1 · F-1» failed on the code above and passes. `docs/MODE-2-DESIGN.md` §4.)*
 
 ## 4 · S6.3 — replay
 

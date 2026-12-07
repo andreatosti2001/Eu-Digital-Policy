@@ -404,6 +404,9 @@ relation in the metadata is still missed (§H). What a rule means stays a person
 ## F · Six sessions
 
 *(6 Dec 2026: the author's goal of a «mode 2» names four more, S7–S10, after these six — §E.4; none is approved.)*
+*(7 Dec 2026, Track M automation S7: S7 approved and run — the design is `docs/MODE-2-DESIGN.md`, the shadow mode
+`agent/maintenance/schedule/shadow.mjs`, the promotion criteria the author's (§8, 7 Dec 2026); S8–S10 not approved. No text of §E.3 or
+§E.4 amended.)*
 
 | | Objective | Reuses | Creates | Depends on | Tests | Exit | Out of scope |
 |---|---|---|---|---|---|---|---|

@@ -1,0 +1,213 @@
+# MODE 2 — the design of publication without a prior human decision, and its shadow mode
+
+**Lifecycle:** active · **Authority:** canonical · **Home of:** the design of «mode 2» — its classes as measured, the nine mechanisms of `docs/TRACK-M-AUTOMATION-ARCHITECTURE.md` §E.4 made concrete, «new since the last run», the shadow mode and its ledger, what the comparison with a person lacks, the questions and the promotion criteria put to the author · **Catalogue:** `docs/README.md`
+
+Written by **Track M automation S7** (`docs/prompts/v2-track-m-automation-s7.md`; `docs/ROADMAP-v2.md` §8, «The scope of the Track M
+automation session S7» and the rows after it; the name by «Track M automation S7: the design document's name»), on
+`claude/dazzling-hopper-ac9386` from `main` `3a436d7`. **A design, not a grant.** Nothing in it is in force: mode 2 is the author's goal
+(§8, «Track M automation: the goal of a reliable «mode 2»»), recorded and not adopted. No text of architecture §E.3, nor of §E.4's «The
+texts it would need amended», is amended here, and `docs/AI-SAFE-BOUNDARIES.md` is untouched: that is S8's, each text behind its own
+checkpoint. **No legal text was read for its meaning**; every CELEX, relation or count below came out of a pipeline run, named with it.
+
+---
+
+## 0 · In one paragraph
+
+Mode 2 would let three classes of what the pipeline finds reach the site without a person deciding first — **A0** alerts, **A1**
+amends/repeals edges, **A2** corrigenda with an English expression — and never dates, statuses, obligations, rules or claims. This document
+makes each of the nine mechanisms of §E.4 a rule a program can apply, names where each lives or would live, and builds the first of them
+that can run without publishing: a **shadow mode** (`agent/maintenance/schedule/shadow.mjs`) that reads what `assess` produced and records,
+per detection, its class and «would publish», «would not, because …» or **NOT DETERMINED** — the last wherever the decision turns on a
+number only the author can give. Its ledger defines «new since the last run», which S6 found missing (the detector compares with `data/`,
+so the same 105 detections came back every run). §6 is the shadow mode on two real runs; §7 says why no choice of the shadow can yet be
+compared with a person's; §8 holds the questions; §9 the promotion criteria, **decided by the author** on 7 Dec 2026 — and unmeetable
+until §7's links exist.
+
+## 1 · The classes, as S6 measured them, and as the shadow mode computes them
+
+S6's numbers are GH-1's (`docs/MAINTENANCE-FIRST-RUN-2026-12-06.md` §8). The rule in the last column is what `shadow.mjs` applies.
+
+| Class | What | GH-1 | The shadow mode's rule |
+|---|---|---|---|
+| **A0** alert | an amendment reaches a rule, provision or claim | **0** (M-3) | a change whose naming check is `confirmed` and whose impact (`assessment.json` `impacts[].reaches`) holds a record of kind `applicability_rule`, `provision` or `claim` — an instrument reached alone is not A0. A text that moved and reaches one (`text_changes[].impact`) is A0 **held**: one channel (§8, Q-3) |
+| **A1** relation | an amends/repeals edge, SPARQL row **and** the relating act's text naming the act inside an Article | 11: 3 `confirmed`, 8 `source_unavailable` | eligible only when the naming check is `confirmed` **and** the planner composed the edge (`composed[]`): add-only needs an operation to add. Otherwise held, with the check's verdict or the planner's refusal code. A `repeals` beside `status:in-force` carries the flag **M-1** |
+| **A2** corrigendum | a corrigendum with an English expression | 94: 6 with, 88 without | the `corrigenda-eng-v1` answer for the corrected act, read from the store: a count above 0 is A2, eligible, one channel by design; 0 is outside every class; **no row is not «no»**: outside every class with `english: null` |
+| **B** dates | entry into force, application | — | never produced: no input of the shadow mode carries a date |
+| **C** meaning | obligations, rules, claims, status | — | never |
+
+A2 answers to A0's promotion stage: §E.4 publishes it «as an A0 alert». A coverage gap or a `not_compared` row is not a detection and is
+never classified: it is counted, and the second kind can halt the run (§2, mechanism 5).
+
+## 2 · The nine mechanisms, made concrete
+
+| # | §E.4 | Concrete rule | Where it lives | S7 |
+|---|---|---|---|---|
+| 1 | two independent channels agree | A1: the SPARQL row (Cellar's metadata) and `agent/verifier/naming.mjs` `confirmed` (the relating act's text, a different agent). A0 by a relation: the same two. A2: one channel, by §E.4's own design. A0 by a text: one channel — held (Q-3) | `shadow.mjs` `classify` | built |
+| 2 | stable over N runs | an entry's **key** is its class and its detection's `change_id`; its **streak** counts the consecutive recorded runs with the same key, class and eligibility; it publishes only at streak ≥ N. N is per stage (A0, A1) | `shadow.mjs`, `SHADOW_POLICY.stable_runs` | built; **N = 4** for both stages (§9) |
+| 3 | add-only | only an edge the planner composed (an addition to `relationships[]`); never a status, a deletion, a rename. A key that disappears between runs is reported under `gone` and **causes nothing**: «no relation found» is not «none exists» | `shadow.mjs`; the planner's operation kinds | built (as a classification) |
+| 4 | a cap per run | among the entries of one stage that would publish, if more than the cap: **every one of them** goes to a person, none partly published | `SHADOW_POLICY.cap_per_run` | built; **10** (A0 stage), **3** (A1) |
+| 5 | halt on anomaly | the run halts — nothing would publish — on: a comparison that failed (`comparisons_failed`); a retrieval gap (`retrieval_gaps`); a source that changed shape (a `not_compared` row whose relation is not one of the three, or whose CELEX the pattern refuses); more **new** detections than a threshold | `shadow.mjs` `anomaliesOf` | built; **more than 20 new** halts (§9) |
+| 6 | automatic revert | not built: nothing is published to revert. Proposed: a published edge is reverted when a later run **positively** contradicts it — the naming check no longer `confirmed` on a stored text that moved — and reported; a row merely gone is an absence, and acting on it collides with mechanism 3 (Q-4) | — | designed, a question |
+| 7 | provenance shown to the reader | a separate field beside the record, never `last_verified` or `attestation`; the page's label. Needs `docs/SCHEMA-EVOLUTION.md` §4, the validators and the frontend | — | S8 (texts), S9 (A0) |
+| 8 | review after, not before | a queue of published machine records, each with a deadline; past it the notice grows; a record never becomes «verified» by itself. The deadline is the author's | — | not built; **30 days** (§9) |
+| 9 | a machine identity | the pipeline's own key and trailer; the release gate admitting it for the classes, paths and fields only. **Not in S7**: no key, not even a «machine key» | — | S8/S9 |
+
+**What the shadow mode never does**, by its code and its suite: it writes only the directory it is given; it makes no request, runs no
+git, imports no dispatcher; it never writes `last_verified` or `attestation`; no code path reads a «would publish» to act on it.
+
+## 3 · «New since the last run», and where it lives
+
+S6 §5 measured the problem: the detector compares the store with `data/`, not with the previous run, so a run in which nothing changed in
+the world raised the same 105 detections as the one before. A cap (mechanism 4) or a halt on «too many» (mechanism 5) keyed on the raw
+count would fire on every run, for the same standing list.
+
+**The definition.** An entry is **new** when its key — class and `change_id` — is absent from the last run recorded in the shadow ledger.
+It rests on a measured property: the `change_id`s are derived from the change itself, not from a counter, and S6's two live runs 47 minutes
+apart gave the same 105 `change_id`s (S6 §5). Mechanism 5's threshold applies to **new** detections; the cap applies to what is ready to
+publish, which stability already restricts to entries seen before.
+
+**Where it lives** (§8, «Track M automation S7: where the shadow ledger lives»): `agent/records/shadow/shadow-ledger.jsonl`, git-ignored,
+append-only, each line carrying the SHA-256 of the line before and an id that hashes its own content; a rewritten, removed, inserted or cut
+line fails `readLedger`, and `recordShadow` refuses to append to a ledger that does not verify. The same assessment twice is not appended
+twice. **Its limit:** on GitHub every run starts from nothing while `record` is `if: false`, so stability across GitHub runs cannot be
+measured; a container's ledger lives as long as the container. A durable home is a later decision (with the five reuse points, or apart).
+
+## 4 · The shadow mode
+
+```
+node agent/maintenance/schedule/assess.mjs --root STORE --out OUT --as-of YYYY-MM-DD
+node agent/maintenance/schedule/shadow.mjs --assessment OUT/assessment.json --root STORE [--dir DIR]
+```
+
+It writes under `DIR` (default `agent/records/shadow/`): `shadow.json` (this run), `shadow.md` (the same, for a person) and one line of
+`shadow-ledger.jsonl`. Every entry has `class`, `eligible`, `channels`, `why`, `new`, `streak`, `would_publish` (**true / false / null**),
+`why_not`, `flags` (`M-1`, `A0-text`) and `person: null`. The counts keep NOT DETERMINED apart from both yes and no, so a reader never
+sums an undetermined case into either. `SHADOW_POLICY` holds the author's numbers (§9), each citing its §8 row, and the suite asserts
+them; a number the author withdraws becomes `null` again, and the cases it decides become NOT DETERMINED — the module never substitutes
+a default.
+
+**The suite** (`agent/maintenance/schedule/selftest.mjs`, «S7.3»; no network): a scenario of placeholder acts covering every class and
+every hold; the three states, under a policy with every number undecided; the author's numbers asserted; stability gating with numbers
+that are **a fixture of the test, not the author's**; `promotionOf` counting no scripted run and no case without a person's verdict; the cap; a halt on a
+source that changed shape and on too many new; A0 by a relation and A0 by a text; the ledger's chain, its refusals and its idempotence;
+the two CLIs end to end on the real `data/`, byte-identical after; nothing written outside the directory given.
+
+**F-1, closed with it** (S7.1): `assessment.json` and `summary.md` now list the detector's `not_compared` rows with their reason and its
+coverage gaps with what each lacks, and the assessment carries, per confirmed change, the records its impact reaches — the input of A0.
+The test «S7.1 · F-1» failed on the code of S5/S6 (measured: `report.not_compared` undefined) and passes.
+
+## 5 · F-2, found and not fixed: the impact graph is the repository's `data/`
+
+`agent/detector/detector.mjs` builds its dependency graph with `graph()` (`agent/detector/graph.mjs`), a process-wide cache built once from
+the repository's `data/` — not from the `corpus` the `Detector` is given. `assess` on a temporary `data/` (the concordance of S3 and S6
+§6, or a suite's scenario) therefore composes operations against the temporary copy and computes impacts against the real corpus: the
+scenario's impact walked 1154 records, none of them the scenario's. In a real run the two are the same directory and nothing differs. It
+bounds two things: S6 §6's impact counts on the removed copy are the real corpus's; and A0 cannot be driven end to end in a scenario, so
+the suite drives A0's rule with an impact entry in the shape `assess` emits. **Not fixed in S7**: the detector is outside the session's
+scope; a fix is a session's with its own test.
+
+## 6 · The shadow mode on two real runs
+
+By §8, «Track M automation S7: the shadow mode on a real run»: in this session's container, on `claude/dazzling-hopper-ac9386` (the code
+of S7, with the author's numbers), no GitHub dispatch and no workflow change. The stores stayed in the container's scratch directory and
+are not kept; the ledger is git-ignored. `data/` was SHA-256-identical before and after (every file compared).
+
+| Run | Acquisition (UTC) | Store | Store verified | assess | shadow |
+|---|---|---|---|---|---|
+| **L-1** | 07:15:13 → 07:18:05, 7 Dec 2026, `acquire --live --all`, run `28f56ae5e6e91774` | fresh | 105 objects, 84 histories, 126 lines, 42 indexes, 1 run — the same outcome twice | 105 changes, 11 naming checks, 3 confirmed, 3 composed, 53 no detection, 0 retrieval gaps, 0 comparisons failed, **2 not compared, 31 coverage gaps** (listed now: F-1) | `shd-e660b7514697d362`, #1 — **halted** |
+| **L-2** | 07:26:23 → 07:29:15, run `816652ce50a5f130` | **a copy of L-1's** | 105 objects, 252 lines, 2 runs — twice | every check `identical`; the same 105 changes; the assessment equal to L-1's apart from `trace_id` and the 53 no-detection comparisons, `no_previous` → `identical` | `shd-c87089cdf1ecf76c`, #2 — not halted |
+
+**The classes, both runs.** A0 **0**; A1 **11** — 3 eligible (both channels agree, the edge composed: `rchg-a169683194f1`, amends, on
+`open-internet-regulation`; `rchg-7ff5b8e9a0f7`, repeals, on `open-internet-regulation`, **M-1**; `rchg-b4a9c7c78069`, repeals, on
+`rspp-decision`, **M-1**) and 8 held by criterion 1, all `source_unavailable`; A2 **6** — the same six `change_id`s S6 §8 named from GH-1
+the evening before; outside every class **88**, every one a corrigendum with `eng` 0 (none with no row). The three confirmed changes'
+impacts reach one `relationship` record each and nothing of kind rule, provision or claim: hence A0 0 (M-3, again). The 2 not-compared rows
+are both on 32024R2977, a CELEX only a source carries — not a change of shape, so no halt. The 31 coverage gaps: corrigenda on acts whose
+status is `partly-applicable` (18), `transposition-overdue` (11), `transposition-pending` (2), as S6 §9.
+
+**What the shadow mode said.**
+
+- **L-1 halted.** All 105 detections were new — the ledger was empty — and the author's halt threshold is 20 new (mechanism 5): *the first
+  run of any ledger halts on the standing list*. That is the threshold doing what it says, and it is a fact for the author: a ledger that
+  starts empty (every GitHub run while `record` is off, §3) halts every time.
+- **L-2 did not halt**: 0 new, **105 the same**, 0 changed, 0 gone against L-1. The 3 eligible A1 and the 6 A2 are at **streak 2, fewer
+  than the author's 4**: «would not», for that reason only. Nothing would have published; nothing was NOT DETERMINED (every number is
+  given).
+- **Stability across a night.** The `change_id`s of the A2 cases are those S6 named from GH-1 (6 Dec, ~20:55 UTC): the key «new since the
+  last run» rests on held across about ten hours, and the same bytes were served (126 `identical` between L-1 and L-2, 11 minutes apart).
+- **Promotion.** `promotionOf` on the two-run ledger: A0 0 cases of 10, 0 compared; A1 0 of 20, 0 compared — not met, and it could not be
+  met with any number of runs while §7 stands.
+
+What two runs a few minutes apart do not show: the weekly behaviour (S6 §5's open question), a streak of 4, a disagreement between the
+channels, or anything about A0 on this corpus.
+
+## 7 · The comparison with the person (S7.4): what is missing
+
+§E.4 compares each choice of the shadow mode with the person's decision on the matching pull request. **Today there is nothing to compare
+with**, and the chain lacks five links, each measured:
+
+1. **No preview pull request exists.** `propose` is off (`REGULATORY_MAINTENANCE_PROPOSE` unset); switched on, it is dry — a git bundle
+   artifact, `contents: read`, no push (§8, «Track M automation S5: the workflow file under `.github/`»); pushing `maintenance/*` and
+   opening a pull request are not built, and `workflow.mjs` M5 and M8 refuse the permissions they would need.
+2. **The join key is not carried.** A decision is recorded per `proposal_id` (`agent/implement/ledger.mjs`: `approval_id`, `proposal_id`,
+   `outcome` granted/denied, `decided_by`, `decided_at`); the planner mints the `proposal_id` from the `change_id` and the verification id,
+   but `assessment.json` `composed[]` carries the `edge_id`, not the `proposal_id`. One field would join them.
+3. **Only A1 would ever have a pull request.** A2 composes nothing (a corrigendum has no home in `data/`, C-3) and A0 has no operation
+   at all: with every switch on, the alerts would still have no person's decision to be compared with. They need a verdict surface of
+   their own — the review queue of mechanism 8 is the natural one.
+4. **No maintenance proposal has ever been decided.** The decision ledger holds the one decision a person made through the release chain;
+   none is about a composed edge. Zero cases is not «zero disagreements».
+5. **What counts as «the person refused»** is undefined: a `denied` decision, a closed pull request, a merged one with the edge edited.
+   Proposed: `denied`, or closed unmerged, is a refusal; a merge with the composed bytes changed is a correction, counted apart.
+
+Until 1–4 exist, every shadow entry carries `person: null` and the run `person_comparison.available: false`. **`propose` was not switched
+on** to change that (the prompt forbids it).
+
+## 8 · Questions for the author — not decided
+
+- **M-1 · `repeals` beside `in force`.** Two of GH-1's three confirmed A1 cases are `repeals`, and the corpus gives both repealed acts
+  `status:in-force`; mode 2 never changes a status, so it would publish an edge saying an act is repealed next to a status saying it is in
+  force, and neither channel says whether the repeal is of the whole act. The shadow mode flags it and applies §E.4 as written. Options:
+  (a) `repeals` stays in A1 as written; (b) `repeals` stays in A1 only when the act's status is not `in-force`/`applicable`; (c) `repeals`
+  leaves A1 — mode 1 only.
+- **M-2 · the second channel that cannot run.** 8 of GH-1's 11 A1 candidates were `source_unavailable`: the relating acts are not on the
+  watchlist, which holds the acts `data/` cites. Including them would make criterion 1 testable on more cases; the cost: one more
+  manifestation and two SPARQL questions per relating act each run (GH-1 retrieved 42 CELEX in about three minutes at one request a
+  second), and stored texts of acts the site does not cite — under the same undecided reuse points.
+- **Q-3 · A0 from a text alone.** A text that moved in an Article a rule or claim cites is one channel. Hold it (as the shadow mode does),
+  or admit it as an alert because an alert only adds uncertainty?
+- **Q-4 · revert on an absence.** Should a published edge be reverted when its row disappears (mechanism 6 as written), or only on a
+  positive contradiction (mechanism 3's reading)?
+
+## 9 · The promotion criteria (S7.5)
+
+**Decided by the author on 7 Dec 2026** (§8, «Track M automation S7: the promotion criteria of the A0 stage» and «… of the A1 stage»).
+They are what the shadow ledger must show before a stage may be switched on; switching it on stays a session of its own (S9, S10), run
+only when the author approves it.
+
+| | **A0 stage** (A0 alerts, A2 corrigenda) | **A1 stage** (amends/repeals edges) |
+|---|---|---|
+| stable runs (mechanism 2) | each case the same in **4** consecutive recorded shadow runs | **4** |
+| real cases | at least **10** A0 or A2 cases seen in shadow | at least **20** A1 cases |
+| compared with a person | **each read by a person** | **each compared with the person's decision on its pull request** |
+| false positives / refused | **none the person would have refused** | **zero false positives**, none refused — a false positive being a case the shadow would publish that a person denied or closed unmerged |
+| cap per run (mechanism 4) | **10** | **3** |
+| halt (mechanism 5) | more than **20** new detections in one run | **20** |
+| review deadline (mechanism 8) | **30 days** after publication | **30 days** |
+
+**In the code.** `SHADOW_POLICY` carries the run-time numbers (N, the caps, the halt threshold) and `PROMOTION_CRITERIA` the whole table,
+both citing the rows; `promotionOf(ledger runs)` reports each stage against it, counting **only runs on real stores** and a case as
+compared **only when a person's verdict is attached** — which nothing here can do (§7). So both stages report «not met» today, and must:
+for A0, the review surface of mechanism 8 does not exist; for A1, the preview pull request does not.
+
+**What the numbers say about time.** At one recorded run a week (SA-0, not adopted), N = 4 is four weeks of the same result per case.
+GH-1 gave 6 A2 cases and 0 A0, and 3 confirmed A1 cases: 10 A0-stage cases are within reach if corrigenda keep coming; 20 compared A1
+cases need both the comparison and more confirmed relations than one run gives — which is M-2's question.
+
+## 10 · What S7 did not do
+
+It published nothing and switched nothing on: no schedule, `record` `if: false`, the variable unset, `propose` not run; no GitHub dispatch;
+no workflow file changed — the shadow step is not in `regulatory-maintenance.yml`, and adding it is a checkpoint naming the file. It
+amended no text of §E.3 or §E.4 and did not touch `docs/AI-SAFE-BOUNDARIES.md`; it created no key or identity; it did not create
+`agent/orchestrator/dispatchers.mjs` or modify `agent/policy/`, `agent/production/`, `agent/release/`; it added no change type to the
+transition table; it decided no number on the author's behalf.
