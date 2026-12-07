@@ -308,7 +308,11 @@ export function personOf(review) {
 export function readLedger(dir) {
   const path = join(dir, LEDGER_FILE);
   if (!existsSync(path)) return { ok: true, runs: [], errors: [] };
-  const text = readFileSync(path, 'utf8');
+  return parseLedger(readFileSync(path, 'utf8'));
+}
+
+/** The same, on the ledger's text — wherever it was read from (a file, or a commit of shadow/ledger: shadow-branch.mjs, S9b.3). */
+export function parseLedger(text) {
   const errors = [];
   if (text.length && !text.endsWith('\n')) errors.push('the last line is partial: an append was cut');
   const lines = text.split('\n').filter(Boolean);
