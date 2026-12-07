@@ -276,3 +276,44 @@ Link 4 is unchanged: no maintenance proposal has been decided, so both stages st
 **For S9 and S10, found here and not done:** the data-contract bump for `machine_record` and M-09's null-dated edge; F-3; the page label;
 the review ledger; and, for A1, that regenerating `instruments/` pages lies outside the eligible paths, so the grant or the build has to
 say who regenerates them.
+
+## 12 · What S9 built, and why nothing is switched on (Track M automation S9, 7 Dec 2026)
+
+Written by **Track M automation S9** (`docs/prompts/v2-track-m-automation-s9.md`; `docs/ROADMAP-v2.md` §8, «The scope of the Track M
+automation session S9» and the rows after it), on `claude/vigilant-lovelace-w4l0i4` from `main` `6ce7e7f`. One change, one checkpoint:
+each row below was committed before the commit that applies it. **Nothing was switched on**: no grant was written, `record` stays
+`if: false`, no schedule, no workflow file changed, `propose` not run, no key or secret, `agent/orchestrator/dispatchers.mjs` absent, and
+`data/` byte-identical.
+
+**What A0 presupposed, and the order** (§8, «Track M automation S9: the order of what A0 presupposes»: c → a → b → d, (e) last).
+
+| | What | Row (§8, «Track M automation S9: …») | Built? | What changed — and what did not |
+|---|---|---|---|---|
+| (c) | the review ledger (mechanism 8; §7 link 3) | «where the review ledger lives» | **yes**, with tests | `agent/maintenance/review/review.mjs` — `record`, `list`, `queue`; `reviews.jsonl` committed, append-only, hash-chained, one line per shadow key, `upheld` or `refused`; an agent of the capability register, the pipeline, a bot or a `SIMULATED:` name refused as `decided_by` at write **and at read**; a key must be an A0 or A2 case of a recorded shadow run. `shadow.mjs` attaches the verdict by key; `promotionOf` joins the ledger at report time. `agent/maintenance/review/` is the sixteenth never-automatic path. Not authentication, not a signature, not an approval |
+| (a) | the data contract for `machine_record` | «the data contract for `machine_record`, A0 and A2» | **reader yes, contract no** | expand, then contract: `tools/machine-record.mjs`, run by `validate.mjs` §5c, checks the shape wherever the field appears; the contract is **not** accepted and still refuses the field. Measured: the tool calls the addition compatible (2.0.0 → 2.1.0), not MAJOR — T1's MAJOR is A1's null-dated edge. The acceptance and the two `$schema_version` lines go in the commit of the first machine record |
+| (b) | the page label (mechanism 7, T7) | «the page label, mechanism 7 (T7)» | **yes**, with the browser QA | `js/machine-record.js`, read by `js/applies.js` (a warn box) and `js/instrument-view.js` (a badge): «Flagged by a machine reading — no person has read it», the change, the review deadline (`recorded_at` + 30 days, computed at render; overdue past it). Without the field every output is unchanged — the generated pages are current |
+| (b′) | provisions and the pre-rendered pages | «provisions and the pre-rendered pages» | **yes**, in the shadow mode | `A0_REACHABLE` is rules only: an alert reaching a provision is held for a person, because `instruments/<id>/index.html` is pre-rendered outside every eligible path — the gap S8 found for A1, found here for A0. Revisited in S10 |
+| (d) | F-3 | «F-3, how grants combine» | **yes**, line by line | `policyInForce()` composes the runner's policy from the non-mode-2 grants only and returns each mode-2 grant whole as `mode2`; a mixed grant is refused at write and at read. The runner's live policy is unchanged |
+| (e) | real shadow runs | «real shadow runs, and the next session» | **no** | needs the five reuse points (`docs/SNAPSHOT-STORE.md` §8), the shadow step in the workflow, a durable home for the shadow ledger and a schedule (SA-0) — none decided. The next session, S9b |
+
+**S9.5, `promotionOf` on the real ledger, as reported:** no shadow ledger in this container; 0 real runs; the A0 stage — 0 real cases of
+10, 0 read by a person — **not met**; the A1 stage likewise. So **A0 is not switched on, and no grant was proposed**: the switch needs
+`met: true` and a checkpoint naming the grant (category `uncertainty_flag`, environment `production`, path `data/applicability.json` only,
+the fields `rules[].requires_verification` and `machine_record`, an expiry), written by a person.
+
+**Found and not changed:**
+
+- **F-S9-1 · a person's flag under a machine record.** With `machine_record` present, the label replaces the old rendering of
+  `requires_verification` (the rule's «Requires verification» box, the provision's «article number not confirmed» badge): 68 of 118
+  provisions and all 33 rules carry a `verification_note` that is not a doubt, so the two cannot be told apart by the note. If an alert is
+  ever written on a record a person had already flagged, the person's flag stops being shown while the alert stands. Proposed for the
+  switching session: the pipeline holds for a person any record whose `requires_verification` is already true.
+- **F-S9-2 · the shadow ledger is not durable.** It is git-ignored by S7's row; in a cloud container it is lost with the container, so
+  four consecutive runs cannot accumulate here. S9b's question.
+- **F-S9-3 · `docs-check` warnings 11, against 10 recorded at S8's start.** Not a change of tree: `docs-check` on S8's own base,
+  `3dfa866`, gives the same 11 warnings today, line for line, and this branch gives the same 11. What moved is outside the tree (the
+  fetched refs or the date it reads), not attributed further.
+
+**What S9 did not do:** it wrote no grant and switched nothing on; it changed no workflow; it did not run `record`, `propose` or a live
+acquisition; it accepted no contract and wrote nothing to `data/`; it touched no A1 work (edges, `propose`, the preview pull request,
+M-2, Q-4); it adopted neither SA-0 nor SA-2; it changed no promotion criterion.
