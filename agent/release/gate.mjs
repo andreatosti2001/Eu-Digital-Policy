@@ -144,6 +144,15 @@ export function gatherFacts({
   facts.ledgerText = facts.head ? blobAt(facts.head, LEDGER_PATH, root) : null;
   facts.registryText = facts.head ? blobAt(facts.head, REVIEWERS_PATH, root) : null;
   facts.grantsText = facts.head ? blobAt(facts.head, GRANTS_PATH, root) : null;
+  /* the grant ledger as it stood at the parent of each grant-based commit: a
+     grant has to precede the change it authorises, as a decision does (Track M
+     automation S8, 7 Dec 2026) */
+  facts.grantsAtParent = {};
+  for (const c of facts.commits ?? []) {
+    if (c.parents.length === 1 && /^autonomy: /m.test(c.message) && !trailer(c.message, TRAILERS.approval)) {
+      facts.grantsAtParent[c.sha] = blobAt(c.parents[0], GRANTS_PATH, root);
+    }
+  }
   facts.ledgerAtParent = {};
   facts.ledgerHistory = [];
   for (const c of facts.commits ?? []) {
@@ -239,6 +248,24 @@ export function judgeAgentChanges(facts, ledgerView) {
       r.kind = 'grant_based';
       if (!ids.length) bad('an autonomy commit names no grant');
       for (const id of ids) if (!(facts.grantsText ?? '').includes(`"grant_id":"${id}"`) && !(facts.grantsText ?? '').includes(`"grant_id": "${id}"`)) bad(`grant ${id} is not in ${GRANTS_PATH}`);
+      /* Track M automation S8 (7 Dec 2026; docs/ROADMAP-v2.md §8, «Track M automation S8: T2, the
+         machine decision path»): the grant must already be in the ledger at the commit's PARENT, and
+         every file the commit changes must lie inside a path one of its grants names — the same
+         matching as agent/policy/conditions.mjs scope_permitted. Before, a commit could add its own
+         grant, or write anywhere, and pass. */
+      const atParent = (facts.grantsAtParent?.[cm.sha] ?? '').split('\n').filter(Boolean)
+        .map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean);
+      const named = [];
+      for (const id of ids) {
+        const g = atParent.find((x) => x.grant_id === id);
+        if (g) named.push(g);
+        else bad(`grant ${id} is not in ${GRANTS_PATH} as it stood at this commit's parent: a grant has to precede the change it authorises`);
+      }
+      if (named.length) {
+        const allow = named.flatMap((g) => (Array.isArray(g.path_allowlist) ? g.path_allowlist : []));
+        const outside = (cm.files ?? []).filter((f) => !allow.some((a) => f === a || f.startsWith(a)));
+        if (outside.length) bad(`${outside.length} file(s) outside every path its grant(s) name (${allow.length ? allow.join(', ') : 'none'}): ${outside.slice(0, 4).join(', ')}${outside.length > 4 ? ', …' : ''}`);
+      }
       continue;
     }
     r.kind = 'decision_based';

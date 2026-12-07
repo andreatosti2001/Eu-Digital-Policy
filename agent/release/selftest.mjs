@@ -1102,7 +1102,9 @@ test('G15 · AGENT-ATTRIBUTED COMMITS WITH NO PROPOSAL are reported; --strict-un
 test('G16 · a grant-based (autonomy) commit must name a grant the tracked grant ledger holds', () => {
   const w = gateWorld();
   mkdirSync(join(w.root, 'agent', 'policy', 'governance'), { recursive: true });
-  writeFileSync(join(w.root, 'agent/policy/governance/grants.jsonl'), '{"grant_id":"grant-real-1"}\n');
+  /* the grant names its paths, as every real grant does (agent/policy/governance.mjs validateGrant);
+     since Track M automation S8 (7 Dec 2026) C7 holds the commit to them — G16b */
+  writeFileSync(join(w.root, 'agent/policy/governance/grants.jsonl'), '{"grant_id":"grant-real-1","path_allowlist":["data/"]}\n');
   commitAll(w.root, 'grants');
   writeFileSync(join(w.root, 'data', 'x.json'), '{"a":1}\n');
   commitAll(w.root, 'autonomy: a change\n\nProposal:  prop-x (C, produced by a)\nGrant(s):  grant-real-1 by Someone on 2026-11-04, expires 2027-03-09');
@@ -1110,6 +1112,37 @@ test('G16 · a grant-based (autonomy) commit must name a grant the tracked grant
   writeFileSync(join(w.root, 'data', 'x.json'), '{"a":2}\n');
   commitAll(w.root, 'autonomy: another\n\nProposal:  prop-y (C, produced by a)\nGrant(s):  grant-invented-9 by Someone on 2026-11-04, expires 2027-03-09');
   assert.equal(status(gateOn(w), 'C7'), FAIL);
+});
+
+/* Track M automation S8 (7 Dec 2026; docs/ROADMAP-v2.md §8, «Track M automation S8: T2, the machine decision
+   path», the part that lands in S8): before, C7 checked only that the grant an autonomy commit names is in the
+   ledger AT THE HEAD. A commit could add the grant itself, or write outside every path the grant names, and pass. */
+test('G16b · a grant-based commit stays inside its grant\'s paths, and the grant precedes it', () => {
+  const grants = 'agent/policy/governance/grants.jsonl';
+  const msg = (p) => `autonomy: ${p}\n\nProposal:  ${p} (C, produced by a)\nGrant(s):  grant-docs-1 by Someone on 2026-11-04, expires 2027-03-09`;
+  const world = () => {
+    const w = gateWorld();
+    mkdirSync(join(w.root, 'agent', 'policy', 'governance'), { recursive: true });
+    mkdirSync(join(w.root, 'docs'), { recursive: true });
+    return w;
+  };
+  /* inside the grant's paths, the grant committed first: passes */
+  const ok = world();
+  writeFileSync(join(ok.root, grants), '{"grant_id":"grant-docs-1","path_allowlist":["docs/"]}\n'); commitAll(ok.root, 'grants');
+  writeFileSync(join(ok.root, 'docs', 'a.md'), 'a\n'); commitAll(ok.root, msg('prop-in'));
+  assert.equal(status(gateOn(ok), 'C7'), PASS);
+  /* a file outside every path the grant names: refused, and the file is named */
+  writeFileSync(join(ok.root, 'data', 'x.json'), '{"a":9}\n'); commitAll(ok.root, msg('prop-out'));
+  const out = gateOn(ok);
+  assert.equal(status(out, 'C7'), FAIL);
+  assert.match(out.conditions.find((c) => c.id.startsWith('C7')).why, /data\/x\.json/);
+  /* the grant added in the same commit as the change it would authorise: refused */
+  const same = world();
+  writeFileSync(join(same.root, grants), '{"grant_id":"grant-docs-1","path_allowlist":["docs/"]}\n');
+  writeFileSync(join(same.root, 'docs', 'b.md'), 'b\n'); commitAll(same.root, msg('prop-same'));
+  const s = gateOn(same);
+  assert.equal(status(s, 'C7'), FAIL);
+  assert.match(s.conditions.find((c) => c.id.startsWith('C7')).why, /parent/);
 });
 
 /* ---- merge commits: what a merge changes ITSELF is judged (11 Nov 2026, P1; docs/AUDIT-2026-11-11-P1.md §4) ---- */

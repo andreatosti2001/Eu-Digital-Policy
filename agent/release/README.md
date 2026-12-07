@@ -17,7 +17,7 @@ node agent/release/cli.mjs dispatch --proposal <id>      REHEARSAL: every check,
 node agent/release/cli.mjs dispatch --proposal <id> --execute --as-of YYYY-MM-DD
 node agent/release/cli.mjs gate [--ci] [--head <sha>] [--artifact <dir>] [--needs-env <VAR>]
 node agent/release/cli.mjs keygen --out-dir <dir outside the repo> --reviewer-id <id> --name "<person>" --role "<role>"
-node --test agent/release/selftest.mjs                   59 tests (13 of them group I, P0.1)
+node --test agent/release/selftest.mjs                   62 tests on 7 Dec 2026 (13 of them group I, P0.1)
 ```
 
 **No verb pushes, merges, writes the decision ledger or accepts a waiver.** There is no `--force`, `--skip`,
@@ -79,7 +79,7 @@ in the returned report; exit code 1 for refused/failed, 0 for rehearsed/dispatch
 | C4 | upstream | GitHub's own `needs` result shows any gate job not `success` |
 | C5 | ledger | any chain, signature, registry, simulated-entry or agent-decider problem |
 | C6 | append-only | any commit changed a decision recorded before it — **a merge, against every parent** |
-| C7 | agent changes | a commit declaring a `Proposal` has no granted, signed, human decision **preceding it in history**, a mismatched hash/key, a file outside the approved scope, a later denial, an approval older than 30 days or dated after the commit; **a merge that declares a `Proposal` and carries content of its own** (a dispatched change is a one-parent commit) |
+| C7 | agent changes | a commit declaring a `Proposal` has no granted, signed, human decision **preceding it in history**, a mismatched hash/key, a file outside the approved scope, a later denial, an approval older than 30 days or dated after the commit; **a merge that declares a `Proposal` and carries content of its own** (a dispatched change is a one-parent commit); **a grant-based (`autonomy: `) commit** whose grant is not in `agent/policy/governance/grants.jsonl` as it stood at the commit's parent, or that changes a file outside every path its grants name (7 Dec 2026, Track M automation S8, test G16b; before, only the grant's presence at the head was checked) |
 | C8 | unledgered | agent-attributed commits to the published site citing no Proposal — a merge counted by **its own content** — **reported, blocking only with `--strict-unledgered`** |
 
 **Merge commits (11 Nov 2026).** A merge is judged by what it changed **itself**: `tools/commit-evidence.mjs mergeOwnFiles()`,
