@@ -29,6 +29,7 @@ import { auditReadings } from './register-reading.mjs';
 import { contractAudit } from './metric-contract.mjs';
 import { EDGE_BASES } from './map-audit.mjs';
 import { conformance, taxonomyProblems, danglingTermLiterals, consumerFiles, readContract, CONTRACT_PATH, repoPath } from './data-contract.mjs';
+import { machineRecordAudit } from './machine-record.mjs';
 
 const DATA = 'data';
 const errors = [];
@@ -601,6 +602,16 @@ function checkContract() {
     err(`DANGLING TERM LITERAL "${d.literal}" in ${d.path}:${d.line} — no dimension of data/taxonomy.json has it; a reader comparing against it never matches (tools/data-contract.mjs NOT_TERMS lists the literals that are deliberately not terms)`);
 }
 
+/* ---------- 5c. machine_record, the reader before the field ----------
+   7 Dec 2026, Track M automation S9 (docs/ROADMAP-v2.md §8, «Track M
+   automation S9: the data contract for `machine_record`, A0 and A2»):
+   expand, then contract. No record carries the field yet, and the
+   contract above still refuses it; this checks its shape wherever it
+   appears, so the first machine record meets a reader. */
+function checkMachineRecords() {
+  machineRecordAudit(db).errors.forEach(err);
+}
+
 /* ---------- 6. unverified data report ---------- */
 /* The rule itself lives in js/evidence-model.js openBacklog(), shared with
    the Evidence page so the site and CI count the same thing. */
@@ -614,6 +625,7 @@ checkCanonicalFacts();
 checkStatusModel();
 checkAttestations();
 checkContract();
+checkMachineRecords();
 const unverified = unverifiedReport();
 
 function report() {

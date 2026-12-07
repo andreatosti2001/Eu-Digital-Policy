@@ -4685,3 +4685,33 @@ test('SE11 · a form the repository decided to keep accepting is in the accepted
   db.instruments.relationships[0].sources.push('src-eurlex-gdpr');
   assert.deepEqual(conformance(db, c), []);
 });
+
+/* Track M automation S9 (7 Dec 2026; docs/ROADMAP-v2.md §8, «Track M automation S9: the data contract for `machine_record`,
+   A0 and A2»): expand, then contract. The reader of `machine_record` is built before any record carries the field; the
+   contract still refuses the field until the session that writes the first one accepts it. Placeholders only. */
+test('S9.3 · machine_record: its shape checked wherever it appears, before any record carries it — and the contract still refuses it', async () => {
+  const { machineRecordAudit, MACHINE_RECORD_KEYS } = await import('./machine-record.mjs');
+  assert.deepEqual([...MACHINE_RECORD_KEYS], ['class', 'recorded_at', 'change_id', 'verification_id']);
+  const real = loadDataDir(join(ROOT, 'data'));
+  assert.deepEqual(machineRecordAudit(real).errors, [], 'no record of data/ carries the field today');
+  const mr = (o = {}) => ({ class: 'A0', recorded_at: '0000-12-31', change_id: 'rchg-placeholder', verification_id: null, ...o });
+  const withRule = (m, rv = true) => { const d = structuredClone(real); Object.assign(d.applicability.rules[0], { machine_record: m, requires_verification: rv }); return d; };
+  const withProv = (m, rv = true) => { const d = structuredClone(real); const i = d.instruments.instruments.find((x) => (x.provisions ?? []).length); Object.assign(i.provisions[0], { machine_record: m, requires_verification: rv }); return d; };
+  const errs = (d) => machineRecordAudit(d).errors.join('\n');
+  assert.equal(errs(withRule(mr())), '', 'an A0 alert on a rule, flagged');
+  assert.equal(errs(withProv(mr({ class: 'A2', verification_id: 'ver-placeholder' }))), '', 'an A2 alert on a provision, flagged');
+  assert.match(errs(withRule(mr(), false)), /requires_verification/, 'an alert that does not flag the record');
+  assert.match(errs(withRule(mr({ class: 'A1' }))), /class/, 'A1 is an edge\'s, never a rule\'s');
+  assert.match(errs(withProv(mr({ recorded_at: '7 Dec 2026' }))), /recorded_at/);
+  assert.match(errs(withProv(mr({ recorded_at: '2026-02-30' }))), /recorded_at/, 'a date that does not exist');
+  assert.match(errs(withRule(mr({ change_id: 'chg-1' }))), /change_id/);
+  assert.match(errs(withRule(mr({ verification_id: 7 }))), /verification_id/);
+  assert.match(errs(withRule({ ...mr(), last_verified: '0000-12-31' })), /keys/, 'no other key, least of all a person\'s');
+  assert.match(errs(withRule('A0')), /object/);
+  const claim = structuredClone(real); Object.assign(claim.claims.claims[0], { machine_record: mr() });
+  assert.match(errs(claim), /claim/, 'claims stay never-automatic (T4)');
+  const edge = structuredClone(real); Object.assign(edge.instruments.relationships[0], { machine_record: mr({ class: 'A1' }) });
+  assert.match(errs(edge), /S10/, 'an edge\'s machine record is A1\'s, not yet admitted');
+  /* the contract is not accepted: the field is still refused there, by S9's row */
+  assert.ok(conformance(withRule(mr()), readContract()).some((e) => /machine_record: a field the accepted shape does not have/.test(e)));
+});
