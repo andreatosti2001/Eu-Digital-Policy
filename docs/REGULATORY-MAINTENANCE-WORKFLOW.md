@@ -37,6 +37,7 @@ every switched-on stage passing, `record` skipped by its `if: false`, `propose` 
 | `assess` | none | `contents: read`, `persist-credentials: false` | artifacts: `assessment.json`, `monitor.md`, `summary.md`, the records, the trace; the job summary; `::warning title=Regulatory change::` when a relation is unrecorded *(7 Dec 2026, Track M automation S7: `assessment.json` and `summary.md` also list the detector's `not_compared` rows and coverage gaps — F-1 — and the records each confirmed change's impact reaches)* | runs on dispatch |
 | `record` | github.com | `contents: write` | `evidence/cellar` only, after the guard, never forced | **`if: false` in the code** |
 | `propose` | none beyond the checkout | `contents: read` | artifacts only: one git bundle per preview, and `propose.json` | **off**: its first step reads `vars.REGULATORY_MAINTENANCE_PROPOSE`; every later step runs only if that is exactly `on` |
+| `propose` *(7 Dec 2026, S10.2)* | github.com and api.github.com, on a `live` run with the switch on (`agent/maintenance/schedule/preview-pr.mjs`, the hosts fixed in code) | `contents: write`, `pull-requests: write` | each preview pushed to `maintenance/<edge id>` — never forced, never `main`, skipped when the branch exists — and one **draft** pull request opened against `main`; `published.json` | **off**, as above: nothing runs until the owner sets the variable (§8, «Track M automation S10: the preview pull request, the permission»). Point 4 extended to these branches for the composed edge's metadata only |
 
 The split is `source-scout.yml`'s, kept as a permission boundary: the only job that touches the open internet holds no write token, and
 the only job that could write makes no request beyond github.com. **No job reads a secret, and no job holds a reviewer's Ed25519 key**, so
@@ -54,7 +55,7 @@ does not publish**: `node agent/release/cli.mjs workflows` still finds `pages.ym
 | `record` | **disabled in the code**: the five reuse points of `docs/SNAPSHOT-STORE.md` §8 are undecided (§8, «Track M automation S5: the five reuse points …») | a §8 row deciding them, then a commit that replaces `if: false` and cites that row. **No repository variable enables it**, by design: the condition is a decision about the licence, which is red tier |
 | `shadow` (S9b) | **on, publishes nothing**: computes what mode 2 would have published; on `live` runs appends one metadata line to `shadow/ledger` after `shadow-branch.mjs`'s guard, and pushes there only (§8, «Track M automation S9b: the shadow step …»; M13) | — it is on; removing it is a §8 row |
 | `propose` | **off**: the variable is not set (§8, «Track M automation S5: the workflow file under `.github/`») | the owner setting `REGULATORY_MAINTENANCE_PROPOSE` to `on`, recorded in §8 (architecture §C.7). Even then it is **dry** |
-| pushing `maintenance/*`, opening a preview pull request | **not built** | a later session, after S6's first real run, and a §8 row: the job would then need `contents: write` and `pull-requests: write`, which `workflow.mjs` M5 and M8 refuse today |
+| pushing `maintenance/*`, opening a preview pull request | *(7 Dec 2026, S10.2: **built, off** — the `propose` job's step «Push each preview …», on the owner's switch and a `live` run only; M5, M7, M8, M9, M12 amended; the owner's setting «Allow GitHub Actions to create pull requests» is also needed, and a pull request the workflow token opens does not start `qa.yml` by itself.)* Was: **not built** | a later session, after S6's first real run, and a §8 row: the job would then need `contents: write` and `pull-requests: write`, which `workflow.mjs` M5 and M8 refuse today |
 
 ## 4 · The evidence guard
 
@@ -84,7 +85,7 @@ exactly `false` · M7 the only push is `record`'s, to `refs/heads/evidence/cella
 command · M8 `propose` reads the owner's variable, every later step is conditioned on it, and it holds no write · M9 no `secrets.`, no
 Ed25519 or private-key path, `github.token` in `record` only · M10 every checkout `persist-credentials: false` · M11 the fork guard on
 `acquire`, one concurrency group never cancelled · M12 only `acquire` retrieves, and its live host is `publications.europa.eu`.
-**Measured on 6 Dec 2026: all thirteen pass on the committed file**, and each fails on a planted variant (§8).
+**Measured on 6 Dec 2026: all thirteen pass on the committed file**, and each fails on a planted variant (§8). *(7 Dec 2026, S10.2: M5 admits `propose` with `contents` and `pull-requests`; M7 its one write through `preview-pr.mjs`, `maintenance/*` only, never forced, the branch checked; M8 that step on the switch **and** a `live` run; M9 the token once there; M12 the module's hosts github.com and api.github.com, read from its constants and its code. Each with planted variants of the workflow and of the module.)*
 
 `agent/release/workflows.mjs` was not changed: its W2 reads the new file in full, W1 still finds one publisher.
 

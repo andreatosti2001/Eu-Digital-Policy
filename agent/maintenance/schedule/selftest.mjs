@@ -273,7 +273,7 @@ test('each check fails on a planted variant of the workflow', () => {
     'M1-does-not-publish': REAL_WF.replace('      - name: Download the snapshot store\n        uses: actions/download-artifact@v8', '      - uses: actions/deploy-pages@v5\n      - name: Download the snapshot store\n        uses: actions/download-artifact@v8'),
     'M2-dispatch-and-one-schedule': REAL_WF.replace("    - cron: '41 4 * * 3'", "    - cron: '0 * * * *'"),
     'M3-read-only-default': REAL_WF.replace('permissions:\n  contents: read\n\nconcurrency', 'permissions:\n  contents: write\n\nconcurrency'),
-    'M5-writers': REAL_WF.replace("    permissions:\n      contents: read\n    env:\n      PROPOSE_SWITCH", "    permissions:\n      contents: write\n    env:\n      PROPOSE_SWITCH"),
+    'M5-writers': REAL_WF.replace("    permissions:\n      contents: write\n      pull-requests: write\n    env:\n      PROPOSE_SWITCH", "    permissions:\n      contents: write\n      pull-requests: write\n      issues: write\n    env:\n      PROPOSE_SWITCH"),
     'M6-record-disabled': REAL_WF.replace('    if: false\n', '    if: vars.EVIDENCE == \'on\'\n'),
     'M7-push-own-branch': REAL_WF.replace('HEAD:refs/heads/evidence/cellar', 'HEAD:refs/heads/main'),
     'M13-shadow-live-only': REAL_WF.replace("      - name: Push to shadow/ledger, and nowhere else\n        if: env.MAINT_MODE == 'live'\n", '      - name: Push to shadow/ledger, and nowhere else\n'),
@@ -318,6 +318,27 @@ test('each check fails on a planted variant of the workflow', () => {
   const beforeAssess = REAL_WF.replace('    name: Shadow of mode 2 (records, publishes nothing)\n    needs: [acquire, assess]', '    name: Shadow of mode 2 (records, publishes nothing)\n    needs: [acquire]');
   assert.ok(failing(plantedTree(beforeAssess)).includes('M13-shadow-live-only'), 'shadow runs after assess');
   assert.deepEqual(auditMaintenance('name: broken\n').map((c) => [c.id, c.ok]), [['M0-readable', false]], 'an unreadable file fails closed');
+  /* S10.2 (7 Dec 2026; §8, «Track M automation S10: the preview pull request, the permission»): propose's write */
+  const PV_STEP = "      - name: Push each preview to maintenance/*, and open its draft pull request (live only)\n        if: steps.switch.outputs.on == 'true' && env.MAINT_MODE == 'live'\n";
+  assert.ok(REAL_WF.includes(PV_STEP), 'the preview step\'s anchor moved');
+  assert.ok(failing(plantedTree(REAL_WF.replace(PV_STEP, PV_STEP.replace(" && env.MAINT_MODE == 'live'", '')))).includes('M8-propose-owner-switch'), 'a mock run pushes nothing');
+  assert.ok(failing(plantedTree(REAL_WF.replace(PV_STEP, PV_STEP.replace("steps.switch.outputs.on == 'true' && ", '')))).includes('M8-propose-owner-switch'), 'nothing without the owner\'s switch');
+  const proposeToken = REAL_WF.replace("      - name: Store the previews\n        if: steps.switch.outputs.on == 'true'\n", "      - name: Store the previews\n        if: steps.switch.outputs.on == 'true'\n        env:\n          T: ${{ github.token }}\n");
+  assert.notEqual(proposeToken, REAL_WF);
+  assert.ok(failing(plantedTree(proposeToken)).includes('M9-no-secret-no-key'), 'the token once in propose, in the push step');
+  const inShadow = REAL_WF.replace('      - name: Enforce the write boundary\n        run: |\n          if [ -n "$(git status --porcelain)" ]; then\n            echo "::error title=Write boundary::The shadow run changed the tracked tree."', '      - name: planted\n        run: node agent/maintenance/schedule/preview-pr.mjs --previews x --repo a/b\n\n      - name: Enforce the write boundary\n        run: |\n          if [ -n "$(git status --porcelain)" ]; then\n            echo "::error title=Write boundary::The shadow run changed the tracked tree."');
+  assert.notEqual(inShadow, REAL_WF);
+  assert.ok(failing(plantedTree(inShadow)).includes('M7-push-own-branch'), 'only propose runs the preview module');
+  const PV = readFileSync(join(HERE, 'preview-pr.mjs'), 'utf8');
+  const pv = (src) => auditMaintenance(REAL_WF, { previewSource: src }).filter((c) => !c.ok).map((c) => c.id);
+  assert.deepEqual(pv(PV), [], 'the real module passes');
+  const PUSH = "git(['push', '-q', target, `refs/heads/${b.branch}:refs/heads/${b.branch}`]);";
+  assert.ok(PV.includes(PUSH), 'the push line\'s anchor moved');
+  assert.ok(pv(PV.replace(PUSH, PUSH.replace("'-q', ", "'-q', '--force', "))).includes('M7-push-own-branch'), 'a forced push');
+  assert.ok(pv(PV.replace(PUSH, PUSH.replace('`refs/heads/${b.branch}:', '`+refs/heads/${b.branch}:'))).includes('M7-push-own-branch'), 'a + refspec');
+  assert.ok(pv(PV.replace(PUSH, "git(['push', '-q', target, 'HEAD:refs/heads/main']);")).includes('M7-push-own-branch'), 'a push to main');
+  assert.ok(pv(PV.replace('const why = branchProblem(b.branch);', 'const why = null;')).includes('M7-push-own-branch'), 'the branch check removed');
+  assert.ok(pv(PV.replace("const url = new URL(path, `https://${GITHUB_API_HOST}`);", "const url = new URL(path, 'https://example.invalid');")).includes('M12-one-host'), 'another host');
 });
 
 /* ---------------------------------------------------------- propose */
@@ -389,7 +410,7 @@ test('assess: a relation the corpus does not record is detected, checked, compos
   await assert.rejects(assess({ tracer: newTracer(6), records: new MemoryRecordStore({ allowSimulated: true }), store, dataDir: dir }), /explicit --as-of/);
 });
 
-test('propose switched on: the preview built in a temporary clone and bundled, refused by C7, and nothing pushed', async () => {
+test('propose switched on: the preview built in a temporary clone and bundled, refused by C7, and nothing pushed by propose — then S10.2: preview-pr.mjs pushes it to maintenance/* and opens one draft pull request, once', async () => {
   /* the source repository: a temporary clone of this one, with the scenario commit S4's suite makes */
   const from = join(tmp('sched-from-'), 'repo');
   cloneRepository({ into: from });
@@ -430,6 +451,40 @@ test('propose switched on: the preview built in a temporary clone and bundled, r
   const gate = gateReading({ root: from, since: base, now: Date.now() });
   assert.equal(gate.C7.status, FAIL, gate.C7.why);
   assert.match(gate.C7.why, /no Approval trailer/);
+
+  /* S10.2 (7 Dec 2026; §8, «Track M automation S10: the preview pull request, the permission»): the same bundle pushed
+     to a temporary bare remote and opened as a draft pull request through a stub — once; main never pushed */
+  const { publishPreviews, pullRequestOf, branchProblem, PUBLISHED_FILE } = await import('./preview-pr.mjs');
+  assert.match(b.change_id ?? '', /^rchg-/, 'the bundle carries its change');
+  const remote = tmp('sched-pr-remote-');
+  git(remote, ['init', '-q', '--bare']);
+  const calls = [];
+  const request = async (method, path, payload, token) => { calls.push({ method, path, payload, token }); return { number: 1, html_url: 'https://example.invalid/pull/1' }; };
+  const first = await publishPreviews({ previewsDir: out, slug: 'owner/repo', remote, from, request });
+  assert.deepEqual([first.published.length, first.skipped.length, first.refused.length], [1, 0, 0]);
+  assert.deepEqual(git(remote, ['for-each-ref', '--format=%(refname) %(objectname)']).split('\n'), [`refs/heads/${b.branch} ${b.commit}`], 'one branch, the preview commit, nothing else — no main');
+  assert.equal(calls.length, 1);
+  assert.deepEqual([calls[0].method, calls[0].path, calls[0].payload.head, calls[0].payload.base, calls[0].payload.draft], ['POST', '/repos/owner/repo/pulls', b.branch, 'main', true]);
+  assert.match(calls[0].payload.body, new RegExp(`Proposal: \`${b.proposal_id}\``));
+  assert.match(calls[0].payload.body, new RegExp(`A1\\|${b.change_id}`), 'the shadow key, for a person who closes it unmerged');
+  assert.match(calls[0].payload.body, /refused by the release gate \(C7/);
+  assert.deepEqual(JSON.parse(readFileSync(join(out, PUBLISHED_FILE), 'utf8')).published.map((x) => x.pull_request), [1]);
+  /* the next weekly run: the branch exists, nothing pushed, no second pull request */
+  const again = await publishPreviews({ previewsDir: out, slug: 'owner/repo', remote, from, request });
+  assert.deepEqual([again.published.length, again.skipped.length, calls.length], [0, 1, 1], 'a proposal is opened once');
+  /* refusals: a branch that is not maintenance/*, a slug that is not OWNER/NAME; switched off, nothing */
+  for (const bad of ['main', 'maintenance/main', 'evidence/cellar', 'maintenance/../main', 'maintenance/a b', undefined]) assert.ok(branchProblem(bad), String(bad));
+  const forged = tmp('sched-pr-forged-');
+  writeFileSync(join(forged, 'propose.json'), JSON.stringify({ switched_on: true, bundles: [{ ...b, branch: 'main' }] }));
+  const r2 = await publishPreviews({ previewsDir: forged, slug: 'owner/repo', remote, from, request });
+  assert.deepEqual([r2.published.length, r2.refused.length, calls.length], [0, 1, 1]);
+  await assert.rejects(publishPreviews({ previewsDir: out, slug: 'not a slug', remote, from, request }), /OWNER\/NAME/);
+  const off = tmp('sched-pr-off-');
+  await propose({ switchValue: undefined, out: off });
+  const r3 = await publishPreviews({ previewsDir: off, slug: 'owner/repo', remote, from, request });
+  assert.deepEqual([r3.switched_on, r3.published.length, calls.length], [false, 0, 1], 'propose off: nothing pushed, no request');
+  assert.equal(pullRequestOf(b).maintainer_can_modify, false);
+  assert.deepEqual(refsOf(from).filter((r) => !refsBefore.includes(r)), [`refs/heads/${b.branch}`], 'the source repository gained only the branch fetched by hand above: publishPreviews pushes to its remote alone');
 });
 
 /* ---------------------------------------------------------- S5.4 · the simulated dispatch */
