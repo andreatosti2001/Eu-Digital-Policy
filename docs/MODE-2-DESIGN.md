@@ -38,6 +38,10 @@ S6's numbers are GH-1's (`docs/MAINTENANCE-FIRST-RUN-2026-12-06.md` §8). The ru
 A2 answers to A0's promotion stage: §E.4 publishes it «as an A0 alert». A coverage gap or a `not_compared` row is not a detection and is
 never classified: it is counted, and the second kind can halt the run (§2, mechanism 5).
 
+*Note, 7 Dec 2026 (Track M automation S8, §11): Q-3 and M-1 are decided. A text that moved and reaches a rule or provision is now A0
+**eligible**, held to N; a claim reached is held for a person in every A0. A `repeals` edge is eligible for A1 only beside
+`status:repealed`; beside any other status it is held and flagged M-1. The table above keeps S7's words.*
+
 ## 2 · The nine mechanisms, made concrete
 
 | # | §E.4 | Concrete rule | Where it lives | S7 |
@@ -163,7 +167,13 @@ with**, and the chain lacks five links, each measured:
 Until 1–4 exist, every shadow entry carries `person: null` and the run `person_comparison.available: false`. **`propose` was not switched
 on** to change that (the prompt forbids it).
 
+*Note, 7 Dec 2026 (Track M automation S8, §11): link 2 is built — `composed[]` and the A1 shadow entry carry the `proposal_id`. Links 1
+and 5 are designed for S10, link 3 for S9 (a review ledger of its own); link 4 is unchanged. `propose` is still off.*
+
 ## 8 · Questions for the author — not decided
+
+*Note, 7 Dec 2026: all four were decided in Track M automation S8 — §11 and §8 of `docs/ROADMAP-v2.md`, one row each. The questions keep
+S7's words.*
 
 - **M-1 · `repeals` beside `in force`.** Two of GH-1's three confirmed A1 cases are `repeals`, and the corpus gives both repealed acts
   `status:in-force`; mode 2 never changes a status, so it would publish an edge saying an act is repealed next to a status saying it is in
@@ -211,3 +221,58 @@ no workflow file changed — the shadow step is not in `regulatory-maintenance.y
 amended no text of §E.3 or §E.4 and did not touch `docs/AI-SAFE-BOUNDARIES.md`; it created no key or identity; it did not create
 `agent/orchestrator/dispatchers.mjs` or modify `agent/policy/`, `agent/production/`, `agent/release/`; it added no change type to the
 transition table; it decided no number on the author's behalf.
+
+## 11 · What S8 amended, and what it did not (Track M automation S8, 7 Dec 2026)
+
+Written by **Track M automation S8** (`docs/prompts/v2-track-m-automation-s8.md`; `docs/ROADMAP-v2.md` §8, «The scope of the Track M
+automation session S8» and the rows after it), on `claude/serene-gauss-67axfj` from `main` `3dfa866`. One text, one checkpoint: each row
+below was committed before the commit that amends its text. **Nothing was switched on**: no class publishes, `record` stays `if: false`,
+`REGULATORY_MAINTENANCE_PROPOSE` is unset, `propose` was not run, no grant names the new categories, no key or secret was created,
+`agent/orchestrator/dispatchers.mjs` does not exist, SA-0 and SA-2 are not adopted, and `data/` is byte-identical.
+
+**The order** (§8, «Track M automation S8: the order of the texts»). Every text in scope presupposes the exception, so each wording was
+approved in order, each row conditional on T6; the exception was asked last; the amending commits followed T6's row, and
+`docs/AI-SAFE-BOUNDARIES.md` was the last of them.
+
+| # | Text | Row (§8, «Track M automation S8: …») | Amended? | What changed — and what did not |
+|---|---|---|---|---|
+| T1 | `docs/SCHEMA-EVOLUTION.md` §4 | «T1, the provenance field» | **yes**, text only | the field `machine_record` `{class, recorded_at, change_id, verification_id}`, beside and never instead of `last_verified`. **Not enforced**: admitting it in `data/` is a MAJOR `$schema_version` bump of the data contract (adding a type is breaking), and map-audit M-09 still refuses a null-dated edge — S9 (A0) and S10 (A1) |
+| T2 | `agent/release/` C7, C8 and its README | «T2, the machine decision path» | **yes**, code with tests (G16b, G19a–c) | the `grant_based` path now requires the grant at the commit's parent and every file inside its `path_allowlist` (a scope gap, closed now); a `machine_grant` path for `maintenance-auto:` commits, judged by `agent/release/machine.mjs` — grant, class, category, `production`, paths, and the shape of the `data/` diff. **No key signs it**; the gate's output on the real history is unchanged |
+| T3 | `docs/AUTONOMY-AUTHORIZATION-POLICY.md` §5 (the prompt's «§19–§20» is the protocol's numbering), `agent/policy/categories.mjs` | «T3, the categories» | **yes**, line by line | `uncertainty_flag` (A0, A2) and `document_relation` (A1), automatable — twenty-one categories, seven eligible; `categoriseProposal` step 6a derives them only from the exact shapes; the two pins count seven |
+| T4 | `docs/LIMITED-AUTONOMY.md` §3, `agent/policy/governance.mjs` | «T4, the grants» | **yes**, line by line | `data/instruments.json` and `data/applicability.json` eligible for the A0–A2 fields only; `requires_verification` grantable **one way** (raised to true); `production` grantable only when every category is a mode-2 one. **Claims stay never-automatic.** Finding **F-3**: `policyInForce` intersects environments across grants, so a production-only grant would disable the existing runner's — S9's question |
+| T5 | `docs/AUTONOMY-POLICY.md` (Class D, prohibition 15) | «T5, the publishing exception» | **yes** | one named exception, mode 2 for A0–A2 under a grant; the rest of Class D and the other prohibitions whole |
+| T6 | `docs/AI-SAFE-BOUNDARIES.md` §0, §3 | «T6, the exception for A0–A2» | **yes**, last | a new §0a, verbatim, and pointers in the §2 `data/*.json` row and §3's first red bullet; prohibitions 1–8 whole for everything else |
+| T7 | the page label (mechanism 7) | — | **no** | it changes a published file: S9's, with the browser QA |
+| T8 | `docs/ATTESTATION-FORM.md`, attestation-audit A-2/A-3 | — | **no** | SA-2's only; SA-2 not adopted |
+| T9 | `docs/CONTENT-FRESHNESS-POLICY.md` §4–§5, `tools/freshness.mjs` | — | **no** | SA-2's only |
+
+Dated notes, keeping the old words, where S8 made a sentence false: architecture §E.3 and §E.4, the `AGENTS.md` index row,
+`docs/MAINTENANCE-PIPELINE.md` §7 (the SA-2 draft rebased onto T4, its proposal unchanged).
+
+**§8's questions, decided** (each its own row):
+
+- **M-1** — `repeals` is A1 only beside `status:repealed`, recorded by a person; beside any other status it is held and flagged. Built in
+  `shadow.mjs` (`M1_REPEALS_ONLY_BESIDE`).
+- **M-2** — the relating acts' texts are fetched on demand, each only when it is the relating act of an A1 candidate in the same run; built in S10, under the five reuse
+  points of `docs/SNAPSHOT-STORE.md` §8, still undecided.
+- **Q-3** — A0 from a text alone is admitted as an alert, held to N like every A0; a claim reached is held for a person in every A0 (T4).
+  Built in `shadow.mjs` (`A0_REACHABLE`, `held_for_person`).
+- **Q-4** — a published edge is reverted only on a positive contradiction; a row merely gone goes to the review queue and causes nothing.
+  Built with A1, in S10.
+
+**§7's links** — the comparison with the person:
+
+- **A1** («… the comparison with the person, A1»): the join key is **built** — `edgeProposalId` in `agent/maintenance/plan.mjs`, carried by
+  `composed[]` and by the A1 shadow entry, equal to the `DataProposal`'s own id (link 2). The preview pull request is **designed, for
+  S10**: `contents: write` and `pull-requests: write` on `propose`, a row amending `workflow.mjs` M5, M7 and M8, the owner's variable; a
+  refusal is `denied` or closed unmerged; a merge with edited bytes is a correction, counted apart (links 1 and 5).
+- **A0, A2** («… the comparison with the person, A0 and A2»): the verdict surface is **designed, for S9** — a review ledger of its own,
+  append-only, one line per shadow key (`outcome` upheld | refused, `decided_by`, `read_at`), written only by a person through a command of
+  `agent/maintenance/` that refuses an agent as `decided_by`, on the never-automatic paths, unsigned; after S9 it is mechanism 8's queue,
+  the 30-day deadline counted from `machine_record.recorded_at` (link 3).
+
+Link 4 is unchanged: no maintenance proposal has been decided, so both stages still report «not met», as they must.
+
+**For S9 and S10, found here and not done:** the data-contract bump for `machine_record` and M-09's null-dated edge; F-3; the page label;
+the review ledger; and, for A1, that regenerating `instruments/` pages lies outside the eligible paths, so the grant or the build has to
+say who regenerates them.
