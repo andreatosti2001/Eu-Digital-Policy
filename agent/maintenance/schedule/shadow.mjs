@@ -175,7 +175,8 @@ function classify({ report, corpus, corrigenda }) {
         eligible = false;
         why += ` M-1 (decided 7 Dec 2026): a «repeals» edge beside a «${inst?.legislative_status ?? 'no'}» status is held for a person — it is eligible only beside ${M1_REPEALS_ONLY_BESIDE}, and mode 2 never changes a status (mechanism 3).`;
       }
-      entries.push({ ...base, key: `A1|${c.change_id}`, class: 'A1', eligible, channels: c.check === 'confirmed' ? 2 : 1, why });
+      /* the join key with a person's decision (S8.4, 7 Dec 2026): the DataProposal's id, carried by composed[] */
+      entries.push({ ...base, key: `A1|${c.change_id}`, class: 'A1', eligible, channels: c.check === 'confirmed' ? 2 : 1, proposal_id: op?.proposal_id ?? null, why });
 
       const imp = impacts.get(c.change_id);
       const reached = imp ? arr(imp.reaches).filter((n) => A0_KINDS.includes(n.kind)) : [];

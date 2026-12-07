@@ -848,6 +848,21 @@ test('S8.3 · M-1: a confirmed, composed repeals is held beside any status but s
   assert.equal(entryOf(shadowRun({ report, store, corpus: loadCorpus({ dir: dataDir }), policy: UNDECIDED_POLICY, simulated: true }), 'amends', S_X).eligible, true);
 });
 
+/* Track M automation S8 (7 Dec 2026; docs/ROADMAP-v2.md §8, «Track M automation S8: the comparison with the person,
+   A1»): composed[] carries the proposal_id — the key a person's decision is recorded under — and the A1 shadow entry carries
+   it too. That it equals the DataProposal's own id is agent/maintenance/selftest.mjs's assertion. */
+test('S8.4 · the join key: composed[] and the A1 shadow entry carry the proposal_id; nothing else changes', async () => {
+  const dataDir = shadowData();
+  const { store, report } = await shadowWorld(tmp('shadow-store-'), dataDir);
+  assert.equal(report.composed.length, 1);
+  const c = report.composed[0];
+  assert.match(c.proposal_id ?? '', /^prop-edge-[0-9a-f]+$/);
+  const run = shadowRun({ report, store, corpus: loadCorpus({ dir: dataDir }), policy: UNDECIDED_POLICY, simulated: true });
+  assert.equal(entryOf(run, 'amends', S_X).proposal_id, c.proposal_id);
+  assert.equal(entryOf(run, 'amends', S_Y).proposal_id, null, 'nothing composed, no proposal to join');
+  assert.equal(entryOf(run, 'amends', S_X).person, null, 'the key exists; a person\'s decision does not');
+});
+
 test('S7.3 · with numbers given (a fixture), stability gates publication: one run is not enough, two consecutive are; above the cap everything goes to a person; an anomaly halts the run', async () => {
   const dataDir = shadowData();
   const corpus = loadCorpus({ dir: dataDir });

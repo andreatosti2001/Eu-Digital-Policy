@@ -15,11 +15,18 @@ categories (agent/policy/selftest.mjs test 25, agent/autonomy/selftest.mjs
 test 32), which fail on the patched tree by design: a sixth category is a
 governance change, and they say so.
 
+Rebased 7 Dec 2026 (Track M automation S8, docs/ROADMAP-v2.md §8, «Track M
+automation S8: T4, the grants»): T4 made data/applicability.json an eligible
+path for A0/A2's fields, so the draft no longer adds the path; it adds only
+machine_check to that path's list. What the draft proposes is unchanged. The
+two suites now pin seven automatable categories (T3); an eighth still fails
+them by design.
+
 diff --git a/agent/policy/categories.mjs b/agent/policy/categories.mjs
-index 2a69ac3..18158a5 100644
+index ca60a42..8909e23 100644
 --- a/agent/policy/categories.mjs
 +++ b/agent/policy/categories.mjs
-@@ -104,6 +104,14 @@ export const ACTION_CATEGORIES = {
+@@ -119,6 +119,14 @@ export const ACTION_CATEGORIES = {
      human_review: null,
      automatable: true,
    },
@@ -35,32 +42,19 @@ index 2a69ac3..18158a5 100644
    /* ---- everything protocol §19 reserves to a human ---- */
    legal_interpretation: {
 diff --git a/agent/policy/governance.mjs b/agent/policy/governance.mjs
-index bb8aaa0..353eb48 100644
+index 722716e..e73f73b 100644
 --- a/agent/policy/governance.mjs
 +++ b/agent/policy/governance.mjs
-@@ -118,6 +118,10 @@ export const GRANT_ACTIONS = ['enable', 'revoke'];
- export const AUTOMATIC_ELIGIBLE_PATHS = Object.freeze([
-   Object.freeze(['data/sources.json',
-     'the source register. Protocol §20\'s first three low-risk categories are about this file and nothing else: url_status, retrieval bookkeeping, and a URL corrected after the document at it was retrieved and read. It is inside data/, so it is the legal record and every other guard still applies to it — the FIELD allowlist below is what separates its bookkeeping from what a source is said to support.']),
-+  /* SA-2 DRAFT (agent/maintenance/drafts/sa-2.patch; docs/MAINTENANCE-PIPELINE.md §7). NOT ADOPTED:
-+     this line exists only in a temporary clone, where the S4 suite applies the patch. */
-+  Object.freeze(['data/applicability.json',
-+    'SA-2, a draft for the author: the rules\' machine_check field and nothing else (GRANTABLE_FIELDS). A machine check records that the cited Articles\' normalised text is identical to a stored snapshot and that no relation is new; it is not a reading. last_verified and attestation, the human reading, stay on NEVER_AUTOMATIC_FIELDS, and RULE_STALE is redefined only by the author (tools/freshness.mjs, docs/CONTENT-FRESHNESS-POLICY.md §4–§5).']),
-   Object.freeze(['docs/',
-     'no reader\'s browser loads a file here, no dataset resolves against one, and design-qa.mjs does not read them. docs/AUTONOMY-POLICY.md Class A is "reports and proposals as new files under docs/", which is the narrowest write in the whole policy. It is inside the published surface, so a credential written here would be public — agent/implement/boundary.mjs R4 scans it on every run and that does not change.']),
- ]);
-@@ -169,6 +173,10 @@ export const GRANTABLE_FIELDS = Object.freeze({
-     'freshness_window',
-     'url',               // only reachable through source_url_correction, which additionally requires retrieved_and_read
-   ]),
-+  /* SA-2 DRAFT, NOT ADOPTED: one field, separate from the human reading. */
-+  'data/applicability.json': Object.freeze([
+@@ -183,6 +183,8 @@ export const GRANTABLE_FIELDS = Object.freeze({
+   'data/applicability.json': Object.freeze([
+     'rules[].requires_verification',       // ONE WAY: raised to true — A0, A2, uncertainty_flag
+     'machine_record',
++    /* SA-2 DRAFT, NOT ADOPTED: one field, separate from the human reading. */
 +    'machine_check',     // { of, snapshot_ids, articles_sha256 }: what a machine compared, never what a person read
-+  ]),
+   ]),
  });
  
- export const NEVER_AUTOMATIC_FIELDS = Object.freeze([
-@@ -177,6 +185,7 @@ export const NEVER_AUTOMATIC_FIELDS = Object.freeze([
+@@ -200,6 +202,7 @@ export const NEVER_AUTOMATIC_FIELDS = Object.freeze([
    Object.freeze(['role', 'primary/official/secondary — what the citation can support. docs/SOURCE-POLICY.md.']),
    Object.freeze(['supports', 'what the evidence is said to establish. Changing it changes what a claim proves.']),
    Object.freeze(['last_verified', 'bulk-stamping last_verified on a record nobody read is prohibition 3.']),
