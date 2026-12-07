@@ -1047,3 +1047,33 @@ test('33 · a grant id is derived from what it grants', () => {
   assert.deepEqual(validateGrant(goodGrant(), { now: NOW }), [], 'the fixture grant is one recordGrant would accept');
   assert.ok(activeGrants);
 });
+
+/* Track M automation S8 (7 Dec 2026; docs/ROADMAP-v2.md §8, «Track M automation S8: T4, the grants», under
+   docs/AI-SAFE-BOUNDARIES.md §0a): a grant may enable mode 2's two categories on the two eligible datasets, name
+   requires_verification only one way, and name `production` only when every category it enables is one of the two.
+   data/claims.json stays never-automatic. Nothing here is written to the real ledger. */
+test('S8 · T4 · mode 2 grants: what they may name, and what they still may not', () => {
+  const edges = goodGrant({ categories: ['document_relation'], path_allowlist: ['data/instruments.json'],
+    field_allowlist: { 'data/instruments.json': ['relationships[]', 'machine_record'] }, environments: ['production'] });
+  const flags = goodGrant({ categories: ['uncertainty_flag'], path_allowlist: ['data/applicability.json', 'data/instruments.json'],
+    field_allowlist: { 'data/applicability.json': ['rules[].requires_verification', 'machine_record'], 'data/instruments.json': ['provisions[].requires_verification', 'machine_record'] },
+    environments: ['production'] });
+  assert.deepEqual(validateGrant(edges, { now: NOW }), []);
+  assert.deepEqual(validateGrant(flags, { now: NOW }), []);
+  const rules = (g) => validateGrant(g, { now: NOW }).map((r) => r.rule);
+  /* production with any other category, alone or mixed */
+  assert.ok(rules(goodGrant({ environments: ['production'] })).includes('environments'));
+  assert.ok(rules({ ...edges, categories: ['document_relation', 'source_metadata_maintenance'] }).includes('environments'));
+  /* claims stay never-automatic */
+  assert.ok(rules({ ...flags, path_allowlist: ['data/claims.json'] }).includes('paths'));
+  /* requires_verification: one way, and only for uncertainty_flag; never on sources.json; last_verified never, by its leaf */
+  assert.ok(rules({ ...flags, categories: ['document_relation'] }).includes('fields'));
+  assert.ok(rules(goodGrant({ field_allowlist: { 'data/sources.json': ['url_status', 'requires_verification'] } })).includes('fields'));
+  assert.ok(rules({ ...edges, field_allowlist: { 'data/instruments.json': ['relationships[]', 'relationships[].last_verified'] } }).includes('fields'));
+  assert.ok(rules({ ...edges, field_allowlist: { 'data/instruments.json': ['relationships[]', 'provisions[].attestation'] } }).includes('fields'));
+  /* the risk ceiling and the expiry are unchanged */
+  assert.ok(rules({ ...edges, max_automatic_risk: 'medium' }).includes('risk'));
+  assert.ok(rules({ ...edges, expires_at: undefined }).includes('expiry'));
+  /* the module still agrees with itself */
+  assert.deepEqual(governanceSelfCheck(), { ok: true, problems: [] });
+});

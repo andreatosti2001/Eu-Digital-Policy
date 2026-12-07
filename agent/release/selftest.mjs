@@ -1213,6 +1213,33 @@ test('G19b · C7 judges a maintenance-auto commit by its grant, not as a decisio
   assert.equal(status(gateOn(q), 'C8'), WARN);
 });
 
+/* The end-to-end pass T2 deferred to T4 (7 Dec 2026): a grant a person wrote, naming document_relation and
+   production, BEFORE a maintenance-auto commit that adds one labelled edge — C7 passes it as a machine grant. The
+   same commit with the edge's last_verified written, or a status changed, is refused. */
+test('G19c · a labelled A1 commit under a valid mode-2 grant passes C7; anything beyond it does not', () => {
+  const grants = 'agent/policy/governance/grants.jsonl';
+  const grant = { grant_id: 'grant-mode2-1', action: 'enable', categories: ['document_relation'], path_allowlist: ['data/instruments.json'],
+    field_allowlist: { 'data/instruments.json': ['relationships[]', 'machine_record'] }, max_automatic_risk: 'low', environments: ['production'],
+    decided_by: 'a-named-person-who-is-not-an-agent', decided_at: '2026-12-07T00:00:00Z', expires_at: '2099-01-01T00:00:00Z',
+    authority: 'a fixture grant in a temporary repository; in force nowhere' };
+  const msg = 'maintenance-auto: one edge\n\nProposal: prop-edge-fixture-1\nGrant: grant-mode2-1\nMachine-Class: A1\nChange-Id: rchg-fixture-0001';
+  const world = (edit) => {
+    const w = gateWorld();
+    mkdirSync(join(w.root, 'agent', 'policy', 'governance'), { recursive: true });
+    writeFileSync(join(w.root, grants), JSON.stringify(grant) + '\n');
+    writeFileSync(join(w.root, 'data', 'instruments.json'), txt(DATA));
+    commitAll(w.root, 'grant and data, by a person');
+    writeFileSync(join(w.root, 'data', 'instruments.json'), variant(edit));
+    commitAll(w.root, msg);
+    return gateOn(w);
+  };
+  const ok = world((d) => d.relationships.push(machineEdge()));
+  assert.equal(status(ok, 'C7'), PASS, ok.conditions.find((c) => c.id.startsWith('C7')).why);
+  assert.match(ok.conditions.find((c) => c.id.startsWith('C7')).why, /machine grant/);
+  assert.equal(status(world((d) => d.relationships.push(machineEdge({ last_verified: '2026-12-07' }))), 'C7'), FAIL);
+  assert.equal(status(world((d) => { d.relationships.push(machineEdge()); d.instruments[0].status = 'status:repealed'; }), 'C7'), FAIL);
+});
+
 /* ---- merge commits: what a merge changes ITSELF is judged (11 Nov 2026, P1; docs/AUDIT-2026-11-11-P1.md §4) ---- */
 
 const LINES = ['{', '"a": 1,', '"b": 2,', '"c": 3,', '"d": 4,', '"e": 5,', '"f": 6,', '"g": 7', '}'].join('\n') + '\n';

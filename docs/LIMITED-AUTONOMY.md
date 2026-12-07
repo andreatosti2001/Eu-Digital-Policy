@@ -73,15 +73,24 @@ could, and asserts that nothing it names is honoured.
 | Refusal | |
 |---|---|
 | **Category** | Only the five §20 names. The fourteen §19 categories may never be granted by any policy — `categoryAllowed()` reads `automatable` before it reads any enabled list, and the grant is refused a layer earlier so the list never contains one. |
-| **Path** | Only at or under `AUTOMATIC_ELIGIBLE_PATHS`, which is two entries and each carries its reason. `NEVER_AUTOMATIC_PATHS` is an independent second refusal over fifteen paths, and `governanceSelfCheck()` asserts no eligible path reaches one. |
-| **Field** | `data/sources.json` carries both bookkeeping and what a source is said to support. A grant names fields; `tier`, `role`, `supports`, `last_verified`, `verification_note`, `requires_verification`, `reference_gap`, `gap_note`, `title`, `publisher`, `type` and `celex` may never be named. A dataset in the path allowlist that names no field is refused too — silence would read as all of them, and all of them includes `tier`. |
+| **Path** | Only at or under `AUTOMATIC_ELIGIBLE_PATHS`, which is two entries and each carries its reason *(four since 7 Dec 2026: `data/instruments.json` and `data/applicability.json` for mode 2 only — T4, below)*. `NEVER_AUTOMATIC_PATHS` is an independent second refusal over fifteen paths, and `governanceSelfCheck()` asserts no eligible path reaches one. |
+| **Field** | `data/sources.json` carries both bookkeeping and what a source is said to support. A grant names fields; `tier`, `role`, `supports`, `last_verified`, `verification_note`, `requires_verification`, `reference_gap`, `gap_note`, `title`, `publisher`, `type` and `celex` may never be named. A dataset in the path allowlist that names no field is refused too — silence would read as all of them, and all of them includes `tier`. *Since 7 Dec 2026 the never list is matched on a field's leaf too (`provisions[].last_verified` is `last_verified`), and `requires_verification` may be named in **one direction only** — raised to `true`, by a grant enabling `uncertainty_flag` (`ONE_WAY_FIELDS`); every other write of it stays refused.* |
 | **Risk** | `low` is the ceiling and no grant may raise it. |
-| **Environment** | `production` is not grantable. Nothing here deploys, Pages publishes `main` on push, and that is Class D. |
+| **Environment** | `production` is not grantable. Nothing here deploys, Pages publishes `main` on push, and that is Class D. *Since 7 Dec 2026, one exception: a grant whose **every** category is `uncertainty_flag` or `document_relation` may name `production` (`MODE2_CATEGORIES`; `docs/AUTONOMY-POLICY.md`, «The one exception: mode 2»). No such grant exists.* |
 | **Expiry** | Required, and an expired grant enables nothing — it does not decay into a narrower grant. |
 | **Author** | Refused where the name belongs to an agent in this system. |
 
 `agent/policy/` is itself on the never-automatic path list, so **no grant can widen the rules
 that admitted it.**
+
+*(7 Dec 2026, Track M automation S8: `docs/ROADMAP-v2.md` §8, «Track M automation S8: T4, the grants», under
+`docs/AI-SAFE-BOUNDARIES.md` §0a. The three amendments above are a person's — approved line by line, as `agent/policy/` requires —
+and **enable nothing**: the grant in force is still `gov-5c5d9d87d8ca4478`, its five categories, `data/sources.json` and `docs/`.
+`data/claims.json` stays never-automatic, so an A0 alert that reaches a claim is held for a person. **Measured and not changed
+(F-3):** `policyInForce()` takes the intersection of the environments of all active grants and the union of their categories and
+paths; a mode-2 grant naming only `production` would empty `automatic_environments` and so switch this grant's runner off. The release
+gate judges each grant on its own (`agent/release/machine.mjs`) and is unaffected. How a second grant combines with this one is S9's
+question, before any mode-2 grant is written.)*
 
 ---
 

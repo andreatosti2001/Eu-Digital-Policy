@@ -17,7 +17,7 @@ node agent/release/cli.mjs dispatch --proposal <id>      REHEARSAL: every check,
 node agent/release/cli.mjs dispatch --proposal <id> --execute --as-of YYYY-MM-DD
 node agent/release/cli.mjs gate [--ci] [--head <sha>] [--artifact <dir>] [--needs-env <VAR>]
 node agent/release/cli.mjs keygen --out-dir <dir outside the repo> --reviewer-id <id> --name "<person>" --role "<role>"
-node --test agent/release/selftest.mjs                   64 tests on 7 Dec 2026 (13 of them group I, P0.1)
+node --test agent/release/selftest.mjs                   65 tests on 7 Dec 2026 (13 of them group I, P0.1)
 ```
 
 **No verb pushes, merges, writes the decision ledger or accepts a waiver.** There is no `--force`, `--skip`,
@@ -105,7 +105,7 @@ lacks `machine_record` (`docs/SCHEMA-EVOLUTION.md` §4). C5 is unchanged: no mac
 `maintenance-auto: ` as an agent marker: one without a `Grant` is unledgered. What it is not: authentication. Which workflow pushed is branch
 protection's (`docs/DEPLOYMENT.md` §3a).
 
-*In the code* (`machine.mjs`, tests G19a, G19b): the grant is judged by `agent/policy/governance.mjs` `validateGrant()` at the commit's
+*In the code* (`machine.mjs`, tests G19a, G19b, G19c): the grant is judged by `agent/policy/governance.mjs` `validateGrant()` at the commit's
 date — one home for what makes a grant valid — and must also name the environment `production` (`docs/AUTONOMY-POLICY.md`, «The one
 exception: mode 2»); the `data/` rule is stricter than the paragraph by construction: any difference that is not an added labelled edge
 (A1) or a raised flag with its `machine_record` (A0, A2) is refused, a reorder included. **Nothing is switched on**: no grant names

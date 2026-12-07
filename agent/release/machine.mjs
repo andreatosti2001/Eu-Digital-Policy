@@ -134,7 +134,7 @@ export function judgeMachineCommit(cm, { grantsAtParent, data = {}, agents = nul
   if (!grant) return [`grant ${grantId} is not in the grant ledger as it stood at this commit's parent: a grant has to precede the change it authorises`];
   if (lines.some((g) => g.action === 'revoke' && g.revokes === grantId)) problems.push(`grant ${grantId} was revoked before this commit`);
   const at = new Date(cm.committedAt).toISOString();
-  for (const r of validateGrant(grant, { now: at, agents })) problems.push(`grant ${grantId} does not hold at the commit's date (${r.rule}: ${r.why})`);
+  for (const r of validateGrant(grant, { now: at, agents: agents ? new Set(agents) : null })) problems.push(`grant ${grantId} does not hold at the commit's date (${r.rule}: ${r.why})`);
   const category = MACHINE_CLASS_CATEGORY[cls];
   if (!(grant.categories ?? []).includes(category)) problems.push(`grant ${grantId} does not name ${category}, the category of class ${cls}`);
   if (!(grant.environments ?? []).includes(MACHINE_ENVIRONMENT)) problems.push(`grant ${grantId} does not name the environment ${MACHINE_ENVIRONMENT}`);
