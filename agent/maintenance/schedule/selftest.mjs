@@ -1120,6 +1120,46 @@ test('S9.3 · A0 reaches rules only: a provision is held for a person, by a rela
   assert.equal(tm.eligible, true); assert.deepEqual(tm.held_for_person, ['clm-fixture', 'prv-fixture']);
 });
 
+/* Track M automation S9b (7 Dec 2026; docs/ROADMAP-v2.md §8, «Track M automation S9b: what a real shadow run needs, and the
+   order», F-S9b-1): the tests above hand the shadow a text change built by hand, with its impact. The real path is assess →
+   shadow, and assess used to hand over the planner's text_changes, which carry no impact and no snapshot_id — so an A0 from
+   a text (Q-3) never appeared in a real run. Driven here end to end: an act acquired twice, its Article 2 changed between
+   the two, a rule citing «Art. 2». Placeholders only; no stored text reaches the assessment. */
+test('S9b.1 · F-S9b-1: a text that moved reaches the shadow through the real assess, with its reach and its snapshot — an A0-text entry, and no stored text in the assessment', async () => {
+  const dataDir = shadowData();
+  const app = JSON.parse(readFileSync(join(dataDir, 'applicability.json'), 'utf8'));
+  app.rules = [{ id: 'sim-rule-a-art-2', sources: [{ source_id: 'src-sim-a', locator: 'Art. 2' }], last_verified: '0000-12-31' }];
+  writeFileSync(join(dataDir, 'applicability.json'), JSON.stringify(app, null, 2));
+  const MOVED = 'Placeholder sentence that moved between the two acquisitions. Not a legal text.';
+  const store = new SnapshotStore({ root: tmp('shadow-text-') });
+  const once = async (articles, seed) => {
+    const w = scriptedWorld();
+    w.set(S_A, { xhtml: eliDoc({ articles }) });
+    await acquire({ tracer: newTracer(seed), transport: new HttpTransport(MOCK_LIMITS, { request: w.responder }), records: new MemoryRecordStore({ allowSimulated: true }), store, options: MOCK_OPTIONS, db: scenarioDb([S_A]), all: true, mode: 'mock' });
+  };
+  await once([para(1), para(2)], 11);
+  await once([para(1), MOVED], 12);
+  const { report } = await assess({ tracer: newTracer(113), records: new MemoryRecordStore({ allowSimulated: true }), store, dataDir, asOf: '0000-12-31', simulated: true });
+
+  const [t] = report.text_changes;
+  assert.equal(report.text_changes.length, 1, 'the detector saw the text move');
+  assert.equal(t.celex, S_A);
+  assert.equal(typeof t.snapshot_id, 'string', 'the snapshot the change was seen in is carried'); assert.ok(t.snapshot_id.length > 0);
+  assert.equal(t.impact?.located, true);
+  assert.deepEqual(t.impact.articles.map((a) => [a.key, a.rules]), [['art_2', ['sim-rule-a-art-2']]]);
+  assert.ok(!JSON.stringify(report).includes('moved between the two acquisitions'), 'no byte of a stored text in the assessment');
+
+  const run = shadowRun({ report, store, corpus: loadCorpus({ dir: dataDir }), policy: UNDECIDED_POLICY, simulated: true });
+  const a0 = run.entries.filter((e) => e.class === 'A0');
+  assert.equal(a0.length, 1);
+  assert.deepEqual(a0[0].flags, ['A0-text']);
+  assert.equal(a0[0].key, `A0|text|${S_A}|${t.snapshot_id}`);
+  assert.equal(a0[0].eligible, true);
+  assert.deepEqual(a0[0].reaches.map((r) => r.node_id), ['sim-rule-a-art-2']);
+  assert.equal(a0[0].would_publish, null, 'eligible, and N undecided in this fixture: NOT DETERMINED');
+  assert.ok(!JSON.stringify(run).includes('moved between the two acquisitions'), 'no byte of a stored text in the shadow run');
+});
+
 /* ---------------------------------------------------------- the boundaries */
 
 test('agent/orchestrator/dispatchers.mjs is absent; nothing here imports a dispatcher; the workflow\'s commands exist', () => {
