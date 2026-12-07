@@ -86,7 +86,7 @@ import { recordRun } from './record.mjs';
 import { assess, summaryOf, writeAssessment, ASSESS_FILES } from './assess.mjs';
 import { propose, isOn, OFF_MESSAGE, PROPOSE_VARIABLE } from './propose.mjs';
 import { auditMaintenance, auditMaintenanceWorkflow, MAINTENANCE_WORKFLOW, JOBS } from './workflow.mjs';
-import { shadowRun, recordShadow, readLedger, SHADOW_POLICY, SHADOW_FILES, LEDGER_FILE, CLASSES } from './shadow.mjs';
+import { shadowRun, recordShadow, readLedger, promotionOf, SHADOW_POLICY, PROMOTION_CRITERIA, SHADOW_FILES, LEDGER_FILE, CLASSES } from './shadow.mjs';
 import { loadCorpus } from '../../integrate/canonical.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -742,6 +742,8 @@ const S_A = '30000R0101', S_X = '30000R0199', S_Y = '30000R0198', S_Z = '30000R0
 const S_AC1 = '30000R0101R(01)', S_AC2 = '30000R0101R(02)', S_AC3 = '30000R0101R(03)', S_BC = '30000R0102R(01)';
 const S_NAMES_A = 'Placeholder paragraph. Regulation 0000/101 is named here. Not a legal text.';
 const FIXTURE_POLICY = Object.freeze({ stable_runs: { A0: 2, A1: 2 }, cap_per_run: { A0: 5, A1: 5 }, halt_new: null });
+/** Every number undecided: the path a run takes before the author gives one — NOT DETERMINED, never yes or no. */
+const UNDECIDED_POLICY = Object.freeze({ stable_runs: { A0: null, A1: null }, cap_per_run: { A0: null, A1: null }, halt_new: null });
 
 function shadowData() {
   const dir = tmp('shadow-data-');
@@ -776,13 +778,13 @@ async function shadowWorld(root, dataDir, { seed = 1, shape = false } = {}) {
 const entryOf = (run, rel, celex) => run.entries.find((e) => e.rel === rel && e.celex === celex);
 
 test('S7.3 · the shadow mode classifies each detection — A1 confirmed and composed, A1 held by criterion 1, M-1 flagged, A2 with an English expression, a corrigendum outside every class — and with the author\'s numbers undecided says NOT DETERMINED, never yes or no', async () => {
-  for (const [stage, v] of Object.entries(SHADOW_POLICY.stable_runs)) assert.equal(v, null, `N for ${stage} is null until a §8 row gives it`);
-  for (const [stage, v] of Object.entries(SHADOW_POLICY.cap_per_run)) assert.equal(v, null, `the cap for ${stage} is null until a §8 row gives it`);
-  assert.equal(SHADOW_POLICY.halt_new, null);
+  /* the author's numbers, as §8 records them on 7 Dec 2026 («… the promotion criteria of the A0 stage», «… of the A1 stage») */
+  assert.deepEqual(JSON.parse(JSON.stringify(SHADOW_POLICY)), { stable_runs: { A0: 4, A1: 4 }, cap_per_run: { A0: 10, A1: 3 }, halt_new: 20 });
+  assert.deepEqual([PROMOTION_CRITERIA.A0.min_cases, PROMOTION_CRITERIA.A1.min_cases, PROMOTION_CRITERIA.A1.false_positives], [10, 20, 0]);
 
   const dataDir = shadowData();
   const { store, report } = await shadowWorld(tmp('shadow-store-'), dataDir);
-  const run = shadowRun({ report, store, corpus: loadCorpus({ dir: dataDir }), simulated: true });
+  const run = shadowRun({ report, store, corpus: loadCorpus({ dir: dataDir }), policy: UNDECIDED_POLICY, simulated: true });
   assert.equal(run.halted, false);
 
   const x = entryOf(run, 'amends', S_X);
@@ -808,6 +810,19 @@ test('S7.3 · the shadow mode classifies each detection — A1 confirmed and com
   for (const c of CLASSES) assert.equal(n.would_publish[c] + n.not_determined[c] + n.would_not[c], n.entries[c], `${c}: every entry counted once, NOT DETERMINED apart`);
   assert.equal(run.person_comparison.available, false);
   for (const e of run.entries) assert.equal(e.person, null, 'no person\'s decision exists to compare with');
+
+  /* with the author's numbers, one run is never enough: N = 4 */
+  const authors = shadowRun({ report, store, corpus: loadCorpus({ dir: dataDir }), simulated: true });
+  assert.equal(entryOf(authors, 'amends', S_X).would_publish, false);
+  assert.match(entryOf(authors, 'amends', S_X).why_not, /fewer than the author's 4/);
+
+  /* promotion: a scripted run is never a real case, and without a person's verdict nothing is met */
+  const p = promotionOf([authors]);
+  assert.equal(p.A0.real_runs, 0); assert.equal(p.A0.met, false); assert.equal(p.A1.met, false);
+  const realish = { ...authors, simulated: false, entries: authors.entries.map((e) => (e.class === 'A1' && e.eligible ? { ...e, would_publish: true } : e)) };
+  const q = promotionOf([realish]);
+  assert.equal(q.A1.cases, 1); assert.equal(q.A1.compared, 0); assert.equal(q.A1.met, false);
+  assert.ok(q.A1.unmet.some((u) => /compared with a person's decision/.test(u)));
 });
 
 test('S7.3 · with numbers given (a fixture), stability gates publication: one run is not enough, two consecutive are; above the cap everything goes to a person; an anomaly halts the run', async () => {

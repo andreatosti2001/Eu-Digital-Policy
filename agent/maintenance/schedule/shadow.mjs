@@ -72,9 +72,21 @@ export const A0_KINDS = Object.freeze(['applicability_rule', 'provision', 'claim
  *   halt_new             mechanism 5: more NEW detections than this in one run halts it
  */
 export const SHADOW_POLICY = Object.freeze({
-  stable_runs: Object.freeze({ A0: null, A1: null }),
-  cap_per_run: Object.freeze({ A0: null, A1: null }),
-  halt_new: null,
+  /* docs/ROADMAP-v2.md §8, 7 Dec 2026: «Track M automation S7: the promotion criteria of the A0 stage» and
+     «… of the A1 stage» — the author's words, «N=4, ≥10 cases, cap 10» and «N=4, ≥20 cases, 0 FP, cap 3». */
+  stable_runs: Object.freeze({ A0: 4, A1: 4 }),
+  cap_per_run: Object.freeze({ A0: 10, A1: 3 }),
+  halt_new: 20,
+});
+
+/**
+ * The promotion criteria, the same rows: what the shadow ledger must show before S9 (A0) or S10 (A1) may
+ * switch a stage on. Read by no code that acts: `promotionOf` reports against them, nothing more.
+ * `review_deadline_days` is mechanism 8's, for a published record; nothing here publishes one.
+ */
+export const PROMOTION_CRITERIA = Object.freeze({
+  A0: Object.freeze({ min_cases: 10, stable_runs: 4, false_positives: 0, refused: 0, cap_per_run: 10, halt_new: 20, review_deadline_days: 30, compared_with: 'a person reading each case' }),
+  A1: Object.freeze({ min_cases: 20, stable_runs: 4, false_positives: 0, refused: 0, cap_per_run: 3, halt_new: 20, review_deadline_days: 30, compared_with: 'a person\'s decision on the pull request of each case' }),
 });
 
 const sha256 = (s) => createHash('sha256').update(s).digest('hex');
@@ -292,6 +304,32 @@ export function recordShadow({ dir, run }) {
   return { appended: true, run: rec };
 }
 
+/**
+ * Where a ledger stands against PROMOTION_CRITERIA, per stage. Counts only runs on real stores
+ * (`simulated: false`): a scripted case is never a real case. A case is one key that would have
+ * published in some run; it is «compared» only when a person's verdict is attached to it, which no
+ * code here can do (docs/MODE-2-DESIGN.md §7) — so `met` is false while `compared` is 0, whatever
+ * else holds. A report, read by nothing that acts.
+ */
+export function promotionOf(runs, criteria = PROMOTION_CRITERIA) {
+  const real = arr(runs).filter((r) => r.simulated === false);
+  const out = {};
+  for (const stage of Object.keys(criteria)) {
+    const c = criteria[stage];
+    const seen = new Map();
+    for (const r of real) for (const e of arr(r.entries)) if (STAGE_OF[e.class] === stage && e.would_publish === true) seen.set(e.key, e);
+    const cases = [...seen.values()];
+    const compared = cases.filter((e) => e.person !== null && e.person !== undefined);
+    const refused = compared.filter((e) => e.person?.outcome === 'refused');
+    const unmet = [];
+    if (cases.length < c.min_cases) unmet.push(`${cases.length} real case(s) would have published, fewer than ${c.min_cases}`);
+    if (compared.length < c.min_cases) unmet.push(`${compared.length} compared with ${c.compared_with}, fewer than ${c.min_cases}`);
+    if (refused.length > c.refused) unmet.push(`${refused.length} refused by the person`);
+    out[stage] = { real_runs: real.length, cases: cases.length, compared: compared.length, refused: refused.length, criteria: c, met: unmet.length === 0, unmet };
+  }
+  return out;
+}
+
 /** The person's view: what mode 2 would have done, and why not. */
 export function shadowSummary(run) {
   const n = run.counts;
@@ -340,6 +378,9 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     const { appended, run: rec, why } = recordShadow({ dir, run });
     process.stdout.write(shadowSummary(rec));
     process.stdout.write(appended ? `\nappended to ${join(dir, LEDGER_FILE)}\n` : `\nnot appended: ${why}\n`);
+    for (const [stage, p] of Object.entries(promotionOf(readLedger(dir).runs))) {
+      process.stdout.write(`promotion ${stage}: ${p.met ? 'criteria met — still a person\'s decision (S9/S10)' : `not met — ${p.unmet.join('; ')}`}\n`);
+    }
   } catch (err) {
     process.stderr.write(`shadow: failed — ${err.message}\n`);
     process.exit(1);
