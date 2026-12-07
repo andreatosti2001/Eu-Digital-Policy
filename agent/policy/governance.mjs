@@ -148,6 +148,8 @@ export const NEVER_AUTOMATIC_PATHS = Object.freeze([
   Object.freeze(['agent/schemas/', 'the inter-agent contracts. An agent that can edit the gate has bypassed it.']),
   Object.freeze(['agent/policy/', 'this policy. Protocol §24: the system must not autonomously rewrite its own governance policy — including by granting itself the right to.']),
   Object.freeze(['agent/implement/decisions/', 'the approval ledger. An agent that can write its own approvals is not governed by them.']),
+  /* 7 Dec 2026, Track M automation S9 (docs/ROADMAP-v2.md §8, «Track M automation S9: where the review ledger lives»). */
+  Object.freeze(['agent/maintenance/review/', 'the review ledger of mode 2: a person\'s verdicts on A0 and A2 cases. A verdict an automatic act could write would be a machine reading its own output.']),
   Object.freeze(['.github/', 'the workflow definitions decide what runs with a write token.']),
   Object.freeze(['.control-room/', 'the private control plane.']),
   Object.freeze(['.git/', 'the repository\'s own history.']),

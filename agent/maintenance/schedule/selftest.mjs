@@ -1006,6 +1006,96 @@ test('S7.3 · the shadow module publishes nothing: no write but its directory, n
   for (const w of writes) assert.match(w, /\(join\(dir|\(dir/, `every write is under the directory given: ${w}`);
 });
 
+/* Track M automation S9 (7 Dec 2026; docs/ROADMAP-v2.md §8, «Track M automation S8: the comparison with the person, A0 and
+   A2» — the design — and «Track M automation S9: where the review ledger lives»): the review ledger. A person's verdict, one
+   line per shadow key, chained; an agent, the pipeline, a bot or a SIMULATED name refused at write and at read. Placeholders
+   only: the names below are fixtures of a person, not people. */
+test('S9.2 · the review ledger: a person\'s verdict per key, chained; an agent, a bot, a SIMULATED name, an unknown or A1 key, a second verdict refused', async () => {
+  const { recordReview, readReviews, notAPerson, REVIEW_FILE, REVIEWABLE_CLASSES } = await import('../review/review.mjs');
+  assert.deepEqual([...REVIEWABLE_CLASSES], ['A0', 'A2']);
+  const dataDir = shadowData();
+  const dataBefore = readdirSync(dataDir).map((f) => sha(readFileSync(join(dataDir, f))));
+  const { store, report } = await shadowWorld(tmp('shadow-store-'), dataDir);
+  const shadowDir = tmp('shadow-ledger-');
+  const { run } = recordShadow({ dir: shadowDir, run: shadowRun({ report, store, corpus: loadCorpus({ dir: dataDir }), policy: UNDECIDED_POLICY, simulated: true }) });
+  const a2 = entryOf(run, 'corrects', S_AC1);
+  const a1 = entryOf(run, 'amends', S_X);
+  assert.equal(a2.class, 'A2'); assert.equal(a1.class, 'A1');
+  const dir = tmp('review-');
+  const rec = (o) => recordReview({ dir, shadowDir, now: () => '0000-12-31T00:00:00.000Z', ...o });
+
+  for (const by of ['legal-verifier', 'orchestrator', 'human', 'SIMULATED: reviewer', '', '  ', 'github-actions[bot]', 'regulatory-maintenance']) {
+    assert.ok(notAPerson(by), `"${by}" is not a person's name`);
+    assert.throws(() => rec({ key: a2.key, outcome: 'upheld', decided_by: by }), /refused/);
+  }
+  assert.throws(() => rec({ key: a2.key, outcome: 'maybe', decided_by: 'Placeholder Person' }), /outcome/);
+  assert.throws(() => rec({ key: 'A2|rchg-0000', outcome: 'upheld', decided_by: 'Placeholder Person' }), /no recorded shadow run holds/);
+  assert.throws(() => rec({ key: a1.key, outcome: 'upheld', decided_by: 'Placeholder Person' }), /no recorded shadow run holds an A0 or A2 case/, 'A1 is compared on its pull request (S10), not here');
+  assert.ok(!existsSync(join(dir, REVIEW_FILE)), 'nothing written by a refusal');
+
+  const line = rec({ key: a2.key, outcome: 'upheld', decided_by: 'Placeholder Person', note: 'a fixture' });
+  assert.match(line.review_id, /^rev-[0-9a-f]{16}$/);
+  assert.deepEqual([line.class, line.outcome, line.decided_by, line.shadow_run_id, line.sequence, line.previous_sha256], ['A2', 'upheld', 'Placeholder Person', run.shadow_run_id, 1, null]);
+  assert.throws(() => rec({ key: a2.key, outcome: 'refused', decided_by: 'Another Placeholder' }), /already stands/);
+  let led = readReviews(dir);
+  assert.equal(led.ok, true); assert.equal(led.byKey.size, 1); assert.equal(led.refused.length, 0);
+
+  /* a line written straight into the file, chained correctly, naming an agent: the chain holds, the verdict is not honoured */
+  const forged = { schema: 'mode2-review-v1', key: 'A0|rchg-forged', class: 'A0', outcome: 'upheld', decided_by: 'implementation-qa', read_at: '0000-12-31T00:00:00.000Z', shadow_run_id: null, note: null, previous_sha256: led.last_sha256, sequence: 2 };
+  appendFileSync(join(dir, REVIEW_FILE), `${JSON.stringify({ review_id: `rev-${sha(JSON.stringify(forged)).slice(0, 16)}`, ...forged })}\n`);
+  led = readReviews(dir);
+  assert.equal(led.ok, true, 'the chain is intact: the refusal is of the name, at read');
+  assert.equal(led.byKey.has('A0|rchg-forged'), false);
+  assert.match(led.refused[0].why.join(' '), /capability register/);
+
+  /* a rewritten line breaks the chain, and nothing more is appended */
+  const lines = readFileSync(join(dir, REVIEW_FILE), 'utf8').split('\n');
+  writeFileSync(join(dir, REVIEW_FILE), [lines[0].replace('"upheld"', '"refused"'), ...lines.slice(1)].join('\n'));
+  assert.equal(readReviews(dir).ok, false);
+  assert.throws(() => rec({ key: a2.key, outcome: 'upheld', decided_by: 'Placeholder Person' }), /does not verify/);
+
+  assert.deepEqual(readdirSync(dataDir).map((f) => sha(readFileSync(join(dataDir, f)))), dataBefore, 'data/ of the world untouched');
+  assert.deepEqual(readdirSync(dir), [REVIEW_FILE], 'the review ledger writes its file and nothing else');
+});
+
+test('S9.2 · the join: shadowRun attaches a verdict to an A0/A2 entry by key and never to A1; promotionOf joins the ledger at report time, and a refusal fails the A0 stage', async () => {
+  const dataDir = shadowData();
+  const { store, report } = await shadowWorld(tmp('shadow-store-'), dataDir);
+  const corpus = loadCorpus({ dir: dataDir });
+  const bare = shadowRun({ report, store, corpus, policy: UNDECIDED_POLICY, simulated: true });
+  const a2 = entryOf(bare, 'corrects', S_AC1);
+  const a1 = entryOf(bare, 'amends', S_X);
+  const verdict = (key, outcome = 'upheld') => ({ review_id: `rev-${sha(key).slice(0, 16)}`, key, class: key.split('|')[0], outcome, decided_by: 'Placeholder Person', read_at: '0000-12-31T00:00:00.000Z' });
+  const reviews = new Map([[a2.key, verdict(a2.key)], [a1.key, verdict(a1.key)]]);
+  const joined = shadowRun({ report, store, corpus, policy: UNDECIDED_POLICY, simulated: true, reviews });
+  assert.deepEqual(entryOf(joined, 'corrects', S_AC1).person, { outcome: 'upheld', decided_by: 'Placeholder Person', read_at: '0000-12-31T00:00:00.000Z', review_id: reviews.get(a2.key).review_id });
+  assert.equal(entryOf(joined, 'amends', S_X).person, null, 'A1 is never joined to the review ledger');
+  assert.equal(joined.person_comparison.available, true);
+  assert.equal(bare.person_comparison.available, false);
+
+  /* ten A0-stage cases that would have published in a real run: the person's verdicts decide, and only they */
+  const keys = Array.from({ length: 10 }, (_, i) => `A0|rchg-placeholder-${i}`);
+  const realRun = { simulated: false, entries: keys.map((key) => ({ key, class: 'A0', would_publish: true, person: null })) };
+  assert.equal(promotionOf([realRun]).A0.met, false, 'no verdict: not met');
+  const upheld = new Map(keys.map((k) => [k, verdict(k)]));
+  const p = promotionOf([realRun], PROMOTION_CRITERIA, upheld);
+  assert.equal(p.A0.compared, 10); assert.equal(p.A0.met, true, 'ten real cases, each read by a person, none refused: the criteria — and still not a switch');
+  const oneRefused = new Map(upheld); oneRefused.set(keys[3], verdict(keys[3], 'refused'));
+  const q = promotionOf([realRun], PROMOTION_CRITERIA, oneRefused);
+  assert.equal(q.A0.refused, 1); assert.equal(q.A0.met, false);
+  assert.equal(promotionOf([{ ...realRun, simulated: true }], PROMOTION_CRITERIA, upheld).A0.met, false, 'a scripted run is never a real case');
+  assert.equal(promotionOf([realRun], PROMOTION_CRITERIA, upheld).A1.compared, 0, 'the review ledger never compares A1');
+});
+
+test('S9.2 · the review module writes only its file: no request, no git, no data/, no dispatcher; its directory is never-automatic', async () => {
+  const src = readFileSync(join(HERE, '..', 'review', 'review.mjs'), 'utf8');
+  assert.doesNotMatch(src, /fetch\(|HttpTransport|child_process|execFile|spawn\(|dispatchers\.mjs|last_verified\s*[:=]|attestation\s*[:=]|join\([^)]*'data'|loadCorpus/);
+  const writes = src.match(/(writeFileSync|appendFileSync|mkdirSync)\(([^,)]+)/g) ?? [];
+  for (const w of writes) assert.match(w, /\(join\(dir|\(dir/, `every write is under the directory given: ${w}`);
+  const { NEVER_AUTOMATIC_PATHS } = await import('../../policy/governance.mjs');
+  assert.ok(NEVER_AUTOMATIC_PATHS.some(([n]) => n === 'agent/maintenance/review/'));
+});
+
 /* ---------------------------------------------------------- the boundaries */
 
 test('agent/orchestrator/dispatchers.mjs is absent; nothing here imports a dispatcher; the workflow\'s commands exist', () => {

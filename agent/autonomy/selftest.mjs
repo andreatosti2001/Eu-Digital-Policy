@@ -1077,3 +1077,15 @@ test('S8 · T4 · mode 2 grants: what they may name, and what they still may not
   /* the module still agrees with itself */
   assert.deepEqual(governanceSelfCheck(), { ok: true, problems: [] });
 });
+
+/* Track M automation S9 (7 Dec 2026; docs/ROADMAP-v2.md §8, «Track M automation S9: where the review ledger lives»): the
+   review ledger of the A0 stage — a person's verdicts — has a directory of its own on the never-automatic list, so no grant
+   may name it and no automatic act can write a verdict or change the module that writes one. */
+test('S9.2 · agent/maintenance/review/ is never-automatic: a grant naming it, or a file in it, is refused by that list', () => {
+  assert.ok(NEVER_AUTOMATIC_PATHS.some(([n]) => n === 'agent/maintenance/review/'), 'the review ledger\'s directory is on the list');
+  for (const p of ['agent/maintenance/review/', 'agent/maintenance/review/reviews.jsonl', 'agent/maintenance/']) {
+    const refusals = validateGrant(goodGrant({ path_allowlist: [p] }), { now: NOW }).filter((r) => r.rule === 'paths');
+    assert.ok(refusals.some((r) => /agent\/maintenance\/review\/, which no grant may name/.test(r.why ?? r.message ?? JSON.stringify(r))), `${p}: refused because it reaches the review ledger`);
+  }
+  assert.deepEqual(governanceSelfCheck(), { ok: true, problems: [] });
+});
