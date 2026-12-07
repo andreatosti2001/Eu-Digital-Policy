@@ -92,6 +92,12 @@ paths; a mode-2 grant naming only `production` would empty `automatic_environmen
 gate judges each grant on its own (`agent/release/machine.mjs`) and is unaffected. How a second grant combines with this one is S9's
 question, before any mode-2 grant is written.)*
 
+*(7 Dec 2026, Track M automation S9: `docs/ROADMAP-v2.md` §8, «Track M automation S9: F-3, how grants combine». **F-3 is closed
+in code, and nothing is switched on.** `policyInForce()` composes the runner's policy from the grants that are not mode-2 only —
+identical with and without a mode-2 grant in the ledger — and returns each mode-2 grant whole as `mode2`, for the release gate's
+machine path and the maintenance pipeline. A grant mixing a mode-2 category with any other is refused, at write and at read. No
+mode-2 grant exists.)*
+
 ---
 
 ## 4 · What autonomy actually bought

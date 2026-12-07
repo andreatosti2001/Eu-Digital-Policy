@@ -292,6 +292,11 @@ export function validateGrant(body, { now = new Date().toISOString(), agents = n
   if (!Array.isArray(cats) || !cats.length) {
     out.push(refusal('categories', 'an enabling grant that enables no category is not a decision.'));
   }
+  /* 7 Dec 2026, Track M automation S9 (docs/ROADMAP-v2.md §8, «Track M automation S9: F-3, how grants combine»): a mode-2
+     grant is kept apart from the runner's, so one grant may not be both. */
+  if (Array.isArray(cats) && cats.some((c) => MODE2_CATEGORIES.includes(c)) && !cats.every((c) => MODE2_CATEGORIES.includes(c))) {
+    out.push(refusal('categories', `a grant enabling a mode 2 category (${MODE2_CATEGORIES.join(', ')}) enables nothing else: mode 2 is composed apart from the runner (F-3), so a mixed grant would be half of each. Write two grants.`));
+  }
   for (const c of cats) {
     if (!(c in ACTION_CATEGORIES)) {
       out.push(refusal('categories', `"${c}" is not an action category. agent/policy/categories.mjs is the vocabulary, and a word outside it is a mistake rather than a request.`));
@@ -477,7 +482,15 @@ export function activeGrants({ dir = GOVERNANCE_DIR, now = new Date().toISOStrin
  * can only ever narrow.
  */
 export function policyInForce({ dir = GOVERNANCE_DIR, now = new Date().toISOString(), agents = null, base = DEFAULT_POLICY } = {}) {
-  const { active, inactive, malformed, path } = activeGrants({ dir, now, agents });
+  const all = activeGrants({ dir, now, agents });
+  const { inactive, malformed, path } = all;
+  /* F-3 (7 Dec 2026, Track M automation S9; docs/ROADMAP-v2.md §8, «Track M automation S9: F-3, how grants combine»): a
+     mode-2 grant — every category one of MODE2_CATEGORIES — is never composed into the runner's policy. Intersected, its
+     `production` would empty the runner's environments; united, its categories and paths would join the runner's. It is
+     returned whole, as `mode2`, for the release gate's machine path and the maintenance pipeline, each grant on its own. */
+  const isMode2 = (g) => (g.categories ?? []).length > 0 && g.categories.every((c) => MODE2_CATEGORIES.includes(c));
+  const active = all.active.filter((g) => !isMode2(g));
+  const mode2 = Object.freeze(all.active.filter(isMode2));
 
   const categories = new Set();
   const paths = new Set();
@@ -511,7 +524,7 @@ export function policyInForce({ dir = GOVERNANCE_DIR, now = new Date().toISOStri
       : base.why_empty,
   });
 
-  return { policy, active, inactive, malformed, ledger_path: path, now };
+  return { policy, active, mode2, inactive, malformed, ledger_path: path, now };
 }
 
 /* ---------------------------------------------------------- the field gate */
