@@ -46,6 +46,7 @@
 
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
+import { contradictionsOf } from './contradiction.mjs';
 import { join } from 'node:path';
 import { loadCorpus } from '../../integrate/canonical.mjs';
 import { REPO_ROOT } from '../../implement/baseline.mjs';
@@ -292,6 +293,9 @@ export function shadowRun({ report, store, corpus, previous = null, policy = SHA
       coverage_gaps: arr(report.coverage_gaps).length,
     },
     stability,
+    /* Q-4 (S10.4, 7 Dec 2026; §8, «Track M automation S10: Q-4, the revert, read against §0a»): every published machine
+       edge read against this run — a positive contradiction or a row gone, each reported to the review queue; nothing removed */
+    machine_edges: contradictionsOf({ db: corpus.db, store, report, simulated }),
     person_comparison: {
       available: entries.some((e) => e.person !== null),
       why: `A1: a person's decision on the preview pull request is joined at report time, by \`proposal_id\`, from the decision ledger and the review ledger (S10.2, agent/maintenance/review/review.mjs a1Verdicts) — never attached to a run; the pull request exists only once the owner switches \`propose\` on. A0, A2: ${entries.filter((e) => e.person !== null).length} case(s) carry a person's verdict from the review ledger (S9.2)${reviews ? '' : ' — no review ledger was read for this run'}.`,
@@ -407,6 +411,8 @@ export function shadowSummary(run) {
   L.push(`- new since the last recorded run: ${n.new}; not compared by the detector: ${n.not_compared}; coverage gaps: ${n.coverage_gaps}`);
   if (run.stability.previous) L.push(`- against ${run.stability.compared_with ?? 'an unrecorded run'}: ${run.stability.same} the same, ${run.stability.changed.length} changed, ${run.stability.new.length} new, ${run.stability.gone.length} gone`);
   else L.push('- no earlier run in this ledger: nothing to compare with, every detection new');
+  const me = run.machine_edges;
+  if (me) L.push(`- published machine edges read against this run (Q-4): ${me.checked} — ${me.contradicted.length} positively contradicted, ${me.gone.length} with their row gone, ${me.held.length} held, ${me.not_checked.length} not checked. Each contradicted or gone edge goes to the review queue; **the removal is a person's** (mode 2 removes nothing)`);
   L.push(`- compared with a person's decision: no — ${run.person_comparison.why}`);
   for (const a of run.anomalies) L.push(`- anomaly: ${a.kind}${a.celex ? ` (${a.celex})` : ''} — ${a.why}`);
   L.push('');

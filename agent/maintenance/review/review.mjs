@@ -174,9 +174,15 @@ export function recordReview({ key, outcome, decided_by, note = null, dir = REVI
   return rec;
 }
 
-/** The A0-stage cases of a shadow ledger with no verdict: what a person has still to read. */
+/** What a person has still to read: first, from the latest run, a published machine edge positively contradicted, then
+ *  one whose row is gone (Q-4, S10.4 — the removal is a person's); then the A0-stage cases with no verdict. */
 export function reviewQueue(runs, byKey) {
-  return [...shadowCases(runs).entries()].filter(([k, c]) => STAGE_OF[c.entry.class] === 'A0' && !byKey.has(k)).map(([key, c]) => ({ key, class: c.entry.class, would_publish: c.entry.would_publish, why: c.entry.would_publish === true ? c.entry.why : c.entry.why_not, shadow_run_id: c.shadow_run_id, simulated: c.simulated, as_of: c.as_of }));
+  const last = arr(runs).at(-1);
+  const edges = [
+    ...arr(last?.machine_edges?.contradicted).map((e) => ({ key: `edge|${e.edge_id}`, class: 'A1-contradicted', would_publish: null, why: e.why, shadow_run_id: last.shadow_run_id ?? null, simulated: last.simulated === true, as_of: last.as_of ?? null })),
+    ...arr(last?.machine_edges?.gone).map((e) => ({ key: `edge|${e.edge_id}`, class: 'A1-gone', would_publish: null, why: e.why, shadow_run_id: last.shadow_run_id ?? null, simulated: last.simulated === true, as_of: last.as_of ?? null })),
+  ];
+  return [...edges, ...[...shadowCases(runs).entries()].filter(([k, c]) => STAGE_OF[c.entry.class] === 'A0' && !byKey.has(k)).map(([key, c]) => ({ key, class: c.entry.class, would_publish: c.entry.would_publish, why: c.entry.would_publish === true ? c.entry.why : c.entry.why_not, shadow_run_id: c.shadow_run_id, simulated: c.simulated, as_of: c.as_of }))];
 }
 
 /** The edge as composed, against the edge in data/: the same id, ends, kind and locator unit, or a correction. */

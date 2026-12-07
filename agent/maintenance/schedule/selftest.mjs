@@ -1242,6 +1242,61 @@ test('S10.2 · the A1 join: a decision by proposal_id, a refusal in either ledge
   assert.equal(promotionOf([recorded], PROMOTION_CRITERIA, null, both).A1.compared, 0, 'a scripted run is never a real case, whatever was decided');
 });
 
+/* Track M automation S10 (7 Dec 2026; §8, «Track M automation S10: Q-4, the revert, read against §0a»): a published machine
+   edge read against each run. Placeholders only: the edges and their machine records are fixtures; nothing is removed. */
+test('S10.4 · Q-4: a machine edge whose relating text moved and no longer names the act is contradicted; one whose row is gone goes to the queue; neither removes anything', async () => {
+  const { contradictionsOf, machineEdges } = await import('./contradiction.mjs');
+  const { reviewQueue } = await import('../review/review.mjs');
+  const dir = tmp('q4-data-');
+  const url = (c) => `https://${MOCK_HOST}/resource/celex/${c}`;
+  const inst = (id, celex) => ({ id, aliases: [], celex, short_name: id.toUpperCase(), full_name: `Simulated act ${id}: a fixture`, kind: 'kind:regulation', scope_class: 'scope:core', brief_part: null, legislative_status: 'status:in-force', status_as_of: '0000-12-31', status_note: 'A fixture.', milestones: [], transposition: null, dna: null, provisions: [], claims: [], sources: [`src-${id}`], last_verified: '0000-12-31', legal_basis: null });
+  const src = (id, celex) => ({ id: `src-${id}`, tier: 'tier:1', type: 'source-type:regulation', publisher: 'eu', publisher_name: 'Simulated publisher', title: `Simulated text ${celex}: a fixture`, url: url(celex), url_status: 'url:live', published: '0000-12-31', accessed: '0000-12-31', language: 'en', note: 'A fixture.' });
+  const machine = (from, to) => ({ id: `rel-${from}-${to}-amends`, from, to, kind: 'rel-kind:amends', symmetric: false, summary: 'A placeholder machine edge of the suite.', provisions: [], claims: [], sources: [{ source_id: `src-${from}`, supports: 'supports:direct', locator: 'art-2' }], last_verified: null, requires_verification: true, verification_note: 'A fixture.', machine_record: { class: 'A1', recorded_at: '0000-12-01', change_id: `rchg-placeholder-${from}`, verification_id: null } });
+  const acts = [['sim-a', S_A], ['sim-x', S_X], ['sim-y', S_Y], ['sim-z', S_Z]];
+  writeFileSync(join(dir, 'instruments.json'), JSON.stringify({ instruments: acts.map(([i, c]) => inst(i, c)), relationships: [machine('sim-x', 'sim-a'), machine('sim-y', 'sim-a'), machine('sim-z', 'sim-a')] }, null, 2));
+  for (const [n, b] of Object.entries({ sources: { sources: acts.map(([i, c]) => src(i, c)) }, applicability: { rules: [] }, claims: { claims: [] }, timeline: { events: [] } })) writeFileSync(join(dir, `${n}.json`), JSON.stringify(b, null, 2));
+  const corpus = loadCorpus({ dir });
+  assert.equal(machineEdges(corpus.db).length, 3);
+
+  /* two runs: X's Article 2 names A, then no longer does; A's answer holds the rows for X and Z, never for Y */
+  const root = tmp('q4-store-');
+  const store = new SnapshotStore({ root });
+  const run = async (seed, xNames) => {
+    const w = scriptedWorld();
+    w.set(S_A, { xhtml: eliDoc({ articles: [para(1), para(2)] }) });
+    w.set(S_X, { xhtml: eliDoc({ articles: [para(1), xNames ? S_NAMES_A : para(9)] }) });
+    w.set(S_Y, { xhtml: eliDoc({ articles: [para(1), S_NAMES_A] }) });
+    w.set(S_Z, { xhtml: eliDoc({ articles: [para(1), S_NAMES_A] }) });
+    w.rows(S_A, 'relations', ['rel,celex,date', `amends,${S_X},`, `amends,${S_Z},`, ''].join('\r\n'));
+    await acquire({ tracer: newTracer(seed), transport: new HttpTransport(MOCK_LIMITS, { request: w.responder }), records: new MemoryRecordStore({ allowSimulated: true }), store, options: MOCK_OPTIONS, db: scenarioDb([S_A, S_X, S_Y, S_Z]), all: true, mode: 'mock' });
+    return (await assess({ tracer: newTracer(seed + 100), records: new MemoryRecordStore({ allowSimulated: true }), store, dataDir: dir, asOf: '0000-12-31', simulated: true })).report;
+  };
+  const r1 = await run(1, true);
+  const first = contradictionsOf({ db: corpus.db, store, report: r1, simulated: true });
+  assert.deepEqual([first.checked, first.contradicted.length, first.gone.map((g) => g.edge_id), first.held.map((h) => h.edge_id).sort()], [3, 0, ['rel-sim-y-sim-a-amends'], ['rel-sim-x-sim-a-amends', 'rel-sim-z-sim-a-amends']], 'the first run: Y\'s row gone, X and Z held');
+  const before = readFileSync(join(dir, 'instruments.json'));
+  const r2 = await run(2, false);
+  assert.ok(r2.text_changes.some((t) => t.celex === S_X), 'X\'s text moved in the second run');
+  const shadow = shadowRun({ report: r2, store, corpus, policy: UNDECIDED_POLICY, simulated: true });
+  const m = shadow.machine_edges;
+  assert.deepEqual(m.contradicted.map((c) => c.edge_id), ['rel-sim-x-sim-a-amends'], 'a positive contradiction');
+  assert.match(m.contradicted[0].why, /no longer names .* inside an Article/);
+  assert.match(m.contradicted[0].why, /mode 2 removes nothing/);
+  assert.deepEqual(m.gone.map((g) => g.edge_id), ['rel-sim-y-sim-a-amends'], 'an absence, reported');
+  assert.deepEqual(m.held.map((h) => h.edge_id), ['rel-sim-z-sim-a-amends']);
+  /* the queue: the contradiction first, then the absence, then the A0-stage cases */
+  const q = reviewQueue([shadow], new Map());
+  assert.deepEqual(q.slice(0, 2).map((c) => [c.key, c.class]), [['edge|rel-sim-x-sim-a-amends', 'A1-contradicted'], ['edge|rel-sim-y-sim-a-amends', 'A1-gone']]);
+  assert.deepEqual(readFileSync(join(dir, 'instruments.json')), before, 'nothing removed: the removal is a person\'s');
+  /* no answer for the related act: nothing is known, not «held» */
+  const bare = new SnapshotStore({ root: tmp('q4-empty-') });
+  assert.equal(contradictionsOf({ db: corpus.db, store: bare, report: { text_changes: [] }, simulated: true }).not_checked.length, 3);
+  /* the real data/: no machine edge, nothing to read */
+  assert.equal(machineEdges(loadCorpus().db).length, 0);
+  const src2 = readFileSync(join(HERE, 'contradiction.mjs'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  assert.doesNotMatch(src2, /writeFileSync|appendFileSync|unlinkSync|fetch\(|child_process|execFile|dispatchers\.mjs/, 'pure: no write, no request, no git');
+});
+
 /* Track M automation S9 (7 Dec 2026; docs/ROADMAP-v2.md §8, «Track M automation S9: provisions and the pre-rendered
    pages»): the A0 stage reaches rules only. A provision's page is pre-rendered (instruments/<id>/index.html) outside every
    eligible path, so an alert that reaches a provision is held for a person, as one reaching a claim is. Placeholders only. */
