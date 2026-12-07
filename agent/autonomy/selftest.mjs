@@ -866,7 +866,8 @@ test('32 · describeGovernance names the boundaries, not just the grants', () =>
       assert.ok(x.why && x.why.length > 20, 'every boundary states its reason; a list nobody can argue with is a list nobody can check');
     }
     assert.deepEqual(g.automatable_categories, [...AUTOMATABLE_CATEGORIES]);
-    assert.equal(g.automatable_categories.length, 5, 'protocol §20 names five');
+    /* five protocol §20 names, and two the author added on 7 Dec 2026 (docs/ROADMAP-v2.md §8, «Track M automation S8: T3, the categories») */
+    assert.equal(g.automatable_categories.length, 7, 'protocol §20 names five; T3 adds two');
     for (const c of g.automatable_categories) assert.equal(ACTION_CATEGORIES[c].automatable, true);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
