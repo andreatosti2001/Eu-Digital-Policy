@@ -129,6 +129,7 @@ export const MODULE_SURFACE = {
   'json-graph.js': { surface: null, why: 'The dataset explorer\'s model: a record as cards and edges, references resolved by exact id, and the layout. Pure; datasets-page.js renders what it computes.' },
   'network-model.js': { surface: null, why: 'The network page\'s model: the one counting function, the deterministic 3D layout, the projection and the edge geometry. Pure; network-page.js renders what it computes.' },
   'map-model.js': { surface: null, why: 'The dependency map\'s derivations (docs/V2-DATA-DESIGN.md §4.1): today an edge\'s modality, law or proposed, and the words for its kind. Pure; read by interactions.js, instrument-view.js and tools/evidence-audit.mjs. Renders nothing of its own.' },
+  'machine-record.js': { surface: null, why: 'What a reader is told about a record a machine flagged (mode 2, mechanism 7; 7 Dec 2026, Track M automation S9): a notice derived from machine_record alone, with its review deadline. Pure; returns strings that applies.js and instrument-view.js render. Renders nothing of its own.' },
   'regulatory-model.js': { surface: null, why: 'Provision-level application dates and scalar-status contradictions, derived from timeline.json. Pure; renders nothing of its own.' },
   'filters.js': { surface: null, why: 'Shared filter controls. Chrome for a view rather than a view.' },
   'dialog.js': { surface: null, why: 'The dialog primitive. Chrome.' },

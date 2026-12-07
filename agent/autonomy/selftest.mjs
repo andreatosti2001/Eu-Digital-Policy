@@ -1077,3 +1077,50 @@ test('S8 · T4 · mode 2 grants: what they may name, and what they still may not
   /* the module still agrees with itself */
   assert.deepEqual(governanceSelfCheck(), { ok: true, problems: [] });
 });
+
+/* Track M automation S9 (7 Dec 2026; docs/ROADMAP-v2.md §8, «Track M automation S9: where the review ledger lives»): the
+   review ledger of the A0 stage — a person's verdicts — has a directory of its own on the never-automatic list, so no grant
+   may name it and no automatic act can write a verdict or change the module that writes one. */
+test('S9.2 · agent/maintenance/review/ is never-automatic: a grant naming it, or a file in it, is refused by that list', () => {
+  assert.ok(NEVER_AUTOMATIC_PATHS.some(([n]) => n === 'agent/maintenance/review/'), 'the review ledger\'s directory is on the list');
+  for (const p of ['agent/maintenance/review/', 'agent/maintenance/review/reviews.jsonl', 'agent/maintenance/']) {
+    const refusals = validateGrant(goodGrant({ path_allowlist: [p] }), { now: NOW }).filter((r) => r.rule === 'paths');
+    assert.ok(refusals.some((r) => /agent\/maintenance\/review\/, which no grant may name/.test(r.why ?? r.message ?? JSON.stringify(r))), `${p}: refused because it reaches the review ledger`);
+  }
+  assert.deepEqual(governanceSelfCheck(), { ok: true, problems: [] });
+});
+
+/* Track M automation S9 (7 Dec 2026; docs/ROADMAP-v2.md §8, «Track M automation S9: F-3, how grants combine»): a mode-2
+   grant is kept apart. The runner's policy is composed from the other grants only — identical with and without a mode-2
+   grant — and each mode-2 grant is returned whole as `mode2`; a grant mixing the two kinds is refused at write and at read.
+   Every grant here is a fixture in a temporary directory; none is in force anywhere. */
+test('S9.4 · F-3: a mode-2 grant neither empties the runner\'s environments nor joins its categories; a mixed grant is refused', () => {
+  const flags = goodGrant({ categories: ['uncertainty_flag'], path_allowlist: ['data/applicability.json'],
+    field_allowlist: { 'data/applicability.json': ['rules[].requires_verification', 'machine_record'] }, environments: ['production'] });
+  const mixed = goodGrant({ categories: ['uncertainty_flag', 'source_metadata_maintenance'], path_allowlist: ['data/applicability.json', 'data/sources.json'],
+    field_allowlist: { 'data/applicability.json': ['rules[].requires_verification', 'machine_record'], 'data/sources.json': ['url_status'] } });
+  assert.deepEqual(validateGrant(flags, { now: NOW }), []);
+  const mixedRules = validateGrant(mixed, { now: NOW });
+  assert.ok(mixedRules.some((r) => r.rule === 'categories' && /mode 2/.test(r.why)), 'a grant mixing mode-2 and other categories is refused');
+  const alone = tmp();
+  const both = tmp();
+  try {
+    recordGrant(goodGrant(), { dir: alone, now: () => NOW });
+    recordGrant(goodGrant(), { dir: both, now: () => NOW });
+    const m2 = recordGrant(flags, { dir: both, now: () => NOW });
+    assert.throws(() => recordGrant(mixed, { dir: both, now: () => NOW }));
+    /* a mixed grant written straight into the ledger is honoured nowhere */
+    fsAppend(join(both, 'grants.jsonl'), `${JSON.stringify({ ...mixed, grant_id: 'gov-forged-mixed', recorded_at: NOW })}\n`, 'utf8');
+    const a = policyInForce({ dir: alone, now: NOW });
+    const b = policyInForce({ dir: both, now: NOW });
+    assert.deepEqual(b.policy, a.policy, 'the runner\'s policy is the same with a mode-2 grant in the ledger');
+    assert.deepEqual(b.policy.automatic_environments, ['local', 'ci']);
+    assert.ok(!b.policy.enabled_categories.includes('uncertainty_flag'));
+    assert.ok(!b.policy.automatic_path_allowlist.includes('data/applicability.json'));
+    assert.deepEqual(b.active.map((g) => g.grant_id), a.active.map((g) => g.grant_id));
+    assert.deepEqual(b.mode2.map((g) => g.grant_id), [m2.grant_id], 'the mode-2 grant, whole and apart');
+    assert.deepEqual(b.mode2[0].environments, ['production']);
+    assert.deepEqual(a.mode2, []);
+    assert.ok(b.inactive.some((x) => x.grant.grant_id === 'gov-forged-mixed' && x.state === 'invalid'));
+  } finally { rmSync(alone, { recursive: true, force: true }); rmSync(both, { recursive: true, force: true }); }
+});

@@ -115,6 +115,13 @@ stored. The field is added by steps 1–6 above; `accept` is run by a person.
 first machine record (S9 for A0 and A2, S10 for A1) the paragraph is enforced by nothing: the data contract still requires
 `relationships[].last_verified` as a string and `tools/map-audit.mjs` M-09 still refuses a null, by T1's row.)*
 
+*(7 Dec 2026, Track M automation S9: `docs/ROADMAP-v2.md` §8, «Track M automation S9: the data contract for `machine_record`, A0
+and A2». **Expand, then contract.** The reader is built: `tools/machine-record.mjs`, run by `validate.mjs` §5c, checks the field's shape
+wherever it appears — A0 or A2 on a rule or a provision, `requires_verification` true beside it; refused on a claim, an instrument and,
+until S10, a relationship. The contract is **not** accepted: it still refuses the field, so `data/` is byte-identical. The acceptance — 2.1.0
+for A0 and A2, the tool's own classification of an optional field added, not MAJOR (T1's MAJOR is A1's null-dated edge) — and the two
+`$schema_version` lines land in the same commit as the first machine record, in the session that switches A0 on (steps 3 and 5).)*
+
 ## 5 · Where a version is kept, and where one was deliberately not added
 
 | Format | Version | Reader on an unknown version | Status |

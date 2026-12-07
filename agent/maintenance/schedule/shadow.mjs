@@ -5,7 +5,7 @@
    automation S7, S7.3; docs/TRACK-M-AUTOMATION-ARCHITECTURE.md §E.4,
    «Earned by measurement»; the design: docs/MODE-2-DESIGN.md)
 
-     node agent/maintenance/schedule/shadow.mjs --assessment FILE --root STORE [--dir DIR] [--simulated] [--data DIR]
+     node agent/maintenance/schedule/shadow.mjs --assessment FILE --root STORE [--dir DIR] [--simulated] [--data DIR] [--reviews DIR]
 
    DIR is agent/records/shadow/ by default — git-ignored, as every run
    store here is (docs/ROADMAP-v2.md §8, «Track M automation S7: where
@@ -33,7 +33,10 @@
    and nothing else; it makes no request. It decides nothing: a «would
    publish» is a measurement for the author's promotion criteria, and
    no code path reads one to act on it. It never writes last_verified,
-   attestation, or any field a person owns.
+   attestation, or any field a person owns. *(7 Dec 2026, S9.2: it also
+   reads the review ledger, agent/maintenance/review/reviews.jsonl, to
+   attach a person's verdict to an A0 or A2 entry by key; it never
+   writes it.)*
 
    THE NUMBERS ARE THE AUTHOR'S. SHADOW_POLICY below holds the values the
    author decided, each with its §8 row; a value not decided is null, and
@@ -67,7 +70,11 @@ export const A0_KINDS = Object.freeze(['applicability_rule', 'provision', 'claim
 /** What an A0 alert may reach (7 Dec 2026; docs/ROADMAP-v2.md §8, «Track M automation S8: T4, the grants»): data/claims.json
  *  stays never-automatic, so a claim reached is listed as held for a person, and an alert that reaches only claims is not
  *  eligible. */
-export const A0_REACHABLE = Object.freeze(['applicability_rule', 'provision']);
+export const A0_REACHABLE = Object.freeze(['applicability_rule']);
+/* 7 Dec 2026, S9 (§8, «Track M automation S9: provisions and the pre-rendered pages»): rules only. A provision's page,
+   instruments/<id>/index.html, is pre-rendered by tools/seo.mjs outside every eligible path, so an alert that reaches a
+   provision is held for a person, as one reaching a claim is — until S10 answers the regeneration for A1 and A0 alike. */
+const HELD_WHY = 'no grant reaches a claim (T4), and a provision\'s page is pre-rendered outside every eligible path (S9)';
 
 /**
  * The author's numbers. null = not decided. Each decided value names its §8 row.
@@ -182,11 +189,11 @@ function classify({ report, corpus, corrigenda }) {
       const reached = imp ? arr(imp.reaches).filter((n) => A0_KINDS.includes(n.kind)) : [];
       if (c.check === 'confirmed' && reached.length) {
         const pub = reached.filter((n) => A0_REACHABLE.includes(n.kind));
-        const held = reached.filter((n) => !A0_REACHABLE.includes(n.kind)).map((n) => n.node_id);
+        const held = reached.filter((n) => !A0_REACHABLE.includes(n.kind)).map((n) => n.node_id).sort();
         entries.push({ ...base, flags: [...base.flags], key: `A0|${c.change_id}`, class: 'A0', eligible: pub.length > 0, channels: 2, reaches: reached, held_for_person: held,
           why: pub.length
-            ? `A confirmed amendment reaches ${pub.map((n) => `${n.kind} ${n.node_id}`).join(', ')}: an alert that only adds uncertainty.${held.length ? ` Held for a person: ${held.join(', ')} — no grant reaches a claim (T4).` : ''}`
-            : `A confirmed amendment reaches only ${held.join(', ')}: no grant reaches a claim (T4, 7 Dec 2026), so the alert is held for a person.` });
+            ? `A confirmed amendment reaches ${pub.map((n) => `${n.kind} ${n.node_id}`).join(', ')}: an alert that only adds uncertainty.${held.length ? ` Held for a person: ${held.join(', ')} — ${HELD_WHY}.` : ''}`
+            : `A confirmed amendment reaches only ${held.join(', ')}: ${HELD_WHY}, so the alert is held for a person.` });
       }
       continue;
     }
@@ -200,12 +207,14 @@ function classify({ report, corpus, corrigenda }) {
     /* Q-3, decided 7 Dec 2026 (§8, «Track M automation S8: Q-3, A0 from a text alone»): one channel is enough for an
        alert, held to N like every A0; claims are held for a person (T4) */
     const claimIds = t.impact?.located ? arr(t.impact.articles).flatMap((a) => arr(a.claims)) : arr(t.impact?.reached?.claims);
-    const held = [...new Set(claimIds)].sort();
+    /* provisions held too (S9, rules only) */
+    const provIds = t.impact?.located ? arr(t.impact.articles).flatMap((a) => arr(a.provisions)) : arr(t.impact?.reached?.provisions);
+    const held = [...new Set([...claimIds, ...provIds])].sort();
     const pub = [...new Set(reach)].filter((id) => !held.includes(id));
     entries.push({ change_id: null, rel: null, celex: t.celex, subject: null, check: null, flags: ['A0-text'], key: `A0|text|${t.celex}|${t.snapshot_id}`, class: 'A0', eligible: pub.length > 0, channels: 1, reaches: [...new Set(reach)].sort().map((id) => ({ node_id: id })), held_for_person: held,
       why: pub.length
-        ? `A text that moved (${t.comparison}) reaches ${pub.length} rule(s) or provision(s): one channel, the text itself — enough for an alert (Q-3, 7 Dec 2026), held to N like every A0 (A0-text).${held.length ? ` Held for a person: ${held.join(', ')} — no grant reaches a claim (T4).` : ''}`
-        : `A text that moved (${t.comparison}) reaches only claim(s) ${held.join(', ')}: no grant reaches a claim (T4, 7 Dec 2026), so the alert is held for a person (A0-text).` });
+        ? `A text that moved (${t.comparison}) reaches ${pub.length} rule(s): one channel, the text itself — enough for an alert (Q-3, 7 Dec 2026), held to N like every A0 (A0-text).${held.length ? ` Held for a person: ${held.join(', ')} — ${HELD_WHY}.` : ''}`
+        : `A text that moved (${t.comparison}) reaches only claim(s) or provision(s) ${held.join(', ')}: ${HELD_WHY}, so the alert is held for a person (A0-text).` });
   }
   return entries.sort((a, b) => a.key.localeCompare(b.key));
 }
@@ -214,7 +223,7 @@ function classify({ report, corpus, corrigenda }) {
  * One shadow run. Pure: reads the report, the corpus and the store; returns the run.
  * @param {{report:object, store:SnapshotStore, corpus:object, previous:object|null, policy?:object, simulated?:boolean}} a
  */
-export function shadowRun({ report, store, corpus, previous = null, policy = SHADOW_POLICY, simulated = false, assessment_sha256 = null }) {
+export function shadowRun({ report, store, corpus, previous = null, policy = SHADOW_POLICY, simulated = false, assessment_sha256 = null, reviews = null }) {
   const corrigenda = corrigendaAnswers(store, { simulated });
   const entries = classify({ report, corpus, corrigenda });
   const anomalies = anomaliesOf(report);
@@ -224,7 +233,9 @@ export function shadowRun({ report, store, corpus, previous = null, policy = SHA
     const p = prev.get(e.key);
     e.new = !p;
     e.streak = p && p.class === e.class && p.eligible === e.eligible ? (p.streak ?? 1) + 1 : 1;
-    e.person = null; /* no preview pull request exists to compare with (S7.4) */
+    /* A1: no preview pull request exists to compare with (S7.4). A0, A2: a person's verdict from the review ledger,
+       by key (S9.2, 7 Dec 2026; agent/maintenance/review/review.mjs) — `reviews` is its honoured verdicts by key. */
+    e.person = STAGE_OF[e.class] === 'A0' ? personOf(reviews?.get(e.key)) : null;
   }
   const newCount = entries.filter((e) => e.new).length;
   if (policy.halt_new !== null && newCount > policy.halt_new) anomalies.push({ kind: 'too_many_new', celex: null, why: `${newCount} new detection(s) in one run, above the author's ${policy.halt_new}.` });
@@ -278,9 +289,17 @@ export function shadowRun({ report, store, corpus, previous = null, policy = SHA
       coverage_gaps: arr(report.coverage_gaps).length,
     },
     stability,
-    person_comparison: { available: false, why: '`propose` is off and builds no pull request; no preview pull request exists, so no person has decided a case this run could be compared with (S7.4).' },
+    person_comparison: {
+      available: entries.some((e) => e.person !== null),
+      why: `A1: \`propose\` is off and builds no pull request; no preview pull request exists, so no person has decided an A1 case (S7.4). A0, A2: ${entries.filter((e) => e.person !== null).length} case(s) carry a person's verdict from the review ledger (S9.2)${reviews ? '' : ' — no review ledger was read for this run'}.`,
+    },
     entries,
   };
+}
+
+/** A review ledger line as a shadow entry carries it (agent/maintenance/review/review.mjs), or null. */
+export function personOf(review) {
+  return review ? { outcome: review.outcome, decided_by: review.decided_by, read_at: review.read_at, review_id: review.review_id } : null;
 }
 
 /* ---------------------------------------------------------- the ledger */
@@ -333,16 +352,19 @@ export function recordShadow({ dir, run }) {
  * (`simulated: false`): a scripted case is never a real case. A case is one key that would have
  * published in some run; it is «compared» only when a person's verdict is attached to it, which no
  * code here can do (docs/MODE-2-DESIGN.md §7) — so `met` is false while `compared` is 0, whatever
- * else holds. A report, read by nothing that acts.
+ * else holds. A report, read by nothing that acts. *(7 Dec 2026, S9.2: for the A0 stage, `reviews` —
+ * the review ledger's honoured verdicts by key, agent/maintenance/review/review.mjs — is joined here,
+ * so a verdict a person wrote after the run counts. A1 is still compared with nothing.)*
  */
-export function promotionOf(runs, criteria = PROMOTION_CRITERIA) {
+export function promotionOf(runs, criteria = PROMOTION_CRITERIA, reviews = null) {
   const real = arr(runs).filter((r) => r.simulated === false);
   const out = {};
   for (const stage of Object.keys(criteria)) {
     const c = criteria[stage];
     const seen = new Map();
     for (const r of real) for (const e of arr(r.entries)) if (STAGE_OF[e.class] === stage && e.would_publish === true) seen.set(e.key, e);
-    const cases = [...seen.values()];
+    /* a verdict written after the run counts: the review ledger is joined here, by key (S9.2); A1's comparison is S10's */
+    const cases = [...seen.values()].map((e) => (reviews && stage === 'A0' && reviews.has(e.key) ? { ...e, person: personOf(reviews.get(e.key)) } : e));
     const compared = cases.filter((e) => e.person !== null && e.person !== undefined);
     const refused = compared.filter((e) => e.person?.outcome === 'refused');
     const unmet = [];
@@ -388,25 +410,31 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const root = val('--root');
   const dir = val('--dir') ?? DEFAULT_SHADOW_DIR;
   if (!file || !root) {
-    process.stderr.write('usage: node agent/maintenance/schedule/shadow.mjs --assessment FILE --root STORE [--dir DIR] [--simulated] [--data DIR]\n');
+    process.stderr.write('usage: node agent/maintenance/schedule/shadow.mjs --assessment FILE --root STORE [--dir DIR] [--simulated] [--data DIR] [--reviews DIR]\n');
     process.exit(2);
   }
-  try {
+  /* not awaited at the top level: the review ledger's module imports this one, and a top-level await on it would wait for
+     this module to finish evaluating — a deadlock (S9.2) */
+  (async () => { try {
     const bytes = readFileSync(file);
     const report = JSON.parse(bytes.toString('utf8'));
     const simulated = argv.includes('--simulated') || report.simulated === true;
     const corpus = loadCorpus({ dir: val('--data') ?? join(REPO_ROOT, 'data') });
     const ledger = readLedger(dir);
     if (!ledger.ok) throw new Error(`the shadow ledger does not verify: ${ledger.errors.join('; ')}`);
-    const run = shadowRun({ report, store: new SnapshotStore({ root }), corpus, previous: ledger.runs.at(-1) ?? null, simulated, assessment_sha256: sha256(bytes) });
+    /* the review ledger (S9.2): imported at run time, since it imports this module */
+    const { readReviews, REVIEW_DIR } = await import('../review/review.mjs');
+    const rev = readReviews(val('--reviews') ?? REVIEW_DIR);
+    if (!rev.ok) throw new Error(`the review ledger does not verify: ${rev.errors.join('; ')}`);
+    const run = shadowRun({ report, store: new SnapshotStore({ root }), corpus, previous: ledger.runs.at(-1) ?? null, simulated, assessment_sha256: sha256(bytes), reviews: rev.byKey });
     const { appended, run: rec, why } = recordShadow({ dir, run });
     process.stdout.write(shadowSummary(rec));
     process.stdout.write(appended ? `\nappended to ${join(dir, LEDGER_FILE)}\n` : `\nnot appended: ${why}\n`);
-    for (const [stage, p] of Object.entries(promotionOf(readLedger(dir).runs))) {
+    for (const [stage, p] of Object.entries(promotionOf(readLedger(dir).runs, PROMOTION_CRITERIA, rev.byKey))) {
       process.stdout.write(`promotion ${stage}: ${p.met ? 'criteria met — still a person\'s decision (S9/S10)' : `not met — ${p.unmet.join('; ')}`}\n`);
     }
   } catch (err) {
     process.stderr.write(`shadow: failed — ${err.message}\n`);
     process.exit(1);
-  }
+  } })();
 }

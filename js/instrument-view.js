@@ -41,6 +41,11 @@ import { sourceList, gradeChip, freshness } from './evidence-view.js';
 import { interactionsFor } from './interactions.js';
 import { kindText } from './map-model.js';
 import { instrumentHref, knownAs, displayName, legalTextSource } from './routes.js';
+import { machineNotice } from './machine-record.js';
+
+/* mechanism 7 (7 Dec 2026, docs/ROADMAP-v2.md §8, «Track M automation S9: the page label, mechanism 7 (T7)»): a provision a
+   machine flagged says so; TODAY is null on a pre-rendered page, which then states the deadline only */
+const mnOf = (p) => machineNotice(p, { kind: 'provision', today: TODAY });
 
 const esc = (s) => String(s == null ? '' : s)
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -438,7 +443,8 @@ function provisionsSection(inst) {
         (anchors.has(p.id) ? ' <span class="badge" data-st="verified">load-bearing</span>' : '') + '</th>' +
       '<td data-label="Heading"><b>' + esc(p.heading || '') + '</b>' +
         (p.summary ? '<span class="p-sum">' + esc(p.summary) + '</span>' : '') +
-        (p.requires_verification
+        (mnOf(p) ? '<span class="badge badge-long" data-st="unresolved" data-machine="1" title="' + esc(mnOf(p).badgeTitle) + '">' + esc(mnOf(p).badge) + '</span>' : '') +
+        (p.requires_verification && !mnOf(p)
           ? '<span class="badge badge-long" data-st="unresolved">article number not confirmed against the consolidated text</span>'
           : '') + '</td>' +
       '<td data-label="' + binds + '">' + (on || '<span class="none">not recorded</span>') + '</td>' +
