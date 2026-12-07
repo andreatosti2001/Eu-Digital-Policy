@@ -258,10 +258,10 @@ function plantedTree(text) {
 }
 const failing = (r) => r.checks.filter((c) => !c.ok).map((c) => c.id);
 
-test('the real workflow: it does not publish, pages.yml stays the only publisher, and every check M0–M12 holds', () => {
+test('the real workflow: it does not publish, pages.yml stays the only publisher, and every check M0–M13 holds', () => {
   const r = auditMaintenanceWorkflow();
   assert.deepEqual(failing(r), [], JSON.stringify(r.checks.filter((c) => !c.ok)));
-  assert.equal(r.checks.length, 13);
+  assert.equal(r.checks.length, 14); /* M13 added by S9b, 7 Dec 2026 */
   const release = auditWorkflows({ root: REPO });
   assert.equal(release.ok, true, 'the release reader still passes every publisher check');
   assert.deepEqual(release.workflows.filter((w) => w.publishes).map((w) => w.path), ['.github/workflows/pages.yml']);
@@ -273,9 +273,10 @@ test('each check fails on a planted variant of the workflow', () => {
     'M1-does-not-publish': REAL_WF.replace('      - name: Download the snapshot store\n        uses: actions/download-artifact@v8', '      - uses: actions/deploy-pages@v5\n      - name: Download the snapshot store\n        uses: actions/download-artifact@v8'),
     'M2-dispatch-only': REAL_WF.replace('on:\n  workflow_dispatch:', "on:\n  schedule:\n    - cron: '41 4 * * 3'\n  workflow_dispatch:"),
     'M3-read-only-default': REAL_WF.replace('permissions:\n  contents: read\n\nconcurrency', 'permissions:\n  contents: write\n\nconcurrency'),
-    'M5-only-record-writes': REAL_WF.replace("    permissions:\n      contents: read\n    env:\n      PROPOSE_SWITCH", "    permissions:\n      contents: write\n    env:\n      PROPOSE_SWITCH"),
+    'M5-writers': REAL_WF.replace("    permissions:\n      contents: read\n    env:\n      PROPOSE_SWITCH", "    permissions:\n      contents: write\n    env:\n      PROPOSE_SWITCH"),
     'M6-record-disabled': REAL_WF.replace('    if: false\n', '    if: vars.EVIDENCE == \'on\'\n'),
-    'M7-push-evidence-only': REAL_WF.replace('HEAD:refs/heads/evidence/cellar', 'HEAD:refs/heads/main'),
+    'M7-push-own-branch': REAL_WF.replace('HEAD:refs/heads/evidence/cellar', 'HEAD:refs/heads/main'),
+    'M13-shadow-live-only': REAL_WF.replace("      - name: Push to shadow/ledger, and nowhere else\n        if: env.MAINT_MODE == 'live'\n", '      - name: Push to shadow/ledger, and nowhere else\n'),
     'M8-propose-owner-switch': REAL_WF.replace("      - name: Build each preview in a temporary clone, and bundle it\n        if: steps.switch.outputs.on == 'true'\n", '      - name: Build each preview in a temporary clone, and bundle it\n'),
     'M9-no-secret-no-key': REAL_WF.replace('PUSH_TOKEN: ${{ github.token }}', 'PUSH_TOKEN: ${{ secrets.REVIEWER_ED25519 }}'),
     'M10-no-persisted-credential': REAL_WF.replace('persist-credentials: false', 'persist-credentials: true'),
@@ -288,12 +289,28 @@ test('each check fails on a planted variant of the workflow', () => {
   }
   /* and some second variants: a forced push, the token in another job, the fork guard removed, a fifth job */
   const forced = REAL_WF.replace('push "https://github.com/${GITHUB_REPOSITORY}" HEAD:refs/heads/evidence/cellar', 'push --force "https://github.com/${GITHUB_REPOSITORY}" HEAD:refs/heads/evidence/cellar');
-  assert.ok(failing(plantedTree(forced)).includes('M7-push-evidence-only'));
+  assert.ok(failing(plantedTree(forced)).includes('M7-push-own-branch'));
   const token = REAL_WF.replace('      - name: Detect, check, plan (composed, not applied), monitor\n        run: |', '      - name: Detect, check, plan (composed, not applied), monitor\n        env:\n          T: ${{ github.token }}\n        run: |');
   assert.ok(failing(plantedTree(token)).includes('M9-no-secret-no-key'));
   const unguarded = REAL_WF.replace("    if: github.event_name != 'schedule' || github.repository == 'andreatosti2001/Eu-Digital-Policy'\n", '');
   assert.ok(failing(plantedTree(unguarded)).includes('M11-fork-guard-concurrency'));
-  assert.ok(failing(plantedTree(`${REAL_WF}\n  extra:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo hi\n`)).includes('M4-four-jobs'));
+  assert.ok(failing(plantedTree(`${REAL_WF}\n  extra:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo hi\n`)).includes('M4-five-jobs'));
+  /* S9b (7 Dec 2026; §8, «Track M automation S9b: the shadow step …»): the shadow job's write, push, token and order */
+  const SH_HEAD = '    name: Shadow of mode 2 (records, publishes nothing)\n    needs: [acquire, assess]\n    runs-on: ubuntu-latest\n    timeout-minutes: 15\n    permissions:\n      contents: write\n';
+  const shadowWrites = (perm) => REAL_WF.replace(SH_HEAD, `${SH_HEAD}      ${perm}\n`);
+  assert.notEqual(shadowWrites('actions: write'), REAL_WF, 'the shadow job\'s permissions anchor moved');
+  assert.ok(failing(plantedTree(shadowWrites('actions: write'))).includes('M5-writers'), 'shadow holds contents only');
+  const shadowToEvidence = REAL_WF.replace('HEAD:refs/heads/shadow/ledger', 'HEAD:refs/heads/evidence/cellar');
+  assert.ok(failing(plantedTree(shadowToEvidence)).includes('M7-push-own-branch'), 'shadow pushes to its own branch, not record\'s');
+  const shadowTokenTwice = REAL_WF.replace("      - name: Commit the ledger line and guard it (no push)\n        if: env.MAINT_MODE == 'live'\n        run:", "      - name: Commit the ledger line and guard it (no push)\n        if: env.MAINT_MODE == 'live'\n        env:\n          T: ${{ github.token }}\n        run:");
+  assert.ok(failing(plantedTree(shadowTokenTwice)).includes('M9-no-secret-no-key'), 'the token once, in the push step');
+  const commitAnyMode = REAL_WF.replace("      - name: Commit the ledger line and guard it (no push)\n        if: env.MAINT_MODE == 'live'\n", '      - name: Commit the ledger line and guard it (no push)\n');
+  assert.ok(failing(plantedTree(commitAnyMode)).includes('M13-shadow-live-only'), 'a mock run commits nothing');
+  const unguardedPush = REAL_WF.replace("      - name: Commit the ledger line and guard it (no push)\n        if: env.MAINT_MODE == 'live'\n        run: node agent/maintenance/schedule/shadow-branch.mjs --repo \"$RUNNER_TEMP/ledger\"\n\n", '');
+  assert.notEqual(unguardedPush, REAL_WF, 'the guard step\'s anchor moved');
+  assert.ok(failing(plantedTree(unguardedPush)).includes('M13-shadow-live-only'), 'no push without the guard before it');
+  const beforeAssess = REAL_WF.replace('    name: Shadow of mode 2 (records, publishes nothing)\n    needs: [acquire, assess]', '    name: Shadow of mode 2 (records, publishes nothing)\n    needs: [acquire]');
+  assert.ok(failing(plantedTree(beforeAssess)).includes('M13-shadow-live-only'), 'shadow runs after assess');
   assert.deepEqual(auditMaintenance('name: broken\n').map((c) => [c.id, c.ok]), [['M0-readable', false]], 'an unreadable file fails closed');
 });
 

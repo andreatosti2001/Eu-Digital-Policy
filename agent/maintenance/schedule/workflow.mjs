@@ -15,23 +15,32 @@
      M2  triggers: workflow_dispatch only — no schedule while SA-0 is
          not adopted
      M3  workflow-level permissions read-only
-     M4  exactly four jobs: acquire, assess, record, propose
-     M5  only `record` holds a write permission, and only contents
+     M4  exactly five jobs: acquire, assess, shadow, record, propose
+         (S9b, 7 Dec 2026: `shadow` added — docs/ROADMAP-v2.md §8,
+         «Track M automation S9b: the shadow step …»)
+     M5  only `record` and `shadow` hold a write permission, each only
+         contents
      M6  `record` is disabled in code (`if: false`) while the reuse
          points are undecided
-     M7  the only push is record's, to refs/heads/evidence/cellar,
-         never forced; nothing names main as a push target; no `gh`
-         command opens or merges anything
+     M7  the only pushes are record's, to refs/heads/evidence/cellar,
+         and shadow's, to refs/heads/shadow/ledger — each job its own
+         branch, never forced; nothing names main as a push target; no
+         `gh` command opens or merges anything
      M8  `propose` depends on the owner's variable, holds no write
          permission, and its work is conditioned on the switch
      M9  no step reads a secret or a key: no `secrets.`, no Ed25519
-         or private-key path; `github.token` only in record's push
+         or private-key path; `github.token` only in record's and
+         shadow's push, once each
      M10 every checkout keeps no credential (persist-credentials: false)
      M11 the fork guard on `acquire`; one concurrency group, never
          cancelled
      M12 the only network job's command is the snapshot store's
          acquire, whose live host is fixed in code to
          publications.europa.eu
+     M13 the shadow job (S9b): after assess; shadow.mjs before
+         shadow-branch.mjs's guard before the push; the commit and the
+         push each conditioned on `env.MAINT_MODE == 'live'`, so a mock
+         run commits nothing
 
    Each check fails closed: a file it cannot read fails M0.
 
@@ -49,9 +58,13 @@ import { LIVE_OPTIONS } from '../../cellar/acquire.mjs';
 import { REPO_ROOT } from '../../implement/baseline.mjs';
 import { PROPOSE_VARIABLE } from './propose.mjs';
 import { EVIDENCE_BRANCH } from './evidence-guard.mjs';
+import { SHADOW_BRANCH } from './shadow-branch.mjs';
 
 export const MAINTENANCE_WORKFLOW = '.github/workflows/regulatory-maintenance.yml';
-export const JOBS = Object.freeze(['acquire', 'assess', 'record', 'propose']);
+/* S9b (7 Dec 2026; docs/ROADMAP-v2.md §8, «Track M automation S9b: the shadow step …»): `shadow` added. */
+export const JOBS = Object.freeze(['acquire', 'assess', 'shadow', 'record', 'propose']);
+/** The jobs that may write, and the one branch each may push to. */
+export const WRITERS = Object.freeze({ record: EVIDENCE_BRANCH, shadow: SHADOW_BRANCH });
 export const EXPECTED_HOST = 'publications.europa.eu';
 
 const check = (id, ok, why) => ({ id, ok: Boolean(ok), why });
@@ -77,11 +90,11 @@ export function auditMaintenance(text, { publishers = null } = {}) {
   out.push(check('M3-read-only-default', wf.permissions && top.every(([, v]) => v === 'read'), wf.permissions ? `workflow-level: ${top.map(([k, v]) => `${k}: ${v}`).join(', ')}` : 'no workflow-level permissions block'));
 
   const ids = Object.keys(jobs);
-  out.push(check('M4-four-jobs', ids.length === JOBS.length && JOBS.every((j) => ids.includes(j)), `jobs: ${ids.join(', ')}`));
+  out.push(check('M4-five-jobs', ids.length === JOBS.length && JOBS.every((j) => ids.includes(j)), `jobs: ${ids.join(', ')}`));
 
   const writers = Object.values(jobs).filter((j) => Object.values(j.permissions).some((v) => /write/.test(v)));
-  const recordPerms = jobs.record?.permissions ?? {};
-  out.push(check('M5-only-record-writes', writers.length === 1 && writers[0].id === 'record' && Object.entries(recordPerms).every(([k, v]) => k === 'contents' || v !== 'write'),
+  const writersOk = writers.every((j) => j.id in WRITERS && Object.entries(j.permissions).every(([k, v]) => k === 'contents' || v !== 'write'));
+  out.push(check('M5-writers', writersOk && writers.length <= Object.keys(WRITERS).length,
     `write held by: ${writers.map((j) => `${j.id} (${Object.entries(j.permissions).filter(([, v]) => /write/.test(v)).map(([k]) => k).join(', ')})`).join(', ') || 'none'}`));
 
   const recordIf = (jobs.record?.ifs ?? []).filter((i) => i.where === 'job').map((i) => i.expr.trim());
@@ -89,10 +102,11 @@ export function auditMaintenance(text, { publishers = null } = {}) {
 
   /* A push may sit on a continued line (`git -C … \` then `push …`): a step is a push when it runs git and a `push` word. */
   const pushes = steps.filter((s) => /\bgit\b/.test(s.run) && /(?:^|\s)push(?:\s|$)/m.test(s.run));
-  const pushOk = pushes.every((s) => s.job === 'record' && new RegExp(`HEAD:refs/heads/${EVIDENCE_BRANCH.replace('/', '\\/')}\\s*$`, 'm').test(s.run) && !/--force|\s-f\b|\+HEAD|\+refs/.test(s.run));
+  const pushOk = pushes.every((s) => s.job in WRITERS && new RegExp(`HEAD:refs/heads/${WRITERS[s.job].replace('/', '\\/')}\\s*$`, 'm').test(s.run) && !/--force|\s-f\b|\+HEAD|\+refs/.test(s.run))
+    && Object.keys(WRITERS).every((j) => pushes.filter((s) => s.job === j).length <= 1);
   const mainTarget = /push[^\n]*\b(?:main|master)\b/.test(allRuns) || /refs\/heads\/main/.test(allRuns);
   const gh = /\bgh\s+(?:pr|api|release|workflow)\b/.test(allRuns);
-  out.push(check('M7-push-evidence-only', pushOk && !mainTarget && !gh, `${pushes.length} push step(s): ${pushes.map((s) => s.job).join(', ') || 'none'}${mainTarget ? ' · main named as a target' : ''}${gh ? ' · a gh command' : ''}`));
+  out.push(check('M7-push-own-branch', pushOk && !mainTarget && !gh, `${pushes.length} push step(s): ${pushes.map((s) => s.job).join(', ') || 'none'}${mainTarget ? ' · main named as a target' : ''}${gh ? ' · a gh command' : ''}`));
 
   const p = jobs.propose;
   const pText = p?.text ?? '';
@@ -104,9 +118,10 @@ export function auditMaintenance(text, { publishers = null } = {}) {
 
   const keyHits = KEY_PATTERNS.filter((re) => re.test(text.split('\n').filter((l) => !/^\s*#/.test(l)).join('\n')));
   const tokenLines = text.split('\n').filter((l) => !/^\s*#/.test(l) && /github\.token/.test(l)).length;
-  const tokenInRecordOnly = Object.values(jobs).every((j) => j.id === 'record' || !/github\.token/.test(j.text));
-  out.push(check('M9-no-secret-no-key', keyHits.length === 0 && tokenInRecordOnly && tokenLines <= 1,
-    `${keyHits.length ? `matches ${keyHits.join(', ')}` : 'no secret or key named'}; github.token in: ${tokenInRecordOnly ? (tokenLines ? 'record only' : 'nothing') : 'a job other than record'}`));
+  const tokenJobs = Object.values(jobs).filter((j) => /github\.token/.test(j.text)).map((j) => j.id);
+  const tokenInWritersOnly = tokenJobs.every((id) => id in WRITERS) && tokenJobs.every((id) => (jobs[id].text.match(/github\.token/g) ?? []).length === 1);
+  out.push(check('M9-no-secret-no-key', keyHits.length === 0 && tokenInWritersOnly && tokenLines <= Object.keys(WRITERS).length,
+    `${keyHits.length ? `matches ${keyHits.join(', ')}` : 'no secret or key named'}; github.token in: ${tokenJobs.join(', ') || 'nothing'}${tokenInWritersOnly ? '' : ' — a job that may not push, or twice in one job'}`));
 
   const checkouts = steps.filter((s) => /^actions\/checkout@/.test(s.uses ?? ''));
   const credOk = Object.values(jobs).every((j) => {
@@ -124,6 +139,19 @@ export function auditMaintenance(text, { publishers = null } = {}) {
   const networkElsewhere = steps.filter((s) => s.job !== 'acquire' && /\b(?:curl|wget)\b|cli\.mjs acquire|agent\/cellar\/cli\.mjs/.test(s.run));
   out.push(check('M12-one-host', acq && CELLAR_HOST === EXPECTED_HOST && LIVE_OPTIONS.allowed_hosts.length === 1 && LIVE_OPTIONS.allowed_hosts[0] === EXPECTED_HOST && networkElsewhere.length === 0,
     `acquire runs the store's acquire: ${Boolean(acq)}; its live hosts: ${LIVE_OPTIONS.allowed_hosts.join(', ')}; a retrieval in another job: ${networkElsewhere.map((s) => s.job).join(', ') || 'none'}`));
+
+  /* M13 (S9b, 7 Dec 2026): the shadow job's order and its live-only write */
+  const sh = jobs.shadow;
+  const live = (st) => /^env\.MAINT_MODE\s*==\s*'live'$/.test((st?.ifExpr ?? '').trim());
+  const at = (re) => (sh ? sh.steps.findIndex((st) => re.test(st.run ?? '')) : -1);
+  const iRun = at(/agent\/maintenance\/schedule\/shadow\.mjs\b/);
+  const iCommit = at(/agent\/maintenance\/schedule\/shadow-branch\.mjs\b/);
+  const iPush = sh ? sh.steps.findIndex((st) => /\bgit\b/.test(st.run ?? '') && /(?:^|\s)push(?:\s|$)/m.test(st.run ?? '')) : -1;
+  const afterAssess = Boolean(sh?.needs?.includes('assess'));
+  const ordered = iRun >= 0 && iCommit > iRun && iPush > iCommit;
+  const liveOnly = ordered && live(sh.steps[iCommit]) && live(sh.steps[iPush]);
+  out.push(check('M13-shadow-live-only', sh && afterAssess && ordered && liveOnly,
+    sh ? `after assess: ${afterAssess}; shadow.mjs → guard → push in that order: ${ordered}; commit and push on live only: ${liveOnly}` : 'no shadow job'));
   return out;
 }
 
