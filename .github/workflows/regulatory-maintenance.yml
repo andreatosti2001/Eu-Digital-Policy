@@ -1,5 +1,5 @@
 # ============================================================
-# Regulatory maintenance — acquire, assess, (record), (propose)
+# Regulatory maintenance — acquire, assess, shadow, (record), (propose)
 #
 # OPERATING MODE:  OBSERVE BY DEFAULT. NOTHING REACHES main.
 #
@@ -10,9 +10,12 @@
 # .github/» (docs/ROADMAP-v2.md §8, 6 Dec 2026).
 #
 # WHAT IS SWITCHED OFF, AND WHAT WOULD SWITCH IT ON
-#   · no schedule: SA-0 is NOT adopted (§8, «Track M automation S5:
-#     SA-0»). The weekly schedule is a proposal in the document, not a
-#     trigger here. Only a person starts this workflow.
+#   · one weekly schedule, Wednesdays 04:41 UTC, and nothing more
+#     (§8, «Track M automation S9b: the schedule, only the schedule»,
+#     7 Dec 2026): a scheduled run is `live`, so acquire, assess and
+#     shadow run; record stays off and propose stays the owner's. SA-0's
+#     text is NOT adopted — no evidence branch, no monitoring document,
+#     no preview pull request. A person may still dispatch it.
 #   · `record` is DISABLED IN CODE (`if: false`): the five reuse points
 #     of docs/SNAPSHOT-STORE.md §8 are undecided (§8, «Track M
 #     automation S5: the five reuse points …»). Enabling it is a commit
@@ -29,10 +32,18 @@
 # it holds contents:read and no credential in .git/config. Its host is
 # fixed in the code it runs (agent/cellar/acquire.mjs LIVE_OPTIONS:
 # publications.europa.eu, a redirect off it refused). `assess` makes no
-# request. `record`, the only job that could write, writes only
-# evidence/cellar, after agent/maintenance/schedule/evidence-guard.mjs.
+# request. Two jobs could write, each one branch of its own: `record`
+# writes only evidence/cellar, after
+# agent/maintenance/schedule/evidence-guard.mjs; `shadow` writes only
+# shadow/ledger, after agent/maintenance/schedule/shadow-branch.mjs.
 # No job holds a reviewer's Ed25519 key, so no job can produce a human
 # decision; no job reads a secret.
+#
+#   · `shadow` (Track M automation S9b) records what mode 2 WOULD have
+#     published and publishes nothing: on `live` runs only it appends one
+#     metadata line to the branch shadow/ledger, behind its guard
+#     (agent/maintenance/schedule/shadow-branch.mjs). No grant exists;
+#     no class is switched on.
 #
 # This workflow does not publish: .github/workflows/pages.yml is the
 # only publisher (`node agent/release/cli.mjs workflows`).
@@ -41,6 +52,8 @@
 name: Regulatory maintenance
 
 on:
+  schedule:
+    - cron: '41 4 * * 3'
   workflow_dispatch:
     inputs:
       mode:
@@ -60,7 +73,9 @@ env:
   # Attacker-controllable on a public repository. Bound to env vars and
   # read as "$VAR" in run: blocks — never interpolated into a shell
   # command where a crafted value would be executed.
-  MAINT_MODE: ${{ inputs.mode || 'mock' }}
+  # A scheduled run has no inputs and is live (§8, «Track M automation
+  # S9b: the schedule, only the schedule»); a dispatch keeps its input.
+  MAINT_MODE: ${{ github.event_name == 'schedule' && 'live' || inputs.mode || 'mock' }}
 
 jobs:
   # ----------------------------------------------------------
@@ -74,8 +89,8 @@ jobs:
       contents: read
 
     # A fork running this on a schedule would poll the Publications
-    # Office on the author's behalf. There is no schedule today (SA-0 is
-    # not adopted); the guard is here so that adding one cannot forget it.
+    # Office on the author's behalf. The schedule exists since S9b
+    # (7 Dec 2026); this guard keeps it to this repository.
     if: github.event_name != 'schedule' || github.repository == 'andreatosti2001/Eu-Digital-Policy'
 
     outputs:
@@ -162,7 +177,12 @@ jobs:
           name: regulatory-store
           path: ${{ runner.temp }}/store
           if-no-files-found: warn
-          retention-days: 90
+          # 1 day, the minimum GitHub allows: a live store holds the texts of
+          # the watched acts, and the reuse points 1, 2, 3 and 5 are undecided
+          # (docs/ROADMAP-v2.md §8, «Track M automation S9b: the shadow step
+          # … and the store artifact»). assess, shadow and propose read it
+          # within the same run.
+          retention-days: 1
 
       - name: Store the contract records
         if: always()
@@ -258,7 +278,100 @@ jobs:
           retention-days: 90
 
   # ----------------------------------------------------------
-  # 3. RECORD — DISABLED IN CODE until a §8 row decides the five
+  # 3. SHADOW — what mode 2 would have published; nothing published.
+  #    Its ledger's home is the branch shadow/ledger, pushed on live
+  #    runs only (docs/ROADMAP-v2.md §8, «Track M automation S9b: the
+  #    shadow ledger's durable home» and «… the shadow step …»). The
+  #    ledger holds metadata only: no stored text, no SPARQL answer.
+  # ----------------------------------------------------------
+  shadow:
+    name: Shadow of mode 2 (records, publishes nothing)
+    needs: [acquire, assess]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+
+      - name: Download the snapshot store
+        uses: actions/download-artifact@v8
+        with:
+          name: regulatory-store
+          path: ${{ runner.temp }}/store
+
+      - name: Download the assessment
+        uses: actions/download-artifact@v8
+        with:
+          name: regulatory-assessment
+          path: ${{ runner.temp }}/assessment
+
+      # Live: the ledger's branch, read without a credential (or started
+      # empty). Mock: a temporary directory that is never committed.
+      - name: Check out the shadow ledger, outside the working tree
+        run: |
+          LEDGER="$RUNNER_TEMP/ledger"
+          if [ "$MAINT_MODE" = "live" ]; then
+            if ! git clone -q --single-branch --branch shadow/ledger "https://github.com/${GITHUB_REPOSITORY}" "$LEDGER" 2>/dev/null; then
+              git init -q -b shadow/ledger "$LEDGER"
+              echo "::notice title=No shadow ledger yet::shadow/ledger does not exist: this run starts it."
+            fi
+          else
+            mkdir -p "$LEDGER"
+          fi
+
+      - name: Shadow — classify, compare with the last run, append one line
+        run: |
+          SIM=""
+          if [ "$MAINT_MODE" != "live" ]; then SIM="--simulated"; fi
+          node agent/maintenance/schedule/shadow.mjs --assessment "$RUNNER_TEMP/assessment/assessment.json" --root "$RUNNER_TEMP/store" --dir "$RUNNER_TEMP/ledger" $SIM | tee "$RUNNER_TEMP/shadow-out.md"
+          cat "$RUNNER_TEMP/shadow-out.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Commit the ledger line and guard it (no push)
+        if: env.MAINT_MODE == 'live'
+        run: node agent/maintenance/schedule/shadow-branch.mjs --repo "$RUNNER_TEMP/ledger"
+
+      - name: Push to shadow/ledger, and nowhere else
+        if: env.MAINT_MODE == 'live'
+        env:
+          PUSH_TOKEN: ${{ github.token }}
+        run: |
+          AUTH="$(printf 'x-access-token:%s' "$PUSH_TOKEN" | base64 -w0)"
+          git -C "$RUNNER_TEMP/ledger" -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $AUTH" \
+            push "https://github.com/${GITHUB_REPOSITORY}" HEAD:refs/heads/shadow/ledger
+
+      - name: Enforce the write boundary
+        run: |
+          if [ -n "$(git status --porcelain)" ]; then
+            echo "::error title=Write boundary::The shadow run changed the tracked tree."
+            git status --porcelain
+            exit 1
+          fi
+          echo "the tracked tree is unchanged"
+
+      - name: Store the shadow run
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: regulatory-shadow
+          path: |
+            ${{ runner.temp }}/ledger/shadow.json
+            ${{ runner.temp }}/ledger/shadow.md
+            ${{ runner.temp }}/ledger/shadow-ledger.jsonl
+          if-no-files-found: warn
+          retention-days: 90
+
+  # ----------------------------------------------------------
+  # 4. RECORD — DISABLED IN CODE until a §8 row decides the five
   #    reuse points of docs/SNAPSHOT-STORE.md §8. evidence/cellar only.
   # ----------------------------------------------------------
   record:
@@ -318,7 +431,7 @@ jobs:
             push "https://github.com/${GITHUB_REPOSITORY}" HEAD:refs/heads/evidence/cellar
 
   # ----------------------------------------------------------
-  # 4. PROPOSE — off unless the owner sets the variable; dry when on
+  # 5. PROPOSE — off unless the owner sets the variable; dry when on
   # ----------------------------------------------------------
   propose:
     name: Propose, dry (off unless the owner switches it on)

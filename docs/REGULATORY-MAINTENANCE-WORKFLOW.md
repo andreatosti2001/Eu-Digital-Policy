@@ -7,7 +7,9 @@ the Track M automation session S5» and the four S5 rows after it). It puts S1�
 `docs/MAINTENANCE-ENGINE.md`, `docs/MAINTENANCE-PIPELINE.md`) in a GitHub Actions workflow of four jobs, as the architecture's §C.6
 describes, **and switches off everything in it that would write anywhere**: there is no schedule, the job that would push is disabled in
 the code, and the job that would propose is off unless the owner sets a variable — and dry even then. The code is the authority; this
-document points to it and records what was measured.
+document points to it and records what was measured. *(7 Dec 2026, Track M automation S9b: a fifth job, `shadow`, writes one metadata
+line to the branch `shadow/ledger` on `live` runs, and one weekly schedule exists, read as `live` — §3 below, `docs/MODE-2-DESIGN.md` §13.
+`record` is still disabled and `propose` still off.)*
 
 **It has never run on GitHub.** Everything below was measured in this session's container, on the scripted world of `.invalid` hosts and
 on temporary repositories. The YAML is read by this repository's own reader (`agent/release/workflows.mjs`), not by GitHub's parser.
@@ -48,8 +50,9 @@ does not publish**: `node agent/release/cli.mjs workflows` still finds `pages.ym
 
 | Part | State | What switches it on — and nothing else does |
 |---|---|---|
-| a schedule | **absent**: SA-0 is not adopted (§8, «Track M automation S5: SA-0») | a §8 row adopting SA-0 (`docs/MAINTENANCE-PIPELINE.md` §6), then a commit adding the trigger. The schedule proposed, **not activated**: `cron: '41 4 * * 3'` — Wednesdays 04:41 UTC, off the hour, not Monday (the Scout's) |
+| a schedule | *(7 Dec 2026, S9b: **present** — `cron: '41 4 * * 3'`, a scheduled run read as `live`; only the schedule, SA-0's text not adopted, §8 «Track M automation S9b: the schedule, only the schedule»; checked by M2.)* Was: **absent**: SA-0 is not adopted (§8, «Track M automation S5: SA-0») | a §8 row adopting SA-0 (`docs/MAINTENANCE-PIPELINE.md` §6), then a commit adding the trigger. The schedule proposed, **not activated**: `cron: '41 4 * * 3'` — Wednesdays 04:41 UTC, off the hour, not Monday (the Scout's) |
 | `record` | **disabled in the code**: the five reuse points of `docs/SNAPSHOT-STORE.md` §8 are undecided (§8, «Track M automation S5: the five reuse points …») | a §8 row deciding them, then a commit that replaces `if: false` and cites that row. **No repository variable enables it**, by design: the condition is a decision about the licence, which is red tier |
+| `shadow` (S9b) | **on, publishes nothing**: computes what mode 2 would have published; on `live` runs appends one metadata line to `shadow/ledger` after `shadow-branch.mjs`'s guard, and pushes there only (§8, «Track M automation S9b: the shadow step …»; M13) | — it is on; removing it is a §8 row |
 | `propose` | **off**: the variable is not set (§8, «Track M automation S5: the workflow file under `.github/`») | the owner setting `REGULATORY_MAINTENANCE_PROPOSE` to `on`, recorded in §8 (architecture §C.7). Even then it is **dry** |
 | pushing `maintenance/*`, opening a preview pull request | **not built** | a later session, after S6's first real run, and a §8 row: the job would then need `contents: write` and `pull-requests: write`, which `workflow.mjs` M5 and M8 refuse today |
 
@@ -111,6 +114,9 @@ declaring `Proposal:` and no `Approval:`, refused by C7 («no Approval trailer»
   `on` turns `propose` on, dry; it is the owner's, recorded in §8.
 - **A ruleset on `evidence/cellar`** forbidding force-push and deletion (architecture §D). Needed **before** `record` is enabled; the guard
   checks what a run writes, and only a ruleset stops anyone else rewriting the branch.
+- **A ruleset on `shadow/ledger`** forbidding force-push and deletion (7 Dec 2026, S9b): the guard checks what a run appends, and only a
+  ruleset stops anyone else rewriting the branch. Whether the repository's Actions settings let the `shadow` job's declared
+  `contents: write` push is not measured from the tree.
 - Whether the workflow is enabled at all, and that Actions may run it, are the repository's settings (`docs/DEPLOYMENT.md` §3a).
 
 ## 8 · The suite

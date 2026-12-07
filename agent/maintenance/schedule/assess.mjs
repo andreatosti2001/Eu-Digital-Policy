@@ -107,7 +107,11 @@ export async function assess({ tracer, records, store, dataDir = join(REPO_ROOT,
     impacts: impacts.map((a) => ({ change_id: a.change_id, assessment_id: a.assessment_id, reaches: reachesOf(a) })),
     composed: plan.composed.map((c) => ({ change_id: c.change.change_id, edge_id: c.edge.id, proposal_id: edgeProposalId(c), from: c.from, to: c.to, kind: c.kind, at: c.loc.unit, applied: false })),
     refused: plan.refused.map(({ change_id, code, why }) => ({ change_id, code, why })),
-    text_changes: plan.text_changes,
+    /* Track M automation S9b (7 Dec 2026; docs/ROADMAP-v2.md §8, «Track M automation S9b: F-S9b-1»): the planner keeps
+       no impact and no snapshot, so the shadow mode — which reads both to tell an A0 from a text (Q-3) — saw none on a real
+       run. Each planned text change is paired with the detector's own, in the order the planner keeps, and carries the
+       snapshot it was seen in and the ids of what it reaches — record ids of data/, never a byte of the stored text. */
+    text_changes: plan.text_changes.map((t, i) => withReach(t, detection.text_changes[i])),
     no_detection: detection.no_detection,
     retrieval_gaps: detection.retrieval_gaps,
     comparisons_failed: detection.refused,
@@ -121,6 +125,18 @@ export async function assess({ tracer, records, store, dataDir = join(REPO_ROOT,
     })),
   };
   return { report, plan, detection, checks, planner };
+}
+
+/** A planned text change with the detector's snapshot and reach (F-S9b-1). The pairing is by position, and checked: a
+ *  planned change whose detection names another act is refused rather than given another act's reach. */
+function withReach(t, d) {
+  if (!d || d.celex !== t.celex || d.comparison !== t.comparison) throw new Error(`assess: the planned text change of ${t.celex} does not pair with the detector's (${d?.celex ?? 'none'}): refused rather than misattributed`);
+  const ids = (x) => [...new Set((Array.isArray(x) ? x : []).map((v) => (typeof v === 'string' ? v : v?.id)).filter(Boolean))].sort();
+  const imp = d.impact ?? null;
+  const impact = imp ? (imp.located
+    ? { located: true, articles: (imp.articles ?? []).map((a) => ({ key: a.key, change: a.change, unit: a.unit, rules: ids(a.rules), claims: ids(a.claims), provisions: ids(a.provisions) })) }
+    : { located: false, reached: { rules: ids(imp.reached?.rules), claims: ids(imp.reached?.claims), provisions: ids(imp.reached?.provisions) } }) : null;
+  return { ...t, snapshot_id: d.snapshot_id ?? null, impact };
 }
 
 /** Every record an ImpactAssessment reaches, factual and editorial, once each: { node_id, kind, dataset }. */

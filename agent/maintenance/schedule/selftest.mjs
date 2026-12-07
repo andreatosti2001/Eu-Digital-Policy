@@ -258,10 +258,10 @@ function plantedTree(text) {
 }
 const failing = (r) => r.checks.filter((c) => !c.ok).map((c) => c.id);
 
-test('the real workflow: it does not publish, pages.yml stays the only publisher, and every check M0–M12 holds', () => {
+test('the real workflow: it does not publish, pages.yml stays the only publisher, and every check M0–M13 holds', () => {
   const r = auditMaintenanceWorkflow();
   assert.deepEqual(failing(r), [], JSON.stringify(r.checks.filter((c) => !c.ok)));
-  assert.equal(r.checks.length, 13);
+  assert.equal(r.checks.length, 14); /* M13 added by S9b, 7 Dec 2026 */
   const release = auditWorkflows({ root: REPO });
   assert.equal(release.ok, true, 'the release reader still passes every publisher check');
   assert.deepEqual(release.workflows.filter((w) => w.publishes).map((w) => w.path), ['.github/workflows/pages.yml']);
@@ -271,11 +271,12 @@ test('the real workflow: it does not publish, pages.yml stays the only publisher
 test('each check fails on a planted variant of the workflow', () => {
   const variants = {
     'M1-does-not-publish': REAL_WF.replace('      - name: Download the snapshot store\n        uses: actions/download-artifact@v8', '      - uses: actions/deploy-pages@v5\n      - name: Download the snapshot store\n        uses: actions/download-artifact@v8'),
-    'M2-dispatch-only': REAL_WF.replace('on:\n  workflow_dispatch:', "on:\n  schedule:\n    - cron: '41 4 * * 3'\n  workflow_dispatch:"),
+    'M2-dispatch-and-one-schedule': REAL_WF.replace("    - cron: '41 4 * * 3'", "    - cron: '0 * * * *'"),
     'M3-read-only-default': REAL_WF.replace('permissions:\n  contents: read\n\nconcurrency', 'permissions:\n  contents: write\n\nconcurrency'),
-    'M5-only-record-writes': REAL_WF.replace("    permissions:\n      contents: read\n    env:\n      PROPOSE_SWITCH", "    permissions:\n      contents: write\n    env:\n      PROPOSE_SWITCH"),
+    'M5-writers': REAL_WF.replace("    permissions:\n      contents: read\n    env:\n      PROPOSE_SWITCH", "    permissions:\n      contents: write\n    env:\n      PROPOSE_SWITCH"),
     'M6-record-disabled': REAL_WF.replace('    if: false\n', '    if: vars.EVIDENCE == \'on\'\n'),
-    'M7-push-evidence-only': REAL_WF.replace('HEAD:refs/heads/evidence/cellar', 'HEAD:refs/heads/main'),
+    'M7-push-own-branch': REAL_WF.replace('HEAD:refs/heads/evidence/cellar', 'HEAD:refs/heads/main'),
+    'M13-shadow-live-only': REAL_WF.replace("      - name: Push to shadow/ledger, and nowhere else\n        if: env.MAINT_MODE == 'live'\n", '      - name: Push to shadow/ledger, and nowhere else\n'),
     'M8-propose-owner-switch': REAL_WF.replace("      - name: Build each preview in a temporary clone, and bundle it\n        if: steps.switch.outputs.on == 'true'\n", '      - name: Build each preview in a temporary clone, and bundle it\n'),
     'M9-no-secret-no-key': REAL_WF.replace('PUSH_TOKEN: ${{ github.token }}', 'PUSH_TOKEN: ${{ secrets.REVIEWER_ED25519 }}'),
     'M10-no-persisted-credential': REAL_WF.replace('persist-credentials: false', 'persist-credentials: true'),
@@ -288,12 +289,34 @@ test('each check fails on a planted variant of the workflow', () => {
   }
   /* and some second variants: a forced push, the token in another job, the fork guard removed, a fifth job */
   const forced = REAL_WF.replace('push "https://github.com/${GITHUB_REPOSITORY}" HEAD:refs/heads/evidence/cellar', 'push --force "https://github.com/${GITHUB_REPOSITORY}" HEAD:refs/heads/evidence/cellar');
-  assert.ok(failing(plantedTree(forced)).includes('M7-push-evidence-only'));
+  assert.ok(failing(plantedTree(forced)).includes('M7-push-own-branch'));
   const token = REAL_WF.replace('      - name: Detect, check, plan (composed, not applied), monitor\n        run: |', '      - name: Detect, check, plan (composed, not applied), monitor\n        env:\n          T: ${{ github.token }}\n        run: |');
   assert.ok(failing(plantedTree(token)).includes('M9-no-secret-no-key'));
   const unguarded = REAL_WF.replace("    if: github.event_name != 'schedule' || github.repository == 'andreatosti2001/Eu-Digital-Policy'\n", '');
   assert.ok(failing(plantedTree(unguarded)).includes('M11-fork-guard-concurrency'));
-  assert.ok(failing(plantedTree(`${REAL_WF}\n  extra:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo hi\n`)).includes('M4-four-jobs'));
+  assert.ok(failing(plantedTree(`${REAL_WF}\n  extra:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo hi\n`)).includes('M4-five-jobs'));
+  /* S9b (7 Dec 2026; §8, «Track M automation S9b: the schedule, only the schedule»): one schedule, the author's, read as live */
+  const M2 = 'M2-dispatch-and-one-schedule';
+  assert.ok(failing(plantedTree(REAL_WF.replace("    - cron: '41 4 * * 3'", "    - cron: '41 4 * * 3'\n    - cron: '41 16 * * 3'"))).includes(M2), 'a second schedule');
+  assert.ok(failing(plantedTree(REAL_WF.replace("  schedule:\n    - cron: '41 4 * * 3'\n", ''))).includes(M2), 'the schedule removed without a row');
+  assert.ok(failing(plantedTree(REAL_WF.replace('on:\n  schedule:', 'on:\n  push:\n    branches: [main]\n  schedule:'))).includes(M2), 'another trigger');
+  assert.ok(failing(plantedTree(REAL_WF.replace("github.event_name == 'schedule' && 'live' || inputs.mode || 'mock'", "inputs.mode || 'mock'"))).includes(M2), 'a scheduled run that would be mock');
+  /* S9b (7 Dec 2026; §8, «Track M automation S9b: the shadow step …»): the shadow job's write, push, token and order */
+  const SH_HEAD = '    name: Shadow of mode 2 (records, publishes nothing)\n    needs: [acquire, assess]\n    runs-on: ubuntu-latest\n    timeout-minutes: 15\n    permissions:\n      contents: write\n';
+  const shadowWrites = (perm) => REAL_WF.replace(SH_HEAD, `${SH_HEAD}      ${perm}\n`);
+  assert.notEqual(shadowWrites('actions: write'), REAL_WF, 'the shadow job\'s permissions anchor moved');
+  assert.ok(failing(plantedTree(shadowWrites('actions: write'))).includes('M5-writers'), 'shadow holds contents only');
+  const shadowToEvidence = REAL_WF.replace('HEAD:refs/heads/shadow/ledger', 'HEAD:refs/heads/evidence/cellar');
+  assert.ok(failing(plantedTree(shadowToEvidence)).includes('M7-push-own-branch'), 'shadow pushes to its own branch, not record\'s');
+  const shadowTokenTwice = REAL_WF.replace("      - name: Commit the ledger line and guard it (no push)\n        if: env.MAINT_MODE == 'live'\n        run:", "      - name: Commit the ledger line and guard it (no push)\n        if: env.MAINT_MODE == 'live'\n        env:\n          T: ${{ github.token }}\n        run:");
+  assert.ok(failing(plantedTree(shadowTokenTwice)).includes('M9-no-secret-no-key'), 'the token once, in the push step');
+  const commitAnyMode = REAL_WF.replace("      - name: Commit the ledger line and guard it (no push)\n        if: env.MAINT_MODE == 'live'\n", '      - name: Commit the ledger line and guard it (no push)\n');
+  assert.ok(failing(plantedTree(commitAnyMode)).includes('M13-shadow-live-only'), 'a mock run commits nothing');
+  const unguardedPush = REAL_WF.replace("      - name: Commit the ledger line and guard it (no push)\n        if: env.MAINT_MODE == 'live'\n        run: node agent/maintenance/schedule/shadow-branch.mjs --repo \"$RUNNER_TEMP/ledger\"\n\n", '');
+  assert.notEqual(unguardedPush, REAL_WF, 'the guard step\'s anchor moved');
+  assert.ok(failing(plantedTree(unguardedPush)).includes('M13-shadow-live-only'), 'no push without the guard before it');
+  const beforeAssess = REAL_WF.replace('    name: Shadow of mode 2 (records, publishes nothing)\n    needs: [acquire, assess]', '    name: Shadow of mode 2 (records, publishes nothing)\n    needs: [acquire]');
+  assert.ok(failing(plantedTree(beforeAssess)).includes('M13-shadow-live-only'), 'shadow runs after assess');
   assert.deepEqual(auditMaintenance('name: broken\n').map((c) => [c.id, c.ok]), [['M0-readable', false]], 'an unreadable file fails closed');
 });
 
@@ -1118,6 +1141,109 @@ test('S9.3 · A0 reaches rules only: a provision is held for a person, by a rela
   assert.equal(tp.eligible, false); assert.deepEqual(tp.held_for_person, ['prv-fixture']); assert.match(tp.why, /pre-rendered/);
   const [tm] = run([], text([{ rules: ['rule-fixture'], claims: ['clm-fixture'], provisions: ['prv-fixture'] }]));
   assert.equal(tm.eligible, true); assert.deepEqual(tm.held_for_person, ['clm-fixture', 'prv-fixture']);
+});
+
+/* Track M automation S9b (7 Dec 2026; docs/ROADMAP-v2.md §8, «Track M automation S9b: what a real shadow run needs, and the
+   order», F-S9b-1): the tests above hand the shadow a text change built by hand, with its impact. The real path is assess →
+   shadow, and assess used to hand over the planner's text_changes, which carry no impact and no snapshot_id — so an A0 from
+   a text (Q-3) never appeared in a real run. Driven here end to end: an act acquired twice, its Article 2 changed between
+   the two, a rule citing «Art. 2». Placeholders only; no stored text reaches the assessment. */
+test('S9b.1 · F-S9b-1: a text that moved reaches the shadow through the real assess, with its reach and its snapshot — an A0-text entry, and no stored text in the assessment', async () => {
+  const dataDir = shadowData();
+  const app = JSON.parse(readFileSync(join(dataDir, 'applicability.json'), 'utf8'));
+  app.rules = [{ id: 'sim-rule-a-art-2', sources: [{ source_id: 'src-sim-a', locator: 'Art. 2' }], last_verified: '0000-12-31' }];
+  writeFileSync(join(dataDir, 'applicability.json'), JSON.stringify(app, null, 2));
+  const MOVED = 'Placeholder sentence that moved between the two acquisitions. Not a legal text.';
+  const store = new SnapshotStore({ root: tmp('shadow-text-') });
+  const once = async (articles, seed) => {
+    const w = scriptedWorld();
+    w.set(S_A, { xhtml: eliDoc({ articles }) });
+    await acquire({ tracer: newTracer(seed), transport: new HttpTransport(MOCK_LIMITS, { request: w.responder }), records: new MemoryRecordStore({ allowSimulated: true }), store, options: MOCK_OPTIONS, db: scenarioDb([S_A]), all: true, mode: 'mock' });
+  };
+  await once([para(1), para(2)], 11);
+  await once([para(1), MOVED], 12);
+  const { report } = await assess({ tracer: newTracer(113), records: new MemoryRecordStore({ allowSimulated: true }), store, dataDir, asOf: '0000-12-31', simulated: true });
+
+  const [t] = report.text_changes;
+  assert.equal(report.text_changes.length, 1, 'the detector saw the text move');
+  assert.equal(t.celex, S_A);
+  assert.equal(typeof t.snapshot_id, 'string', 'the snapshot the change was seen in is carried'); assert.ok(t.snapshot_id.length > 0);
+  assert.equal(t.impact?.located, true);
+  assert.deepEqual(t.impact.articles.map((a) => [a.key, a.rules]), [['art_2', ['sim-rule-a-art-2']]]);
+  assert.ok(!JSON.stringify(report).includes('moved between the two acquisitions'), 'no byte of a stored text in the assessment');
+
+  const run = shadowRun({ report, store, corpus: loadCorpus({ dir: dataDir }), policy: UNDECIDED_POLICY, simulated: true });
+  const a0 = run.entries.filter((e) => e.class === 'A0');
+  assert.equal(a0.length, 1);
+  assert.deepEqual(a0[0].flags, ['A0-text']);
+  assert.equal(a0[0].key, `A0|text|${S_A}|${t.snapshot_id}`);
+  assert.equal(a0[0].eligible, true);
+  assert.deepEqual(a0[0].reaches.map((r) => r.node_id), ['sim-rule-a-art-2']);
+  assert.equal(a0[0].would_publish, null, 'eligible, and N undecided in this fixture: NOT DETERMINED');
+  assert.ok(!JSON.stringify(run).includes('moved between the two acquisitions'), 'no byte of a stored text in the shadow run');
+});
+
+/* Track M automation S9b (7 Dec 2026; docs/ROADMAP-v2.md §8, «Track M automation S9b: the shadow ledger's durable home»):
+   the branch shadow/ledger holds shadow-ledger.jsonl and nothing else, append-only, chained, real runs only. The runs here
+   are the scenario's, relabelled `simulated: false` ONLY to drive the branch's guard on temporary repositories — a fixture,
+   never a real case (promotionOf is not asked about them). */
+test('S9b.3 · the shadow ledger\'s branch: one file, appended, chained, real runs only — the guard refuses everything else, and nothing is pushed', async () => {
+  const { commitShadowLedger, guardShadowLedger, SHADOW_BRANCH } = await import('./shadow-branch.mjs');
+  assert.equal(SHADOW_BRANCH, 'shadow/ledger');
+  const dataDir = shadowData();
+  const { store, report } = await shadowWorld(tmp('shadow-branch-store-'), dataDir);
+  const corpus = loadCorpus({ dir: dataDir });
+  const realRun = (assessment_sha256, prevDir, rep = report) => shadowRun({ report: { ...rep, simulated: false }, store, corpus, previous: readLedger(prevDir).runs.at(-1) ?? null, simulated: false, assessment_sha256 });
+  const fresh = () => { const r = tmp('shadow-branch-repo-'); git(r, ['init', '-q', '-b', SHADOW_BRANCH]); return r; };
+
+  /* the first commit, then an appended run; shadow.json and shadow.md stay untracked */
+  const repo = fresh();
+  recordShadow({ dir: repo, run: realRun('a1', repo) });
+  const first = await commitShadowLedger({ repo, env: GIT_ENV });
+  assert.equal(first.committed, true); assert.equal(first.base, null); assert.equal(first.guard.ok, true, JSON.stringify(first.guard.refused)); assert.equal(first.guard.appended, 1);
+  assert.deepEqual(git(repo, ['ls-files']).split('\n'), [LEDGER_FILE], 'only the ledger is committed');
+  recordShadow({ dir: repo, run: realRun('a2', repo) });
+  const second = await commitShadowLedger({ repo, env: GIT_ENV });
+  assert.equal(second.guard.ok, true, JSON.stringify(second.guard.refused)); assert.equal(second.base, first.head); assert.equal(second.guard.appended, 1);
+  assert.equal(readLedger(repo).runs.at(-1).stability.previous, true, 'the second run compared with the first, read from the branch');
+  /* the same assessment again: not appended, nothing committed */
+  recordShadow({ dir: repo, run: realRun('a2', repo) });
+  assert.equal((await commitShadowLedger({ repo, env: GIT_ENV })).committed, false);
+
+  /* each refusal, on a commit made by hand over the second head */
+  const refusedBy = async (mutate) => {
+    const r = tmp('shadow-branch-bad-');
+    git(r, ['clone', '-q', '--branch', SHADOW_BRANCH, repo, '.']);
+    const base = git(r, ['rev-parse', 'HEAD']);
+    mutate(r);
+    git(r, ['add', '-A']); git(r, ['commit', '-q', '--allow-empty', '-m', 'planted']);
+    const g = await guardShadowLedger({ repo: r, base, head: git(r, ['rev-parse', 'HEAD']) });
+    assert.equal(g.ok, false, 'refused');
+    return g.refused.map((x) => x.why).join(' | ');
+  };
+  const L = (r) => join(r, LEDGER_FILE);
+  const lines = (r) => readFileSync(L(r), 'utf8').split('\n').filter(Boolean);
+  assert.match(await refusedBy((r) => writeFileSync(join(r, 'shadow.json'), '{}\n')), /allowlist of one/, 'another file');
+  assert.match(await refusedBy((r) => writeFileSync(L(r), `${lines(r).slice(1).join('\n')}\n`)), /not an append/, 'a line removed');
+  assert.match(await refusedBy((r) => { const l = lines(r); l[0] = l[0].replace('"halted":false', '"halted":true'); writeFileSync(L(r), `${l.join('\n')}\n`); }), /not an append/, 'a line rewritten');
+  assert.match(await refusedBy((r) => appendFileSync(L(r), '{"schema":"shadow-run-v1"')), /not whole lines|partial/, 'a partial line');
+  assert.match(await refusedBy((r) => unlinkSync(L(r))), /status D/, 'the ledger deleted');
+  assert.match(await refusedBy((r) => { unlinkSync(L(r)); symlinkSync('/etc/hostname', L(r)); }), /mode 120000|not an append/, 'a link');
+  /* a scripted run appended — chained correctly, and still refused */
+  assert.match(await refusedBy((r) => recordShadow({ dir: r, run: { ...shadowRun({ report, store, corpus, previous: readLedger(r).runs.at(-1), simulated: true, assessment_sha256: 'scripted' }) } })), /not a real run/, 'a simulated run');
+  /* a line appended whose chain does not verify */
+  assert.match(await refusedBy((r) => { const last = JSON.parse(lines(r).at(-1)); appendFileSync(L(r), `${JSON.stringify({ ...last, sequence: 99 })}\n`); }), /chain does not verify/, 'a forged line');
+
+  /* nothing pushed: a remote the checkout could reach holds no ref */
+  const remote = tmp('shadow-branch-remote-');
+  git(remote, ['init', '-q', '--bare']);
+  git(repo, ['remote', 'add', 'origin', remote]);
+  recordShadow({ dir: repo, run: realRun('a3', repo) });
+  assert.equal((await commitShadowLedger({ repo, env: GIT_ENV })).guard.ok, true);
+  assert.equal(git(remote, ['for-each-ref']), '', 'commitShadowLedger never pushes');
+  const src = readFileSync(join(HERE, 'shadow-branch.mjs'), 'utf8');
+  assert.ok(!/['"]push['"]/.test(src), 'the module names no push');
+  assert.ok(!/fetch\(|https?\.request|secrets\.|GITHUB_TOKEN/.test(src), 'no request, no token');
 });
 
 /* ---------------------------------------------------------- the boundaries */

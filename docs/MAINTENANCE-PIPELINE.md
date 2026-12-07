@@ -87,6 +87,10 @@ applied in a clone.
 
 ## 6 · SA-0 · monitoring and acquisition — a draft for the author, not adopted
 
+*Note, 7 Dec 2026 (Track M automation S9b; §8, «Track M automation S9b: the schedule, only the schedule»): **only a weekly live schedule**
+of `.github/workflows/regulatory-maintenance.yml` was adopted — acquire, assess and the shadow mode; the text below is **not** adopted:
+no evidence branch, no regenerated monitoring document, no preview pull request, and none of the texts it names amended.*
+
 **The text proposed.** «The pipeline may, on a schedule: retrieve from the Publications Office the texts and the registered SPARQL
 answers of the CELEX `agent/cellar/watchlist.mjs` derives from `data/`; append them to the evidence branch, outside the working tree and
 never rewritten; regenerate `docs/REGULATORY-MONITOR.md` from that store; and open a **preview** pull request for a confirmed relation,
