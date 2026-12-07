@@ -122,6 +122,16 @@ until S10, a relationship. The contract is **not** accepted: it still refuses th
 for A0 and A2, the tool's own classification of an optional field added, not MAJOR (T1's MAJOR is A1's null-dated edge) — and the two
 `$schema_version` lines land in the same commit as the first machine record, in the session that switches A0 on (steps 3 and 5).)*
 
+*(7 Dec 2026, Track M automation S10: `docs/ROADMAP-v2.md` §8, «Track M automation S10: the contract for an edge with
+`machine_record`». **Expand, then contract, for A1.** `tools/machine-record.mjs` now admits `machine_record` of class A1 on a
+relationship, and only with `last_verified: null` and `requires_verification: true` beside it; `tools/map-audit.mjs` M-09 admits that
+null on such an edge and on no other. The contract is **not** accepted: it still refuses the field and the null, so `data/` is
+byte-identical. The acceptance — MAJOR, `instruments` 2.0.0 → 3.0.0, since a reader written for a string `last_verified` would receive
+null — and the `$schema_version` line land in the commit of the first A1 record. **Measured, not changed:** the paragraph above says
+`machine_record` stays once a person adds `last_verified`; the reader, like S9's `requires_verification` rule for A0 and A2, refuses a
+dated edge that still carries it. Which of the two a person's reading leaves is F-S9-1's question (a person's signal under a machine
+record), left open by the S10 prompt.)*
+
 ## 5 · Where a version is kept, and where one was deliberately not added
 
 | Format | Version | Reader on an unknown version | Status |
