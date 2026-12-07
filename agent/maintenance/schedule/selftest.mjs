@@ -271,7 +271,7 @@ test('the real workflow: it does not publish, pages.yml stays the only publisher
 test('each check fails on a planted variant of the workflow', () => {
   const variants = {
     'M1-does-not-publish': REAL_WF.replace('      - name: Download the snapshot store\n        uses: actions/download-artifact@v8', '      - uses: actions/deploy-pages@v5\n      - name: Download the snapshot store\n        uses: actions/download-artifact@v8'),
-    'M2-dispatch-only': REAL_WF.replace('on:\n  workflow_dispatch:', "on:\n  schedule:\n    - cron: '41 4 * * 3'\n  workflow_dispatch:"),
+    'M2-dispatch-and-one-schedule': REAL_WF.replace("    - cron: '41 4 * * 3'", "    - cron: '0 * * * *'"),
     'M3-read-only-default': REAL_WF.replace('permissions:\n  contents: read\n\nconcurrency', 'permissions:\n  contents: write\n\nconcurrency'),
     'M5-writers': REAL_WF.replace("    permissions:\n      contents: read\n    env:\n      PROPOSE_SWITCH", "    permissions:\n      contents: write\n    env:\n      PROPOSE_SWITCH"),
     'M6-record-disabled': REAL_WF.replace('    if: false\n', '    if: vars.EVIDENCE == \'on\'\n'),
@@ -295,6 +295,12 @@ test('each check fails on a planted variant of the workflow', () => {
   const unguarded = REAL_WF.replace("    if: github.event_name != 'schedule' || github.repository == 'andreatosti2001/Eu-Digital-Policy'\n", '');
   assert.ok(failing(plantedTree(unguarded)).includes('M11-fork-guard-concurrency'));
   assert.ok(failing(plantedTree(`${REAL_WF}\n  extra:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo hi\n`)).includes('M4-five-jobs'));
+  /* S9b (7 Dec 2026; §8, «Track M automation S9b: the schedule, only the schedule»): one schedule, the author's, read as live */
+  const M2 = 'M2-dispatch-and-one-schedule';
+  assert.ok(failing(plantedTree(REAL_WF.replace("    - cron: '41 4 * * 3'", "    - cron: '41 4 * * 3'\n    - cron: '41 16 * * 3'"))).includes(M2), 'a second schedule');
+  assert.ok(failing(plantedTree(REAL_WF.replace("  schedule:\n    - cron: '41 4 * * 3'\n", ''))).includes(M2), 'the schedule removed without a row');
+  assert.ok(failing(plantedTree(REAL_WF.replace('on:\n  schedule:', 'on:\n  push:\n    branches: [main]\n  schedule:'))).includes(M2), 'another trigger');
+  assert.ok(failing(plantedTree(REAL_WF.replace("github.event_name == 'schedule' && 'live' || inputs.mode || 'mock'", "inputs.mode || 'mock'"))).includes(M2), 'a scheduled run that would be mock');
   /* S9b (7 Dec 2026; §8, «Track M automation S9b: the shadow step …»): the shadow job's write, push, token and order */
   const SH_HEAD = '    name: Shadow of mode 2 (records, publishes nothing)\n    needs: [acquire, assess]\n    runs-on: ubuntu-latest\n    timeout-minutes: 15\n    permissions:\n      contents: write\n';
   const shadowWrites = (perm) => REAL_WF.replace(SH_HEAD, `${SH_HEAD}      ${perm}\n`);

@@ -12,8 +12,10 @@
    is (docs/ROADMAP-v2.md §8, the S5 rows):
 
      M1  it does not publish, and pages.yml is still the only publisher
-     M2  triggers: workflow_dispatch only — no schedule while SA-0 is
-         not adopted
+     M2  triggers: workflow_dispatch, and exactly one schedule,
+         `41 4 * * 3`, read as live (S9b, 7 Dec 2026: §8, «Track M
+         automation S9b: the schedule, only the schedule» — SA-0's text
+         not adopted)
      M3  workflow-level permissions read-only
      M4  exactly five jobs: acquire, assess, shadow, record, propose
          (S9b, 7 Dec 2026: `shadow` added — docs/ROADMAP-v2.md §8,
@@ -66,6 +68,8 @@ export const JOBS = Object.freeze(['acquire', 'assess', 'shadow', 'record', 'pro
 /** The jobs that may write, and the one branch each may push to. */
 export const WRITERS = Object.freeze({ record: EVIDENCE_BRANCH, shadow: SHADOW_BRANCH });
 export const EXPECTED_HOST = 'publications.europa.eu';
+/** The one schedule the author adopted (§8, «Track M automation S9b: the schedule, only the schedule»). */
+export const SCHEDULE_CRON = '41 4 * * 3';
 
 const check = (id, ok, why) => ({ id, ok: Boolean(ok), why });
 const KEY_PATTERNS = [/secrets\./, /ed25519/i, /private[-_ ]?key/i, /\.pem\b/, /decisions\/[^\s]*key/i, /BEGIN [A-Z ]*PRIVATE/];
@@ -84,7 +88,11 @@ export function auditMaintenance(text, { publishers = null } = {}) {
   if (publishers) out.push(check('M1-does-not-publish', !publishers.includes(MAINTENANCE_WORKFLOW) && publishers.length === 1 && publishers[0] === PUBLISHING_WORKFLOW, `publishers: ${publishers.join(', ') || 'none'}`));
 
   const trig = Object.keys(wf.triggers);
-  out.push(check('M2-dispatch-only', trig.length === 1 && trig[0] === 'workflow_dispatch', `triggers: ${trig.join(', ')} (SA-0 is not adopted: no schedule)`));
+  const crons = [...String(wf.triggers.schedule?.raw ?? '').matchAll(/cron:\s*'([^']*)'/g)].map((m) => m[1]);
+  const scheduleLines = String(wf.triggers.schedule?.raw ?? '').split('\n').filter((l) => l.trim()).length;
+  const liveOnSchedule = /^\s*MAINT_MODE:\s*\$\{\{\s*github\.event_name\s*==\s*'schedule'\s*&&\s*'live'\s*\|\|\s*inputs\.mode\s*\|\|\s*'mock'\s*\}\}\s*$/m.test(text);
+  const trigOk = trig.length === 2 && trig.includes('workflow_dispatch') && trig.includes('schedule') && crons.length === 1 && crons[0] === SCHEDULE_CRON && scheduleLines === 1 && liveOnSchedule;
+  out.push(check('M2-dispatch-and-one-schedule', trigOk, `triggers: ${trig.join(', ')}; schedule: ${crons.join(' · ') || 'none'} (the author's: ${SCHEDULE_CRON}); a scheduled run is live: ${liveOnSchedule}`));
 
   const top = Object.entries(wf.permissions ?? {});
   out.push(check('M3-read-only-default', wf.permissions && top.every(([, v]) => v === 'read'), wf.permissions ? `workflow-level: ${top.map(([k, v]) => `${k}: ${v}`).join(', ')}` : 'no workflow-level permissions block'));

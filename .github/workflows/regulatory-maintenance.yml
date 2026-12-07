@@ -10,9 +10,12 @@
 # .github/» (docs/ROADMAP-v2.md §8, 6 Dec 2026).
 #
 # WHAT IS SWITCHED OFF, AND WHAT WOULD SWITCH IT ON
-#   · no schedule: SA-0 is NOT adopted (§8, «Track M automation S5:
-#     SA-0»). The weekly schedule is a proposal in the document, not a
-#     trigger here. Only a person starts this workflow.
+#   · one weekly schedule, Wednesdays 04:41 UTC, and nothing more
+#     (§8, «Track M automation S9b: the schedule, only the schedule»,
+#     7 Dec 2026): a scheduled run is `live`, so acquire, assess and
+#     shadow run; record stays off and propose stays the owner's. SA-0's
+#     text is NOT adopted — no evidence branch, no monitoring document,
+#     no preview pull request. A person may still dispatch it.
 #   · `record` is DISABLED IN CODE (`if: false`): the five reuse points
 #     of docs/SNAPSHOT-STORE.md §8 are undecided (§8, «Track M
 #     automation S5: the five reuse points …»). Enabling it is a commit
@@ -49,6 +52,8 @@
 name: Regulatory maintenance
 
 on:
+  schedule:
+    - cron: '41 4 * * 3'
   workflow_dispatch:
     inputs:
       mode:
@@ -68,7 +73,9 @@ env:
   # Attacker-controllable on a public repository. Bound to env vars and
   # read as "$VAR" in run: blocks — never interpolated into a shell
   # command where a crafted value would be executed.
-  MAINT_MODE: ${{ inputs.mode || 'mock' }}
+  # A scheduled run has no inputs and is live (§8, «Track M automation
+  # S9b: the schedule, only the schedule»); a dispatch keeps its input.
+  MAINT_MODE: ${{ github.event_name == 'schedule' && 'live' || inputs.mode || 'mock' }}
 
 jobs:
   # ----------------------------------------------------------
@@ -82,8 +89,8 @@ jobs:
       contents: read
 
     # A fork running this on a schedule would poll the Publications
-    # Office on the author's behalf. There is no schedule today (SA-0 is
-    # not adopted); the guard is here so that adding one cannot forget it.
+    # Office on the author's behalf. The schedule exists since S9b
+    # (7 Dec 2026); this guard keeps it to this repository.
     if: github.event_name != 'schedule' || github.repository == 'andreatosti2001/Eu-Digital-Policy'
 
     outputs:
