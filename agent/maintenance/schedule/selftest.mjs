@@ -1242,6 +1242,46 @@ test('S10.2 · the A1 join: a decision by proposal_id, a refusal in either ledge
   assert.equal(promotionOf([recorded], PROMOTION_CRITERIA, null, both).A1.compared, 0, 'a scripted run is never a real case, whatever was decided');
 });
 
+/* Track M automation S10 (7 Dec 2026; §8, «Track M automation S10: M-2, built as measured»): the relating act of an A1
+   candidate, retrieved on demand. Placeholders only, on .invalid hosts. */
+test('S10.3 · M-2: the relating act of this run\'s A1 candidate is retrieved on demand — manifestation only — so the naming check can confirm it; a failed one leaves it held and halts nothing', async () => {
+  const { relatingActsOf } = await import('../../cellar/acquire.mjs');
+  const S_W = '30000R0196';
+  const dataDir = shadowData();
+  const root = tmp('m2-store-');
+  const store = new SnapshotStore({ root });
+  const w = scriptedWorld();
+  w.set(S_A, { xhtml: eliDoc({ articles: [para(1), para(2)] }) });
+  w.set(S_X, { xhtml: eliDoc({ articles: [para(1), S_NAMES_A] }) });
+  w.fail(S_W, 404);
+  w.rows(S_A, 'relations', ['rel,celex,date', `amends,${S_X},`, `repeals,${S_W},`, `corrects,${S_AC1},`, ''].join('\r\n'));
+  /* the watchlist holds A alone: X and W are not acts data/ cites */
+  const out = await acquire({ tracer: newTracer(1), transport: new HttpTransport(MOCK_LIMITS, { request: w.responder }), records: new MemoryRecordStore({ allowSimulated: true }), store, options: MOCK_OPTIONS, db: scenarioDb([S_A]), all: true, mode: 'mock' });
+  assert.deepEqual(out.relating.sort(), [S_W, S_X].sort(), 'the two relating acts of amends/repeals rows; a corrigendum is not a relating act');
+  const sentFor = (c) => w.sent.filter((x) => x.url.includes(encodeURIComponent(c)) || x.url.includes(`"${c}"`) || x.url.includes(`/celex/${c}`));
+  assert.ok(out.snapshots.some((x) => x.kind === 'manifestation' && x.celex === S_X), 'X\'s text is in the store');
+  assert.equal(out.snapshots.filter((x) => x.kind === 'sparql' && x.celex === S_X).length, 0, 'no SPARQL question for a relating act');
+  assert.ok(sentFor(S_X).every((x) => x.url.includes('/resource/celex/')), 'only its manifestation was asked for');
+  assert.equal(sentFor(S_AC1).length, 0, 'the corrigendum is never fetched');
+  const gap = store.readRun(out.run_id).gaps.find((g) => g.celex === S_W);
+  assert.equal(gap?.on_demand, 'M-2', 'W\'s failure is a gap of its own kind');
+  /* assess and shadow: X confirmed by its text; W held by criterion 1; nothing halted */
+  const { report } = await assess({ tracer: newTracer(101), records: new MemoryRecordStore({ allowSimulated: true }), store, dataDir, asOf: '0000-12-31', simulated: true });
+  const shadow = shadowRun({ report, store, corpus: loadCorpus({ dir: dataDir }), policy: UNDECIDED_POLICY, simulated: true });
+  const x = entryOf(shadow, 'amends', S_X);
+  assert.deepEqual([x.check, x.eligible], ['confirmed', true], 'the second channel ran: before M-2 it was source_unavailable');
+  assert.equal(entryOf(shadow, 'repeals', S_W).check, 'source_unavailable');
+  assert.equal(shadow.halted, false, 'an M-2 retrieval that failed halts nothing');
+  assert.ok(report.retrieval_gaps.some((g) => g.celex === S_W && g.on_demand === 'M-2'), 'and it is still reported');
+  /* a relation data/ already records as an edge has no candidate, so no fetch */
+  const db = { instruments: { instruments: [{ id: 'sim-a', celex: S_A, sources: [] }], relationships: [] } };
+  const rows = [{ rel: 'amends', celex: S_X, date: null }];
+  assert.deepEqual(relatingActsOf({ db, answers: [{ celex: S_A, rows, snapshot_id: 'snap-x' }] }).map((e) => e.celex), [S_X]);
+  assert.deepEqual(relatingActsOf({ db, answers: [{ celex: S_A, rows, snapshot_id: 'snap-x' }], retrieved: new Set([S_X]) }), [], 'already retrieved this run');
+  const recorded = { instruments: { instruments: [{ id: 'sim-a', celex: S_A, sources: [] }, { id: 'sim-x', celex: S_X, sources: [] }], relationships: [{ id: 'e', from: 'sim-x', to: 'sim-a', kind: 'rel-kind:amends' }] } };
+  assert.deepEqual(relatingActsOf({ db: recorded, answers: [{ celex: S_A, rows, snapshot_id: 'snap-x' }] }), [], 'recorded as an edge: not a candidate');
+});
+
 /* Track M automation S10 (7 Dec 2026; §8, «Track M automation S10: Q-4, the revert, read against §0a»): a published machine
    edge read against each run. Placeholders only: the edges and their machine records are fixtures; nothing is removed. */
 test('S10.4 · Q-4: a machine edge whose relating text moved and no longer names the act is contradicted; one whose row is gone goes to the queue; neither removes anything', async () => {

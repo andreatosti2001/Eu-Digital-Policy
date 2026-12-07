@@ -119,7 +119,10 @@ export function corrigendaAnswers(store, { simulated }) {
 export function anomaliesOf(report) {
   const out = [];
   for (const f of arr(report.comparisons_failed)) out.push({ kind: 'comparison_failed', celex: f.celex ?? null, why: `A comparison broke: ${f.reason ?? 'no reason given'}. A comparison that did not happen is never «no change».` });
-  for (const g of arr(report.retrieval_gaps)) out.push({ kind: 'retrieval_gap', celex: g.celex ?? null, why: `A retrieval failed (${g.discriminator ?? 'unknown'}): what the source holds for it now is not known.` });
+  /* S10.3 (7 Dec 2026): a relating act M-2 failed to retrieve does not halt — its candidate stays held by criterion 1,
+     `source_unavailable`, exactly as before M-2 existed; M-2 adds a chance to confirm, never a reason to halt. A gap on a
+     CELEX of the watchlist halts, as before. */
+  for (const g of arr(report.retrieval_gaps)) if (!g.on_demand) out.push({ kind: 'retrieval_gap', celex: g.celex ?? null, why: `A retrieval failed (${g.discriminator ?? 'unknown'}): what the source holds for it now is not known.` });
   for (const n of arr(report.not_compared)) {
     const rel = String(n.row?.rel ?? '');
     const celex = String(n.row?.celex ?? '');

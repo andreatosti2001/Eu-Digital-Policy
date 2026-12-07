@@ -37,6 +37,7 @@ import { celexKey } from '../schemas/contracts/document-snapshot.mjs';
 import { deriveWatchlist, loadData } from './watchlist.mjs';
 import { resolveManifestation, CELLAR_BASE, CELLAR_HOST } from './resolve.mjs';
 import { ask, QUERY_IDS, QUERIES, SPARQL_ENDPOINT } from './sparql.mjs';
+import { relationDelta, isUnrecorded } from '../detector/store/delta.mjs';
 
 export const CELLAR_AGENT = 'cellar-connector';
 
@@ -53,6 +54,25 @@ export const LIVE_LIMITS = Object.freeze({
 export const LIVE_OPTIONS = Object.freeze({ base: CELLAR_BASE, endpoint: SPARQL_ENDPOINT, allowed_hosts: [CELLAR_HOST] });
 
 const empty = () => ({ fact: [], inference: [], interpretation: [], unresolved: [] });
+
+/**
+ * M-2 (S10.3): the relating acts of this run's A1 candidates whose text this run did not retrieve, each as an entry the
+ * agent can retrieve. A candidate is an `amends` or `repeals` row of a relations-v1 answer that data/ does not record as an
+ * edge (agent/detector/store/delta.mjs relationDelta, the detector's own reading); its relating act is the row's CELEX.
+ * The rows are the endpoint's metadata; nothing here reads a text.
+ */
+export function relatingActsOf({ db, answers, retrieved = new Set() }) {
+  const out = new Map();
+  for (const a of answers) {
+    for (const e of relationDelta({ db, celex: a.celex, rows: a.rows }).entries) {
+      if (!['amends', 'repeals'].includes(e.row.rel) || e.recorded === 'not_compared' || !isUnrecorded(e)) continue;
+      const c = e.row.celex;
+      if (retrieved.has(c) || out.has(c)) continue;
+      out.set(c, { celex: c, from: e.subjects.map((id) => ({ kind: 'relation', id, path: `the relations-v1 answer for ${a.celex} (${a.snapshot_id})`, field: `row «${e.row.rel},${c}»`, cited_by: [] })) });
+    }
+  }
+  return [...out.values()];
+}
 
 export class CellarAgent {
   /**
@@ -98,7 +118,10 @@ export class CellarAgent {
 
   /** The records the CELEX was derived from — watched, not changed. */
   #entities(entry) {
-    return entry.from.map((f) => ({
+    return entry.from.map((f) => (f.kind === 'relation' ? {
+      kind: 'instrument', id: f.id, path: 'data/instruments.json', field: null,
+      note: `Not on the watchlist: the relating act of an A1 candidate on ${f.id}, named by ${f.path} (M-2, S10.3). Read so the naming check can run; nothing changed.`,
+    } : {
       kind: f.kind, id: f.id, path: f.path, field: f.field,
       note: f.kind === 'source'
         ? `Watched, not changed: its URL yields this CELEX by celexOf(); cited by ${f.cited_by.join(', ')}.`
@@ -108,6 +131,13 @@ export class CellarAgent {
 
   #watchlistEvidence(entry) {
     const f = entry.from[0];
+    if (f.kind === 'relation') {
+      return {
+        evidence_id: 'ev-watchlist', kind: 'agent_output', source_id: null, url: null,
+        locator: `${f.path}, ${f.field}`, title: null, publisher: null, quote: null, retrieved_at: null, checksum: null,
+        supports: 'supports:direct', role: 'primary', simulated: this.simulated,
+      };
+    }
     return {
       evidence_id: 'ev-watchlist',
       kind: 'dataset_record',
@@ -168,7 +198,7 @@ export class CellarAgent {
       },
     }));
     /* Track M S2: a failure writes no object and moves no history; the history keeps it for the run record. */
-    if (this.history) this.history.observeGap(gap, { celex: entry.celex, discriminator });
+    if (this.history) this.history.observeGap(gap, { celex: entry.celex, discriminator, on_demand: entry.from[0]?.kind === 'relation' ? 'M-2' : null });
     return gap;
   }
 
@@ -306,10 +336,13 @@ export class CellarAgent {
     });
     const snapshots = [];
     const gaps = [];
+    const relationAnswers = [];
+    let relating = [];
     try {
       /* 1 · the watchlist, derived */
       const wspan = run.startTool({ name: 'cellar.watchlist', inputs: { from: this.db ? 'the data given' : 'data/' } });
-      const derived = deriveWatchlist(this.db ?? loadData());
+      const data = this.db ?? loadData();
+      const derived = deriveWatchlist(data);
       const wl = { entries: derived.entries, findings: derived.findings, count: derived.entries.length };
       wspan.end({ status: 'ok', outputs: { celex: wl.count, findings: wl.findings.map((f) => f.kind) } });
       const byCelex = new Map(wl.entries.map((e) => [e.celex, e]));
@@ -336,7 +369,9 @@ export class CellarAgent {
           const qspan = run.startTool({ name: 'cellar.sparql', inputs: { celex: entry.celex, query_id, query_sha256: QUERIES[query_id].query_sha256 } });
           const ans = await ask(this.transport, query_id, entry.celex, { ...this.options, attempts: this.attempts });
           if (ans.ok) {
-            snapshots.push(this.#snapshot(qspan, entry, ans, { kind: 'sparql' }));
+            const snap = this.#snapshot(qspan, entry, ans, { kind: 'sparql' });
+            snapshots.push(snap);
+            if (query_id === 'relations-v1') relationAnswers.push({ celex: entry.celex, rows: ans.rows ?? [], snapshot_id: snap.snapshot_id });
           } else {
             gaps.push(this.#gap(qspan, entry, {
               subject: ans.request.url, discriminator: query_id, res: ans,
@@ -347,6 +382,23 @@ export class CellarAgent {
         }
       }
 
+      /* 4 · M-2 (Track M automation S10, S10.3; docs/ROADMAP-v2.md §8, «Track M automation S10: M-2, built as measured»):
+         the relating act of each A1 candidate of THIS run — an unrecorded amends/repeals row of a relations-v1 answer just
+         recorded — whose text this run did not retrieve: its manifestation only, no SPARQL question for it. */
+      relating = relatingActsOf({ db: data, answers: relationAnswers, retrieved: new Set(targets.map((t) => t.celex)) });
+      for (const entry of relating) {
+        const span = run.startTool({ name: 'cellar.retrieve', inputs: { celex: entry.celex, m2: true } });
+        const got = await resolveManifestation(this.transport, entry.celex, { ...this.options, attempts: this.attempts });
+        if (got.ok) snapshots.push(this.#snapshot(span, entry, got, { kind: 'manifestation' }));
+        else {
+          gaps.push(this.#gap(span, entry, {
+            subject: got.url, discriminator: 'manifestation', res: got,
+            what: `The manifestation of ${entry.celex}, the relating act of an A1 candidate (M-2), has not been recorded: no request ended in a complete HTTP 200 (${got.tried.map((t) => `${t.language}/${t.format} ${t.status ?? 'no answer'}`).join(', ') || 'nothing requested'}).`,
+          }));
+        }
+        span.end({ status: got.ok ? 'ok' : 'failed', outputs: { ok: got.ok, status: got.status ?? got.http_status ?? null, language: got.language, format: got.format, sha256: got.sha256 ?? null, byte_length: got.byte_length ?? 0, requests: got.tried.length } });
+      }
+
       const ended_at = this.#now();
       this.#ship(run, this.#envelope('AgentRun', run, {
         run_id: run.span_id,
@@ -355,7 +407,7 @@ export class CellarAgent {
         started_at,
         ended_at,
         status: 'ok',
-        inputs: { celex, all, mode: this.simulated ? 'mock' : 'live', watchlist: wl.count },
+        inputs: { celex, all, mode: this.simulated ? 'mock' : 'live', watchlist: wl.count, relating: relating.length },
         outputs: { snapshots: snapshots.length, gaps: gaps.length, findings: wl.findings.length },
         produced: [
           ...snapshots.map((s) => ({ contract: 'DocumentSnapshot', id: s.snapshot_id })),
@@ -375,7 +427,7 @@ export class CellarAgent {
           supports: 'supports:direct', role: 'primary', simulated: this.simulated,
         }],
         epistemic: {
-          fact: [{ field: null, statement: `The run began at ${started_at} and finished at ${ended_at}: ${targets.length} CELEX asked about, ${snapshots.length} snapshot(s), ${gaps.length} gap(s).`, evidence_refs: ['ev-run'] }],
+          fact: [{ field: null, statement: `The run began at ${started_at} and finished at ${ended_at}: ${targets.length} CELEX asked about, ${relating.length} relating act(s) of A1 candidates retrieved on demand (M-2), ${snapshots.length} snapshot(s), ${gaps.length} gap(s).`, evidence_refs: ['ev-run'] }],
           inference: [], interpretation: [],
           unresolved: [
             ...(gaps.length ? [{
@@ -397,7 +449,7 @@ export class CellarAgent {
       }));
 
       run.end({ status: 'ok', outputs: { snapshots: snapshots.length, gaps: gaps.length } });
-      return { run_id: run.span_id, trace_id: run.trace_id, watchlist: wl, targets: targets.map((t) => t.celex), snapshots, gaps };
+      return { run_id: run.span_id, trace_id: run.trace_id, watchlist: wl, targets: [...targets.map((t) => t.celex), ...relating.map((t) => t.celex)], relating: relating.map((t) => t.celex), snapshots, gaps };
     } catch (err) {
       run.error(err, { fatal: true });
       run.end({ status: 'failed' });
