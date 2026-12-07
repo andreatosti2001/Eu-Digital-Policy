@@ -14,7 +14,7 @@
 - **Found and not changed**: **F-S9-1** — with `machine_record` present the label replaces a person's earlier flag rendering; proposed: hold for a person any record already flagged. **F-S9-2** — the shadow ledger is git-ignored and lost with each container (S9b). **F-S9-3** — `docs-check` 11 warnings against S8's recorded 10: S8's own base gives the same 11 today; not a tree change.
 - **Not done**: no grant, no workflow change, `record` `if: false`, no schedule, `propose` not run, no live acquisition, no contract accepted, nothing in `data/`; no A1 work; SA-0 and SA-2 not adopted; promotion criteria unchanged.
 - **Next**: **Track M automation S9b — real shadow runs** (`docs/prompts/v2-track-m-automation-s9b.md`; §8, «Track M automation S9: real shadow runs, and the next session»), only when the author approves it; S10 (A1) after it. The plan's next session and Track M's milestones stand as the header says.
-- **Branch register:** `claude/vigilant-lovelace-w4l0i4`, disposition: see §8, «Final checkpoint of the Track M automation session S9». `origin/main` `6ce7e7f` re-fetched before this write, unchanged since the session's start. Unregistered: none.
+- **Branch register:** `claude/vigilant-lovelace-w4l0i4`, disposition: final checkpoint approved («Open the PR (Recommended)», §8, «Final checkpoint of the Track M automation session S9»); pushed, and a pull request to `main` opened by the session, to be merged by the author. `origin/main` `6ce7e7f` re-fetched before this write, unchanged since the session's start. Unregistered: none.
 
 ## Out of sequence: Track M automation S8, the texts of mode 2 amended, nothing switched on (7 Dec 2026)
 
