@@ -14,18 +14,23 @@
 #     (§8, «Track M automation S9b: the schedule, only the schedule»,
 #     7 Dec 2026): a scheduled run is `live`, so acquire, assess and
 #     shadow run; record stays off and propose stays the owner's. SA-0's
-#     text is NOT adopted — no evidence branch, no monitoring document,
-#     no preview pull request. A person may still dispatch it.
+#     text is NOT adopted — no evidence branch, no monitoring document.
+#     (The preview pull request is S10's, below, and the owner's switch.)
+#     A person may still dispatch it.
 #   · `record` is DISABLED IN CODE (`if: false`): the five reuse points
 #     of docs/SNAPSHOT-STORE.md §8 are undecided (§8, «Track M
 #     automation S5: the five reuse points …»). Enabling it is a commit
 #     that cites the §8 row deciding them; no variable enables it.
 #   · `propose` runs only when the repository variable
 #     REGULATORY_MAINTENANCE_PROPOSE is exactly `on`, which only the
-#     owner sets and nobody has set — and even then it is DRY: it holds
-#     contents:read, builds the preview commit in a temporary clone and
-#     uploads it as a git bundle. It pushes nothing and opens no pull
-#     request (§8, the same row: «propose dry»).
+#     owner sets and nobody has set. It builds the preview commit in a
+#     temporary clone and uploads it as a git bundle; on a `live` run
+#     only, it also pushes each preview to `maintenance/<edge id>` and
+#     opens one DRAFT pull request against main — never main, never
+#     forced, once per branch (agent/maintenance/schedule/preview-pr.mjs;
+#     §8, «Track M automation S10: the preview pull request, the
+#     permission», 7 Dec 2026, which replaced S5's «propose dry»). The
+#     preview commit carries no Approval: the release gate refuses it.
 #
 # THE JOB SPLIT IS A PERMISSION BOUNDARY, as in source-scout.yml.
 # `acquire` is the only job that makes a request beyond github.com, and
