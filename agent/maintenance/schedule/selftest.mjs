@@ -896,11 +896,40 @@ test('S7.3 · A0: a confirmed amendment whose impact reaches a rule, provision o
   const a0 = run.entries.filter((e) => e.class === 'A0');
   assert.equal(a0.length, 2);
   const byChange = a0.find((e) => e.change_id === x.change_id);
-  assert.equal(byChange.eligible, true); assert.deepEqual(byChange.reaches.map((r) => r.node_id), ['clm-fixture'], 'an instrument reached alone is not A0');
+  assert.deepEqual(byChange.reaches.map((r) => r.node_id), ['clm-fixture'], 'an instrument reached alone is not A0');
+  /* 7 Dec 2026, S8: a claim is reached by no grant (§8, «… T4, the grants»), so an alert reaching only a claim is held;
+     and a text alone is an eligible A0 (§8, «… Q-3, A0 from a text alone») — see «S8.3 · Q-3» below */
+  assert.equal(byChange.eligible, false); assert.deepEqual(byChange.held_for_person, ['clm-fixture']);
   const byText = a0.find((e) => e.flags.includes('A0-text'));
-  assert.equal(byText.eligible, false); assert.match(byText.why, /One channel/);
+  assert.equal(byText.eligible, true); assert.equal(byText.channels, 1);
   /* without the reach, no A0 at all — as on GH-1 (S6 §8, M-3) */
   assert.equal(shadowRun({ report, store, corpus: loadCorpus({ dir: dataDir }), simulated: true }).entries.filter((e) => e.class === 'A0').length, 0);
+});
+
+/* Track M automation S8 (7 Dec 2026; docs/ROADMAP-v2.md §8, «Track M automation S8: Q-3, A0 from a text alone» and
+   «… T4, the grants»): a text alone is an eligible A0, held to N like every A0; a claim is never reached by mode 2, so
+   it is listed as held for a person, and an alert that reaches only claims is not eligible. Placeholders only. */
+test('S8.3 · Q-3: an A0 from a text alone is eligible, flagged A0-text; a claim is held for a person in every A0', async () => {
+  const dataDir = shadowData();
+  const { store, report } = await shadowWorld(tmp('shadow-store-'), dataDir);
+  const x = report.changes.find((c) => c.celex === S_X);
+  const run = (impacts, text_changes) => shadowRun({ report: { ...report, impacts, text_changes }, store, corpus: loadCorpus({ dir: dataDir }), policy: UNDECIDED_POLICY, simulated: true }).entries.filter((e) => e.class === 'A0');
+  const reach = (...r) => [{ change_id: x.change_id, assessment_id: 'imp-fixture', reaches: r.map(([node_id, kind]) => ({ node_id, kind })) }];
+  const text = (articles) => [{ celex: S_A, snapshot_id: 'snap-fixture', comparison: 'text_changed', impact: { located: true, articles } }];
+  /* by a relation: a provision and a claim — eligible on the provision, the claim held */
+  const [both] = run(reach(['prv-fixture', 'provision'], ['clm-fixture', 'claim']), []);
+  assert.equal(both.eligible, true); assert.deepEqual(both.held_for_person, ['clm-fixture']); assert.equal(both.channels, 2);
+  /* by a text: a rule — eligible, one channel, flagged, and held to N like every A0 */
+  const [t] = run([], text([{ rules: ['rule-fixture'], claims: ['clm-fixture'], provisions: [] }]));
+  assert.equal(t.eligible, true); assert.equal(t.channels, 1); assert.deepEqual(t.flags, ['A0-text']);
+  assert.deepEqual(t.held_for_person, ['clm-fixture']); assert.equal(t.would_publish, null, 'eligible; N is the author\'s: NOT DETERMINED');
+  /* by a text that reaches only claims — not eligible */
+  const [onlyClaims] = run([], text([{ rules: [], claims: ['clm-fixture'], provisions: [] }]));
+  assert.equal(onlyClaims.eligible, false); assert.equal(onlyClaims.would_publish, false); assert.match(onlyClaims.why, /claim/);
+  /* the author's N = 4: one run is not enough for a text alone either */
+  const authors = shadowRun({ report: { ...report, impacts: [], text_changes: text([{ rules: ['rule-fixture'], claims: [], provisions: [] }]) }, store, corpus: loadCorpus({ dir: dataDir }), simulated: true });
+  const ta = authors.entries.find((e) => e.flags.includes('A0-text'));
+  assert.equal(ta.would_publish, false); assert.match(ta.why_not, /fewer than the author's 4/);
 });
 
 test('S7.3 · the ledger: append-only and chained, the stability between consecutive recorded runs, the same assessment not appended twice, a rewritten or cut line refused — and nothing written outside the directory given', async () => {
