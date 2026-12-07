@@ -4293,6 +4293,12 @@ test('MP3 · M-08 and M-09: a bare id, a bad supports, a tier-1 direct reference
   fire({ sources: [] }, 'M-08', /no sources/);
   fire({ summary: 'too short' }, 'M-09', /no summary of at least 20 characters/);
   fire({ last_verified: null }, 'M-09', /last_verified missing/);
+  /* S10.6: a null date is admitted on an A1 machine edge and nowhere else (docs/ROADMAP-v2.md §8, «Track M automation S10:
+     the contract for an edge with `machine_record`») */
+  fire({ last_verified: null, machine_record: { class: 'A0' } }, 'M-09', /last_verified missing/);
+  fire({ last_verified: 'unread', machine_record: { class: 'A1' } }, 'M-09', /last_verified missing/);
+  const machine = loadDb(); plant(machine, { sources: [{ source_id: 'src-eurlex-gdpr', supports: 'supports:direct', locator: 'Art. 22(1)' }], last_verified: null, requires_verification: true, machine_record: { class: 'A1', recorded_at: '0000-12-31', change_id: 'rchg-placeholder', verification_id: null } });
+  assert.deepEqual(only(mapOf(machine), 'M-09'), [], 'an unread A1 edge: no M-09');
   /* a tier-2 or partial reference needs no structural locator: only a direct reference to a tier-1 text does */
   const ok = loadDb(); plant(ok, { sources: [{ source_id: 'src-eurlex-gdpr', supports: 'supports:direct', locator: 'Art. 22(1)' }] });
   assert.deepEqual(mapOf(ok).errors, []);
@@ -4710,10 +4716,19 @@ test('S9.3 · machine_record: its shape checked wherever it appears, before any 
   assert.match(errs(withRule('A0')), /object/);
   const claim = structuredClone(real); Object.assign(claim.claims.claims[0], { machine_record: mr() });
   assert.match(errs(claim), /claim/, 'claims stay never-automatic (T4)');
-  const edge = structuredClone(real); Object.assign(edge.instruments.relationships[0], { machine_record: mr({ class: 'A1' }) });
-  assert.match(errs(edge), /S10/, 'an edge\'s machine record is A1\'s, not yet admitted');
+  /* S10.6 (docs/ROADMAP-v2.md §8, «Track M automation S10: the contract for an edge with `machine_record`»): an A1 edge is
+     admitted, null-dated and flagged; the assertion S9 wrote here («not yet admitted») is what S10.6 changed */
+  const withEdge = (m, over = {}) => { const d = structuredClone(real); Object.assign(d.instruments.relationships[0], { machine_record: m, last_verified: null, requires_verification: true, ...over }); return d; };
+  assert.equal(errs(withEdge(mr({ class: 'A1' }))), '', 'an A1 edge, unread and flagged');
+  assert.match(errs(withEdge(mr({ class: 'A0' }))), /class "A0" — a relationship carries A1 only/, 'A0 and A2 are a rule\'s or a provision\'s');
+  assert.match(errs(withEdge(mr({ class: 'A1' }), { last_verified: '0000-12-31' })), /last_verified null/, 'no machine writes a reading date');
+  assert.match(errs(withEdge(mr({ class: 'A1' }), { requires_verification: false })), /requires_verification/);
   /* the contract is not accepted: the field is still refused there, by S9's row */
   assert.ok(conformance(withRule(mr()), readContract()).some((e) => /machine_record: a field the accepted shape does not have/.test(e)));
+  /* nor for an A1 edge (S10.6): the null where a string was is the MAJOR bump, accepted with the first A1 record */
+  const edgeErrs = conformance(withEdge(mr({ class: 'A1' })), readContract());
+  assert.ok(edgeErrs.some((e) => /relationships\[\]\.last_verified: null where the accepted shape admits string/.test(e)), edgeErrs.join('\n'));
+  assert.ok(edgeErrs.some((e) => /relationships\[\]\.machine_record: a field the accepted shape does not have/.test(e)), edgeErrs.join('\n'));
 });
 
 /* Track M automation S9 (7 Dec 2026; docs/ROADMAP-v2.md §8, «Track M automation S9: the page label, mechanism 7 (T7)»): a

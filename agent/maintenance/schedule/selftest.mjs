@@ -273,7 +273,7 @@ test('each check fails on a planted variant of the workflow', () => {
     'M1-does-not-publish': REAL_WF.replace('      - name: Download the snapshot store\n        uses: actions/download-artifact@v8', '      - uses: actions/deploy-pages@v5\n      - name: Download the snapshot store\n        uses: actions/download-artifact@v8'),
     'M2-dispatch-and-one-schedule': REAL_WF.replace("    - cron: '41 4 * * 3'", "    - cron: '0 * * * *'"),
     'M3-read-only-default': REAL_WF.replace('permissions:\n  contents: read\n\nconcurrency', 'permissions:\n  contents: write\n\nconcurrency'),
-    'M5-writers': REAL_WF.replace("    permissions:\n      contents: read\n    env:\n      PROPOSE_SWITCH", "    permissions:\n      contents: write\n    env:\n      PROPOSE_SWITCH"),
+    'M5-writers': REAL_WF.replace("    permissions:\n      contents: write\n      pull-requests: write\n    env:\n      PROPOSE_SWITCH", "    permissions:\n      contents: write\n      pull-requests: write\n      issues: write\n    env:\n      PROPOSE_SWITCH"),
     'M6-record-disabled': REAL_WF.replace('    if: false\n', '    if: vars.EVIDENCE == \'on\'\n'),
     'M7-push-own-branch': REAL_WF.replace('HEAD:refs/heads/evidence/cellar', 'HEAD:refs/heads/main'),
     'M13-shadow-live-only': REAL_WF.replace("      - name: Push to shadow/ledger, and nowhere else\n        if: env.MAINT_MODE == 'live'\n", '      - name: Push to shadow/ledger, and nowhere else\n'),
@@ -318,6 +318,27 @@ test('each check fails on a planted variant of the workflow', () => {
   const beforeAssess = REAL_WF.replace('    name: Shadow of mode 2 (records, publishes nothing)\n    needs: [acquire, assess]', '    name: Shadow of mode 2 (records, publishes nothing)\n    needs: [acquire]');
   assert.ok(failing(plantedTree(beforeAssess)).includes('M13-shadow-live-only'), 'shadow runs after assess');
   assert.deepEqual(auditMaintenance('name: broken\n').map((c) => [c.id, c.ok]), [['M0-readable', false]], 'an unreadable file fails closed');
+  /* S10.2 (7 Dec 2026; §8, «Track M automation S10: the preview pull request, the permission»): propose's write */
+  const PV_STEP = "      - name: Push each preview to maintenance/*, and open its draft pull request (live only)\n        if: steps.switch.outputs.on == 'true' && env.MAINT_MODE == 'live'\n";
+  assert.ok(REAL_WF.includes(PV_STEP), 'the preview step\'s anchor moved');
+  assert.ok(failing(plantedTree(REAL_WF.replace(PV_STEP, PV_STEP.replace(" && env.MAINT_MODE == 'live'", '')))).includes('M8-propose-owner-switch'), 'a mock run pushes nothing');
+  assert.ok(failing(plantedTree(REAL_WF.replace(PV_STEP, PV_STEP.replace("steps.switch.outputs.on == 'true' && ", '')))).includes('M8-propose-owner-switch'), 'nothing without the owner\'s switch');
+  const proposeToken = REAL_WF.replace("      - name: Store the previews\n        if: steps.switch.outputs.on == 'true'\n", "      - name: Store the previews\n        if: steps.switch.outputs.on == 'true'\n        env:\n          T: ${{ github.token }}\n");
+  assert.notEqual(proposeToken, REAL_WF);
+  assert.ok(failing(plantedTree(proposeToken)).includes('M9-no-secret-no-key'), 'the token once in propose, in the push step');
+  const inShadow = REAL_WF.replace('      - name: Enforce the write boundary\n        run: |\n          if [ -n "$(git status --porcelain)" ]; then\n            echo "::error title=Write boundary::The shadow run changed the tracked tree."', '      - name: planted\n        run: node agent/maintenance/schedule/preview-pr.mjs --previews x --repo a/b\n\n      - name: Enforce the write boundary\n        run: |\n          if [ -n "$(git status --porcelain)" ]; then\n            echo "::error title=Write boundary::The shadow run changed the tracked tree."');
+  assert.notEqual(inShadow, REAL_WF);
+  assert.ok(failing(plantedTree(inShadow)).includes('M7-push-own-branch'), 'only propose runs the preview module');
+  const PV = readFileSync(join(HERE, 'preview-pr.mjs'), 'utf8');
+  const pv = (src) => auditMaintenance(REAL_WF, { previewSource: src }).filter((c) => !c.ok).map((c) => c.id);
+  assert.deepEqual(pv(PV), [], 'the real module passes');
+  const PUSH = "git(['push', '-q', target, `refs/heads/${b.branch}:refs/heads/${b.branch}`]);";
+  assert.ok(PV.includes(PUSH), 'the push line\'s anchor moved');
+  assert.ok(pv(PV.replace(PUSH, PUSH.replace("'-q', ", "'-q', '--force', "))).includes('M7-push-own-branch'), 'a forced push');
+  assert.ok(pv(PV.replace(PUSH, PUSH.replace('`refs/heads/${b.branch}:', '`+refs/heads/${b.branch}:'))).includes('M7-push-own-branch'), 'a + refspec');
+  assert.ok(pv(PV.replace(PUSH, "git(['push', '-q', target, 'HEAD:refs/heads/main']);")).includes('M7-push-own-branch'), 'a push to main');
+  assert.ok(pv(PV.replace('const why = branchProblem(b.branch);', 'const why = null;')).includes('M7-push-own-branch'), 'the branch check removed');
+  assert.ok(pv(PV.replace("const url = new URL(path, `https://${GITHUB_API_HOST}`);", "const url = new URL(path, 'https://example.invalid');")).includes('M12-one-host'), 'another host');
 });
 
 /* ---------------------------------------------------------- propose */
@@ -389,7 +410,7 @@ test('assess: a relation the corpus does not record is detected, checked, compos
   await assert.rejects(assess({ tracer: newTracer(6), records: new MemoryRecordStore({ allowSimulated: true }), store, dataDir: dir }), /explicit --as-of/);
 });
 
-test('propose switched on: the preview built in a temporary clone and bundled, refused by C7, and nothing pushed', async () => {
+test('propose switched on: the preview built in a temporary clone and bundled, refused by C7, and nothing pushed by propose — then S10.2: preview-pr.mjs pushes it to maintenance/* and opens one draft pull request, once', async () => {
   /* the source repository: a temporary clone of this one, with the scenario commit S4's suite makes */
   const from = join(tmp('sched-from-'), 'repo');
   cloneRepository({ into: from });
@@ -430,6 +451,40 @@ test('propose switched on: the preview built in a temporary clone and bundled, r
   const gate = gateReading({ root: from, since: base, now: Date.now() });
   assert.equal(gate.C7.status, FAIL, gate.C7.why);
   assert.match(gate.C7.why, /no Approval trailer/);
+
+  /* S10.2 (7 Dec 2026; §8, «Track M automation S10: the preview pull request, the permission»): the same bundle pushed
+     to a temporary bare remote and opened as a draft pull request through a stub — once; main never pushed */
+  const { publishPreviews, pullRequestOf, branchProblem, PUBLISHED_FILE } = await import('./preview-pr.mjs');
+  assert.match(b.change_id ?? '', /^rchg-/, 'the bundle carries its change');
+  const remote = tmp('sched-pr-remote-');
+  git(remote, ['init', '-q', '--bare']);
+  const calls = [];
+  const request = async (method, path, payload, token) => { calls.push({ method, path, payload, token }); return { number: 1, html_url: 'https://example.invalid/pull/1' }; };
+  const first = await publishPreviews({ previewsDir: out, slug: 'owner/repo', remote, from, request });
+  assert.deepEqual([first.published.length, first.skipped.length, first.refused.length], [1, 0, 0]);
+  assert.deepEqual(git(remote, ['for-each-ref', '--format=%(refname) %(objectname)']).split('\n'), [`refs/heads/${b.branch} ${b.commit}`], 'one branch, the preview commit, nothing else — no main');
+  assert.equal(calls.length, 1);
+  assert.deepEqual([calls[0].method, calls[0].path, calls[0].payload.head, calls[0].payload.base, calls[0].payload.draft], ['POST', '/repos/owner/repo/pulls', b.branch, 'main', true]);
+  assert.match(calls[0].payload.body, new RegExp(`Proposal: \`${b.proposal_id}\``));
+  assert.match(calls[0].payload.body, new RegExp(`A1\\|${b.change_id}`), 'the shadow key, for a person who closes it unmerged');
+  assert.match(calls[0].payload.body, /refused by the release gate \(C7/);
+  assert.deepEqual(JSON.parse(readFileSync(join(out, PUBLISHED_FILE), 'utf8')).published.map((x) => x.pull_request), [1]);
+  /* the next weekly run: the branch exists, nothing pushed, no second pull request */
+  const again = await publishPreviews({ previewsDir: out, slug: 'owner/repo', remote, from, request });
+  assert.deepEqual([again.published.length, again.skipped.length, calls.length], [0, 1, 1], 'a proposal is opened once');
+  /* refusals: a branch that is not maintenance/*, a slug that is not OWNER/NAME; switched off, nothing */
+  for (const bad of ['main', 'maintenance/main', 'evidence/cellar', 'maintenance/../main', 'maintenance/a b', undefined]) assert.ok(branchProblem(bad), String(bad));
+  const forged = tmp('sched-pr-forged-');
+  writeFileSync(join(forged, 'propose.json'), JSON.stringify({ switched_on: true, bundles: [{ ...b, branch: 'main' }] }));
+  const r2 = await publishPreviews({ previewsDir: forged, slug: 'owner/repo', remote, from, request });
+  assert.deepEqual([r2.published.length, r2.refused.length, calls.length], [0, 1, 1]);
+  await assert.rejects(publishPreviews({ previewsDir: out, slug: 'not a slug', remote, from, request }), /OWNER\/NAME/);
+  const off = tmp('sched-pr-off-');
+  await propose({ switchValue: undefined, out: off });
+  const r3 = await publishPreviews({ previewsDir: off, slug: 'owner/repo', remote, from, request });
+  assert.deepEqual([r3.switched_on, r3.published.length, calls.length], [false, 0, 1], 'propose off: nothing pushed, no request');
+  assert.equal(pullRequestOf(b).maintainer_can_modify, false);
+  assert.deepEqual(refsOf(from).filter((r) => !refsBefore.includes(r)), [`refs/heads/${b.branch}`], 'the source repository gained only the branch fetched by hand above: publishPreviews pushes to its remote alone');
 });
 
 /* ---------------------------------------------------------- S5.4 · the simulated dispatch */
@@ -1034,9 +1089,9 @@ test('S7.3 · the shadow module publishes nothing: no write but its directory, n
    A2» — the design — and «Track M automation S9: where the review ledger lives»): the review ledger. A person's verdict, one
    line per shadow key, chained; an agent, the pipeline, a bot or a SIMULATED name refused at write and at read. Placeholders
    only: the names below are fixtures of a person, not people. */
-test('S9.2 · the review ledger: a person\'s verdict per key, chained; an agent, a bot, a SIMULATED name, an unknown or A1 key, a second verdict refused', async () => {
+test('S9.2 · the review ledger: a person\'s verdict per key, chained; an agent, a bot, a SIMULATED name, an unknown key, an A1 «upheld», a second verdict refused', async () => {
   const { recordReview, readReviews, notAPerson, REVIEW_FILE, REVIEWABLE_CLASSES } = await import('../review/review.mjs');
-  assert.deepEqual([...REVIEWABLE_CLASSES], ['A0', 'A2']);
+  assert.deepEqual([...REVIEWABLE_CLASSES], ['A0', 'A2', 'A1'], 'A1 since S10.2, for a pull request closed unmerged');
   const dataDir = shadowData();
   const dataBefore = readdirSync(dataDir).map((f) => sha(readFileSync(join(dataDir, f))));
   const { store, report } = await shadowWorld(tmp('shadow-store-'), dataDir);
@@ -1054,7 +1109,7 @@ test('S9.2 · the review ledger: a person\'s verdict per key, chained; an agent,
   }
   assert.throws(() => rec({ key: a2.key, outcome: 'maybe', decided_by: 'Placeholder Person' }), /outcome/);
   assert.throws(() => rec({ key: 'A2|rchg-0000', outcome: 'upheld', decided_by: 'Placeholder Person' }), /no recorded shadow run holds/);
-  assert.throws(() => rec({ key: a1.key, outcome: 'upheld', decided_by: 'Placeholder Person' }), /no recorded shadow run holds an A0 or A2 case/, 'A1 is compared on its pull request (S10), not here');
+  assert.throws(() => rec({ key: a1.key, outcome: 'upheld', decided_by: 'Placeholder Person' }), /upheld by a decision in the decision ledger/, 'an A1 case is upheld by a decision, never here (S10.2)');
   assert.ok(!existsSync(join(dir, REVIEW_FILE)), 'nothing written by a refusal');
 
   const line = rec({ key: a2.key, outcome: 'upheld', decided_by: 'Placeholder Person', note: 'a fixture' });
@@ -1113,11 +1168,173 @@ test('S9.2 · the join: shadowRun attaches a verdict to an A0/A2 entry by key an
 
 test('S9.2 · the review module writes only its file: no request, no git, no data/, no dispatcher; its directory is never-automatic', async () => {
   const src = readFileSync(join(HERE, '..', 'review', 'review.mjs'), 'utf8');
-  assert.doesNotMatch(src, /fetch\(|HttpTransport|child_process|execFile|spawn\(|dispatchers\.mjs|last_verified\s*[:=]|attestation\s*[:=]|join\([^)]*'data'|loadCorpus/);
+  assert.doesNotMatch(src, /fetch\(|HttpTransport|child_process|execFile|spawn\(|dispatchers\.mjs|last_verified\s*[:=]|attestation\s*[:=]|loadCorpus/);
+  /* S10.2 (7 Dec 2026; §8, «Track M automation S10: «refused», and the join …»): a correction is read against the edge in
+     data/, so one file of data/ is named — data/instruments.json, read and never written; no other data/ path */
+  assert.deepEqual([...src.matchAll(/join\([^)]*'data'[^)]*\)/g)].map((m) => m[0]), ["join(REPO_ROOT, 'data', 'instruments.json')"]);
+  assert.match(src, /readFileSync\(instrumentsPath/);
   const writes = src.match(/(writeFileSync|appendFileSync|mkdirSync)\(([^,)]+)/g) ?? [];
   for (const w of writes) assert.match(w, /\(join\(dir|\(dir/, `every write is under the directory given: ${w}`);
   const { NEVER_AUTOMATIC_PATHS } = await import('../../policy/governance.mjs');
   assert.ok(NEVER_AUTOMATIC_PATHS.some(([n]) => n === 'agent/maintenance/review/'));
+});
+
+/* Track M automation S10 (7 Dec 2026; docs/ROADMAP-v2.md §8, «Track M automation S10: «refused», and the join with
+   `promotionOf` for A1»): a person's decision on an A1 case, joined at report time. Placeholders only: no decision here
+   is a person's, and the keys, proposal ids and edges are fixtures. */
+test('S10.2 · the A1 join: a decision by proposal_id, a refusal in either ledger, a correction apart, nothing yet when not merged — promotionOf counts only what a person decided', async () => {
+  const { a1Verdicts, recordReview, readReviews, sameEdge } = await import('../review/review.mjs');
+  const dataDir = shadowData();
+  const { store, report } = await shadowWorld(tmp('shadow-store-'), dataDir);
+  const run = shadowRun({ report, store, corpus: loadCorpus({ dir: dataDir }), policy: UNDECIDED_POLICY, simulated: true });
+  const c = report.composed[0];
+  assert.deepEqual(entryOf(run, 'amends', S_X).edge, { id: c.edge_id, from: c.from, to: c.to, kind: c.kind, at: c.at }, 'the A1 entry carries the edge as composed');
+  assert.equal(entryOf(run, 'amends', S_Y).edge, null, 'nothing composed, no edge');
+
+  /* twenty real A1 cases that would have published, each with its proposal and its composed edge */
+  const n = 20;
+  const cases = Array.from({ length: n }, (_, i) => ({ key: `A1|rchg-placeholder-${i}`, class: 'A1', would_publish: true, person: null, proposal_id: `prop-edge-placeholder-${i}`, edge: { id: `rel-p-${i}`, from: 'sim-x', to: 'sim-a', kind: 'rel-kind:amends', at: 'art-2' } }));
+  const runs = [{ simulated: false, shadow_run_id: 'shd-placeholder', entries: cases }];
+  const edgeOf = (e, over = {}) => ({ id: e.edge.id, from: e.edge.from, to: e.edge.to, kind: e.edge.kind, sources: [{ source_id: 'src-sim-x', supports: 'supports:direct', locator: e.edge.at }], last_verified: '0000-12-31', ...over });
+  const edges = new Map(cases.map((e) => [e.edge.id, edgeOf(e)]));
+  const decide = (e, outcome, over = {}) => ({ approval_id: `appr-${e.proposal_id}`, proposal_id: e.proposal_id, outcome, decided_by: 'Placeholder Person', decided_at: '0000-12-31T00:00:00.000Z', ...over });
+  const granted = cases.map((e) => decide(e, 'granted'));
+
+  assert.equal(promotionOf(runs).A1.met, false, 'no join: compared with nothing');
+  let v = a1Verdicts({ runs, decisions: granted, edges });
+  assert.equal(v.size, n);
+  let p = promotionOf(runs, PROMOTION_CRITERIA, null, v);
+  assert.deepEqual([p.A1.cases, p.A1.compared, p.A1.refused, p.A1.corrections, p.A1.met], [n, n, 0, 0, true], 'twenty granted, each edge in data/ as composed: the criteria — and still not a switch');
+  assert.equal(sameEdge(cases[0].edge, edgeOf(cases[0], { last_verified: null, verification_note: 'read by a person' })), true, 'what a person adds by reading is not a correction');
+
+  /* a denied decision is a refusal, whichever decision came first: the latest per proposal is read */
+  v = a1Verdicts({ runs, decisions: [...granted, decide(cases[1], 'denied')], edges });
+  assert.deepEqual([v.get(cases[1].key).outcome, v.get(cases[1].key).via], ['refused', 'decision']);
+  p = promotionOf(runs, PROMOTION_CRITERIA, null, v);
+  assert.deepEqual([p.A1.refused, p.A1.met], [1, false]);
+
+  /* granted, but the merged edge edited: a correction, apart — neither upheld nor refused, and not a case compared */
+  const edited = new Map(edges); edited.set(cases[2].edge.id, edgeOf(cases[2], { kind: 'rel-kind:repeals' }));
+  v = a1Verdicts({ runs, decisions: granted, edges: edited });
+  p = promotionOf(runs, PROMOTION_CRITERIA, null, v);
+  assert.deepEqual([v.get(cases[2].key).outcome, p.A1.corrections, p.A1.compared, p.A1.refused, p.A1.met], ['correction', 1, n - 1, 0, false]);
+  const moved = new Map(edges); moved.set(cases[2].edge.id, edgeOf(cases[2], { sources: [{ source_id: 'src-sim-x', locator: 'art-3' }] }));
+  assert.equal(a1Verdicts({ runs, decisions: granted, edges: moved }).get(cases[2].key).outcome, 'correction', 'the locator unit edited');
+
+  /* granted, not merged: nothing yet */
+  const absent = new Map(edges); absent.delete(cases[3].edge.id);
+  assert.equal(a1Verdicts({ runs, decisions: granted, edges: absent }).has(cases[3].key), false);
+
+  /* a simulated decision, or one an agent or a bot wrote, is not read */
+  const fakes = [decide(cases[4], 'granted', { provenance: 'simulated' }), decide(cases[5], 'granted', { decided_by: 'SIMULATED: reviewer' }), decide(cases[6], 'granted', { decided_by: 'implementation-qa' }), decide(cases[7], 'granted', { decided_by: 'github-actions[bot]' })];
+  v = a1Verdicts({ runs, decisions: fakes, edges });
+  assert.equal(v.size, 0, 'none of them is a person\'s decision');
+
+  /* a pull request closed unmerged: the person records «refused» on the A1 key; it wins over a granted decision */
+  const shadowDir = tmp('shadow-a1-ledger-');
+  const { run: recorded } = recordShadow({ dir: shadowDir, run });
+  const a1 = entryOf(recorded, 'amends', S_X);
+  const dir = tmp('review-a1-');
+  recordReview({ key: a1.key, outcome: 'refused', decided_by: 'Placeholder Person', note: 'closed unmerged (a fixture)', dir, shadowDir, now: () => '0000-12-31T00:00:00.000Z' });
+  const byKey = readReviews(dir).byKey;
+  const both = a1Verdicts({ runs: [recorded], decisions: [{ ...decide({ proposal_id: a1.proposal_id }, 'granted') }], byKey, edges: new Map([[a1.edge.id, { id: a1.edge.id, from: a1.edge.from, to: a1.edge.to, kind: a1.edge.kind, sources: [{ locator: a1.edge.at }] }]]) });
+  assert.deepEqual([both.get(a1.key).outcome, both.get(a1.key).via], ['refused', 'review'], 'a refusal in either ledger is a refusal');
+  assert.equal(promotionOf([recorded], PROMOTION_CRITERIA, null, both).A1.compared, 0, 'a scripted run is never a real case, whatever was decided');
+});
+
+/* Track M automation S10 (7 Dec 2026; §8, «Track M automation S10: M-2, built as measured»): the relating act of an A1
+   candidate, retrieved on demand. Placeholders only, on .invalid hosts. */
+test('S10.3 · M-2: the relating act of this run\'s A1 candidate is retrieved on demand — manifestation only — so the naming check can confirm it; a failed one leaves it held and halts nothing', async () => {
+  const { relatingActsOf } = await import('../../cellar/acquire.mjs');
+  const S_W = '30000R0196';
+  const dataDir = shadowData();
+  const root = tmp('m2-store-');
+  const store = new SnapshotStore({ root });
+  const w = scriptedWorld();
+  w.set(S_A, { xhtml: eliDoc({ articles: [para(1), para(2)] }) });
+  w.set(S_X, { xhtml: eliDoc({ articles: [para(1), S_NAMES_A] }) });
+  w.fail(S_W, 404);
+  w.rows(S_A, 'relations', ['rel,celex,date', `amends,${S_X},`, `repeals,${S_W},`, `corrects,${S_AC1},`, ''].join('\r\n'));
+  /* the watchlist holds A alone: X and W are not acts data/ cites */
+  const out = await acquire({ tracer: newTracer(1), transport: new HttpTransport(MOCK_LIMITS, { request: w.responder }), records: new MemoryRecordStore({ allowSimulated: true }), store, options: MOCK_OPTIONS, db: scenarioDb([S_A]), all: true, mode: 'mock' });
+  assert.deepEqual(out.relating.sort(), [S_W, S_X].sort(), 'the two relating acts of amends/repeals rows; a corrigendum is not a relating act');
+  const sentFor = (c) => w.sent.filter((x) => x.url.includes(encodeURIComponent(c)) || x.url.includes(`"${c}"`) || x.url.includes(`/celex/${c}`));
+  assert.ok(out.snapshots.some((x) => x.kind === 'manifestation' && x.celex === S_X), 'X\'s text is in the store');
+  assert.equal(out.snapshots.filter((x) => x.kind === 'sparql' && x.celex === S_X).length, 0, 'no SPARQL question for a relating act');
+  assert.ok(sentFor(S_X).every((x) => x.url.includes('/resource/celex/')), 'only its manifestation was asked for');
+  assert.equal(sentFor(S_AC1).length, 0, 'the corrigendum is never fetched');
+  const gap = store.readRun(out.run_id).gaps.find((g) => g.celex === S_W);
+  assert.equal(gap?.on_demand, 'M-2', 'W\'s failure is a gap of its own kind');
+  /* assess and shadow: X confirmed by its text; W held by criterion 1; nothing halted */
+  const { report } = await assess({ tracer: newTracer(101), records: new MemoryRecordStore({ allowSimulated: true }), store, dataDir, asOf: '0000-12-31', simulated: true });
+  const shadow = shadowRun({ report, store, corpus: loadCorpus({ dir: dataDir }), policy: UNDECIDED_POLICY, simulated: true });
+  const x = entryOf(shadow, 'amends', S_X);
+  assert.deepEqual([x.check, x.eligible], ['confirmed', true], 'the second channel ran: before M-2 it was source_unavailable');
+  assert.equal(entryOf(shadow, 'repeals', S_W).check, 'source_unavailable');
+  assert.equal(shadow.halted, false, 'an M-2 retrieval that failed halts nothing');
+  assert.ok(report.retrieval_gaps.some((g) => g.celex === S_W && g.on_demand === 'M-2'), 'and it is still reported');
+  /* a relation data/ already records as an edge has no candidate, so no fetch */
+  const db = { instruments: { instruments: [{ id: 'sim-a', celex: S_A, sources: [] }], relationships: [] } };
+  const rows = [{ rel: 'amends', celex: S_X, date: null }];
+  assert.deepEqual(relatingActsOf({ db, answers: [{ celex: S_A, rows, snapshot_id: 'snap-x' }] }).map((e) => e.celex), [S_X]);
+  assert.deepEqual(relatingActsOf({ db, answers: [{ celex: S_A, rows, snapshot_id: 'snap-x' }], retrieved: new Set([S_X]) }), [], 'already retrieved this run');
+  const recorded = { instruments: { instruments: [{ id: 'sim-a', celex: S_A, sources: [] }, { id: 'sim-x', celex: S_X, sources: [] }], relationships: [{ id: 'e', from: 'sim-x', to: 'sim-a', kind: 'rel-kind:amends' }] } };
+  assert.deepEqual(relatingActsOf({ db: recorded, answers: [{ celex: S_A, rows, snapshot_id: 'snap-x' }] }), [], 'recorded as an edge: not a candidate');
+});
+
+/* Track M automation S10 (7 Dec 2026; §8, «Track M automation S10: Q-4, the revert, read against §0a»): a published machine
+   edge read against each run. Placeholders only: the edges and their machine records are fixtures; nothing is removed. */
+test('S10.4 · Q-4: a machine edge whose relating text moved and no longer names the act is contradicted; one whose row is gone goes to the queue; neither removes anything', async () => {
+  const { contradictionsOf, machineEdges } = await import('./contradiction.mjs');
+  const { reviewQueue } = await import('../review/review.mjs');
+  const dir = tmp('q4-data-');
+  const url = (c) => `https://${MOCK_HOST}/resource/celex/${c}`;
+  const inst = (id, celex) => ({ id, aliases: [], celex, short_name: id.toUpperCase(), full_name: `Simulated act ${id}: a fixture`, kind: 'kind:regulation', scope_class: 'scope:core', brief_part: null, legislative_status: 'status:in-force', status_as_of: '0000-12-31', status_note: 'A fixture.', milestones: [], transposition: null, dna: null, provisions: [], claims: [], sources: [`src-${id}`], last_verified: '0000-12-31', legal_basis: null });
+  const src = (id, celex) => ({ id: `src-${id}`, tier: 'tier:1', type: 'source-type:regulation', publisher: 'eu', publisher_name: 'Simulated publisher', title: `Simulated text ${celex}: a fixture`, url: url(celex), url_status: 'url:live', published: '0000-12-31', accessed: '0000-12-31', language: 'en', note: 'A fixture.' });
+  const machine = (from, to) => ({ id: `rel-${from}-${to}-amends`, from, to, kind: 'rel-kind:amends', symmetric: false, summary: 'A placeholder machine edge of the suite.', provisions: [], claims: [], sources: [{ source_id: `src-${from}`, supports: 'supports:direct', locator: 'art-2' }], last_verified: null, requires_verification: true, verification_note: 'A fixture.', machine_record: { class: 'A1', recorded_at: '0000-12-01', change_id: `rchg-placeholder-${from}`, verification_id: null } });
+  const acts = [['sim-a', S_A], ['sim-x', S_X], ['sim-y', S_Y], ['sim-z', S_Z]];
+  writeFileSync(join(dir, 'instruments.json'), JSON.stringify({ instruments: acts.map(([i, c]) => inst(i, c)), relationships: [machine('sim-x', 'sim-a'), machine('sim-y', 'sim-a'), machine('sim-z', 'sim-a')] }, null, 2));
+  for (const [n, b] of Object.entries({ sources: { sources: acts.map(([i, c]) => src(i, c)) }, applicability: { rules: [] }, claims: { claims: [] }, timeline: { events: [] } })) writeFileSync(join(dir, `${n}.json`), JSON.stringify(b, null, 2));
+  const corpus = loadCorpus({ dir });
+  assert.equal(machineEdges(corpus.db).length, 3);
+
+  /* two runs: X's Article 2 names A, then no longer does; A's answer holds the rows for X and Z, never for Y */
+  const root = tmp('q4-store-');
+  const store = new SnapshotStore({ root });
+  const run = async (seed, xNames) => {
+    const w = scriptedWorld();
+    w.set(S_A, { xhtml: eliDoc({ articles: [para(1), para(2)] }) });
+    w.set(S_X, { xhtml: eliDoc({ articles: [para(1), xNames ? S_NAMES_A : para(9)] }) });
+    w.set(S_Y, { xhtml: eliDoc({ articles: [para(1), S_NAMES_A] }) });
+    w.set(S_Z, { xhtml: eliDoc({ articles: [para(1), S_NAMES_A] }) });
+    w.rows(S_A, 'relations', ['rel,celex,date', `amends,${S_X},`, `amends,${S_Z},`, ''].join('\r\n'));
+    await acquire({ tracer: newTracer(seed), transport: new HttpTransport(MOCK_LIMITS, { request: w.responder }), records: new MemoryRecordStore({ allowSimulated: true }), store, options: MOCK_OPTIONS, db: scenarioDb([S_A, S_X, S_Y, S_Z]), all: true, mode: 'mock' });
+    return (await assess({ tracer: newTracer(seed + 100), records: new MemoryRecordStore({ allowSimulated: true }), store, dataDir: dir, asOf: '0000-12-31', simulated: true })).report;
+  };
+  const r1 = await run(1, true);
+  const first = contradictionsOf({ db: corpus.db, store, report: r1, simulated: true });
+  assert.deepEqual([first.checked, first.contradicted.length, first.gone.map((g) => g.edge_id), first.held.map((h) => h.edge_id).sort()], [3, 0, ['rel-sim-y-sim-a-amends'], ['rel-sim-x-sim-a-amends', 'rel-sim-z-sim-a-amends']], 'the first run: Y\'s row gone, X and Z held');
+  const before = readFileSync(join(dir, 'instruments.json'));
+  const r2 = await run(2, false);
+  assert.ok(r2.text_changes.some((t) => t.celex === S_X), 'X\'s text moved in the second run');
+  const shadow = shadowRun({ report: r2, store, corpus, policy: UNDECIDED_POLICY, simulated: true });
+  const m = shadow.machine_edges;
+  assert.deepEqual(m.contradicted.map((c) => c.edge_id), ['rel-sim-x-sim-a-amends'], 'a positive contradiction');
+  assert.match(m.contradicted[0].why, /no longer names .* inside an Article/);
+  assert.match(m.contradicted[0].why, /mode 2 removes nothing/);
+  assert.deepEqual(m.gone.map((g) => g.edge_id), ['rel-sim-y-sim-a-amends'], 'an absence, reported');
+  assert.deepEqual(m.held.map((h) => h.edge_id), ['rel-sim-z-sim-a-amends']);
+  /* the queue: the contradiction first, then the absence, then the A0-stage cases */
+  const q = reviewQueue([shadow], new Map());
+  assert.deepEqual(q.slice(0, 2).map((c) => [c.key, c.class]), [['edge|rel-sim-x-sim-a-amends', 'A1-contradicted'], ['edge|rel-sim-y-sim-a-amends', 'A1-gone']]);
+  assert.deepEqual(readFileSync(join(dir, 'instruments.json')), before, 'nothing removed: the removal is a person\'s');
+  /* no answer for the related act: nothing is known, not «held» */
+  const bare = new SnapshotStore({ root: tmp('q4-empty-') });
+  assert.equal(contradictionsOf({ db: corpus.db, store: bare, report: { text_changes: [] }, simulated: true }).not_checked.length, 3);
+  /* the real data/: no machine edge, nothing to read */
+  assert.equal(machineEdges(loadCorpus().db).length, 0);
+  const src2 = readFileSync(join(HERE, 'contradiction.mjs'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  assert.doesNotMatch(src2, /writeFileSync|appendFileSync|unlinkSync|fetch\(|child_process|execFile|dispatchers\.mjs/, 'pure: no write, no request, no git');
 });
 
 /* Track M automation S9 (7 Dec 2026; docs/ROADMAP-v2.md §8, «Track M automation S9: provisions and the pre-rendered

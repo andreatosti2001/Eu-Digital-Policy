@@ -10,6 +10,18 @@
      node agent/maintenance/review/review.mjs record --key KEY --outcome upheld|refused --by NAME [--note TEXT] [--shadow DIR] [--dir DIR]
      node agent/maintenance/review/review.mjs list   [--dir DIR]
      node agent/maintenance/review/review.mjs queue  [--shadow DIR] [--dir DIR]
+     node agent/maintenance/review/review.mjs promotion [--shadow DIR] [--dir DIR]
+
+   S10.2 (7 Dec 2026; docs/ROADMAP-v2.md §8, «Track M automation S10:
+   «refused», and the join with `promotionOf` for A1»): the ledger also
+   takes an A1 key, with the outcome `refused` only — a preview pull
+   request a person closed unmerged without recording a decision. An
+   A1 case's other verdicts come from the decision ledger
+   (agent/implement/decisions/, by `proposal_id`): `granted` upheld,
+   `denied` refused; a refusal in either is a refusal; a `granted` whose
+   edge in data/ differs from the composed one is a CORRECTION, counted
+   apart (a1Verdicts). `promotion` prints promotionOf with both joins:
+   what the switch-on runbook reads (docs/MODE-2-DESIGN.md §14).
 
    THE FILE. reviews.jsonl in this directory, COMMITTED — unlike the
    shadow ledger (agent/records/shadow/, git-ignored), a person's
@@ -51,15 +63,18 @@ import { join } from 'node:path';
 import { REPO_ROOT } from '../../implement/baseline.mjs';
 import { AGENT_NAMES } from '../../orchestrator/capabilities.mjs';
 import { SIMULATED_PREFIX } from '../../implement/attestation.mjs';
-import { readLedger, DEFAULT_SHADOW_DIR, STAGE_OF } from '../schedule/shadow.mjs';
+import { readLedger, DEFAULT_SHADOW_DIR, STAGE_OF, promotionOf, PROMOTION_CRITERIA } from '../schedule/shadow.mjs';
+import { readLedger as readDecisions } from '../../implement/ledger.mjs';
 export { personOf } from '../schedule/shadow.mjs';
 
 export const REVIEW_FILE = 'reviews.jsonl';
 export const REVIEW_DIR = join(REPO_ROOT, 'agent', 'maintenance', 'review');
 export const REVIEW_SCHEMA = 'mode2-review-v1';
 export const OUTCOMES = Object.freeze(['upheld', 'refused']);
-/** The classes a review ledger line may name: the A0 stage's. A1 is compared on its pull request (S10). */
-export const REVIEWABLE_CLASSES = Object.freeze(Object.keys(STAGE_OF).filter((c) => STAGE_OF[c] === 'A0'));
+/** The classes a review ledger line may name: the A0 stage's, and A1 (S10.2) for a pull request closed unmerged. */
+export const REVIEWABLE_CLASSES = Object.freeze([...Object.keys(STAGE_OF).filter((c) => STAGE_OF[c] === 'A0'), 'A1']);
+/** What a line may say, per class. An A1 case is upheld by a decision in the decision ledger, never here. */
+export const OUTCOMES_OF = Object.freeze({ A0: OUTCOMES, A2: OUTCOMES, A1: Object.freeze(['refused']) });
 /** Names that are never a person: the pipeline's and CI's own, besides every agent of the capability register. */
 export const NOT_A_PERSON = Object.freeze(['regulatory-maintenance', 'maintenance-pipeline', 'maintenance-auto', 'mode-2', 'mode2', 'shadow', 'github-actions', 'claude', 'agent', 'bot']);
 
@@ -83,7 +98,8 @@ function lineProblems(r) {
   if (r.schema !== REVIEW_SCHEMA) out.push(`schema ${r.schema}, not ${REVIEW_SCHEMA}`);
   if (!REVIEWABLE_CLASSES.includes(r.class)) out.push(`class ${r.class} is not one a review ledger records (${REVIEWABLE_CLASSES.join(', ')})`);
   if (typeof r.key !== 'string' || !r.key.startsWith(`${r.class}|`)) out.push(`key ${r.key} does not carry its class`);
-  if (!OUTCOMES.includes(r.outcome)) out.push(`outcome ${r.outcome} is not ${OUTCOMES.join(' or ')}`);
+  const allowed = OUTCOMES_OF[r.class] ?? OUTCOMES;
+  if (!allowed.includes(r.outcome)) out.push(`outcome ${r.outcome} is not ${allowed.join(' or ')}${r.class === 'A1' ? ' — an A1 case is upheld by a decision in the decision ledger, not here' : ''}`);
   const who = notAPerson(r.decided_by);
   if (who) out.push(who);
   if (typeof r.read_at !== 'string' || Number.isNaN(Date.parse(r.read_at))) out.push('read_at is not a time');
@@ -121,7 +137,7 @@ export function readReviews(dir = REVIEW_DIR) {
   return { ok: errors.length === 0, reviews, refused, byKey, errors, last_sha256: prevSha, path };
 }
 
-/** The A0-stage cases of a shadow ledger, by key: the latest entry for each and the run that held it. */
+/** The reviewable cases of a shadow ledger (A0, A2 and, since S10.2, A1), by key: the latest entry for each and the run that held it. */
 export function shadowCases(runs) {
   const cases = new Map();
   for (const run of arr(runs)) for (const e of arr(run.entries)) {
@@ -142,7 +158,8 @@ export function recordReview({ key, outcome, decided_by, note = null, dir = REVI
   const shadow = readLedger(shadowDir);
   if (!shadow.ok) throw new Error(`refused: the shadow ledger does not verify — ${shadow.errors.join('; ')}`);
   const c = shadowCases(shadow.runs).get(key);
-  if (!c) throw new Error(`refused: no recorded shadow run holds an A0 or A2 case with the key "${key}" — a verdict is on a case a person was shown, and there is none`);
+  if (!c) throw new Error(`refused: no recorded shadow run holds an A0, A2 or A1 case with the key "${key}" — a verdict is on a case a person was shown, and there is none`);
+  if (!OUTCOMES_OF[c.entry.class].includes(outcome)) throw new Error(`refused: an ${c.entry.class} case takes ${OUTCOMES_OF[c.entry.class].join(' or ')} here — an A1 case is upheld by a decision in the decision ledger (agent/implement/decisions/), and this ledger records only a pull request closed unmerged`);
   const led = readReviews(dir);
   if (!led.ok) throw new Error(`refused: the review ledger does not verify — nothing appended: ${led.errors.join('; ')}`);
   if (led.byKey.has(key)) throw new Error(`refused: a verdict for ${key} already stands (${led.byKey.get(key).review_id}, ${led.byKey.get(key).outcome} by ${led.byKey.get(key).decided_by}): one line per key`);
@@ -157,9 +174,66 @@ export function recordReview({ key, outcome, decided_by, note = null, dir = REVI
   return rec;
 }
 
-/** The A0-stage cases of a shadow ledger with no verdict: what a person has still to read. */
+/** What a person has still to read: first, from the latest run, a published machine edge positively contradicted, then
+ *  one whose row is gone (Q-4, S10.4 — the removal is a person's); then the A0-stage cases with no verdict. */
 export function reviewQueue(runs, byKey) {
-  return [...shadowCases(runs).entries()].filter(([k]) => !byKey.has(k)).map(([key, c]) => ({ key, class: c.entry.class, would_publish: c.entry.would_publish, why: c.entry.would_publish === true ? c.entry.why : c.entry.why_not, shadow_run_id: c.shadow_run_id, simulated: c.simulated, as_of: c.as_of }));
+  const last = arr(runs).at(-1);
+  const edges = [
+    ...arr(last?.machine_edges?.contradicted).map((e) => ({ key: `edge|${e.edge_id}`, class: 'A1-contradicted', would_publish: null, why: e.why, shadow_run_id: last.shadow_run_id ?? null, simulated: last.simulated === true, as_of: last.as_of ?? null })),
+    ...arr(last?.machine_edges?.gone).map((e) => ({ key: `edge|${e.edge_id}`, class: 'A1-gone', would_publish: null, why: e.why, shadow_run_id: last.shadow_run_id ?? null, simulated: last.simulated === true, as_of: last.as_of ?? null })),
+  ];
+  return [...edges, ...[...shadowCases(runs).entries()].filter(([k, c]) => STAGE_OF[c.entry.class] === 'A0' && !byKey.has(k)).map(([key, c]) => ({ key, class: c.entry.class, would_publish: c.entry.would_publish, why: c.entry.would_publish === true ? c.entry.why : c.entry.why_not, shadow_run_id: c.shadow_run_id, simulated: c.simulated, as_of: c.as_of }))];
+}
+
+/** The edge as composed, against the edge in data/: the same id, ends, kind and locator unit, or a correction. */
+export function sameEdge(composed, edge) {
+  return Boolean(edge) && edge.id === composed.id && edge.from === composed.from && edge.to === composed.to && edge.kind === composed.kind
+    && arr(edge.sources).some((s) => s && s.locator === composed.at);
+}
+
+/**
+ * A person's decision on each A1 case of a shadow ledger, by key (S10.2): what promotionOf's fourth argument takes.
+ *   decisions  the decision ledger's lines (agent/implement/ledger.mjs readLedger().decisions); the latest per
+ *              proposal_id is read; a simulated one, or one whose decided_by is not a person's, is not
+ *   byKey      the review ledger's honoured verdicts (readReviews().byKey): an A1 line is a refusal
+ *   edges      Map(edge id → the edge in data/instruments.json relationships[])
+ * A refusal in either ledger is a refusal. `granted` with the edge in data/ as composed is upheld; with it changed,
+ * a correction; with it absent, nothing yet (not merged: not compared). No decision and no line: not compared.
+ */
+export function a1Verdicts({ runs, decisions = [], byKey = new Map(), edges = new Map() }) {
+  const latest = new Map();
+  for (const d of arr(decisions)) {
+    if (d.provenance === 'simulated' || notAPerson(d.decided_by)) continue;
+    latest.set(d.proposal_id, d);
+  }
+  const out = new Map();
+  for (const [key, c] of shadowCases(runs)) {
+    if (c.entry.class !== 'A1') continue;
+    const review = byKey.get(key);
+    if (review?.outcome === 'refused') { out.set(key, { outcome: 'refused', via: 'review', decided_by: review.decided_by, read_at: review.read_at, review_id: review.review_id }); continue; }
+    const d = c.entry.proposal_id ? latest.get(c.entry.proposal_id) : null;
+    if (!d) continue;
+    const who = { via: 'decision', decided_by: d.decided_by, read_at: d.decided_at, approval_id: d.approval_id };
+    if (d.outcome === 'denied') { out.set(key, { outcome: 'refused', ...who }); continue; }
+    if (d.outcome !== 'granted' || !c.entry.edge) continue;
+    const edge = edges.get(c.entry.edge.id);
+    if (!edge) continue;
+    out.set(key, { outcome: sameEdge(c.entry.edge, edge) ? 'upheld' : 'correction', ...who });
+  }
+  return out;
+}
+
+/** promotionOf on a shadow ledger, with both joins read from this tree: the review ledger, the decision ledger, data/. */
+export function promotionReport({ shadowDir = DEFAULT_SHADOW_DIR, dir = REVIEW_DIR, decisionDir, instrumentsPath = join(REPO_ROOT, 'data', 'instruments.json') } = {}) {
+  const shadow = readLedger(shadowDir);
+  if (!shadow.ok) throw new Error(`the shadow ledger does not verify: ${shadow.errors.join('; ')}`);
+  const reviews = readReviews(dir);
+  if (!reviews.ok) throw new Error(`the review ledger does not verify: ${reviews.errors.join('; ')}`);
+  const decisions = (decisionDir ? readDecisions({ dir: decisionDir }) : readDecisions()).decisions;
+  const edges = new Map(arr(JSON.parse(readFileSync(instrumentsPath, 'utf8')).relationships).map((e) => [e.id, e]));
+  const a1 = a1Verdicts({ runs: shadow.runs, decisions, byKey: reviews.byKey, edges });
+  const a0 = new Map([...reviews.byKey].filter(([, r]) => STAGE_OF[r.class] === 'A0'));
+  return { runs: shadow.runs.length, promotion: promotionOf(shadow.runs, PROMOTION_CRITERIA, a0, a1) };
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
@@ -186,8 +260,16 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       const q = reviewQueue(shadow.runs, readReviews(dir).byKey);
       process.stdout.write(`${q.length} A0/A2 case(s) in ${shadowDir} with no person's verdict${shadow.runs.length ? '' : ' — no shadow run is recorded here'}\n`);
       for (const c of q) process.stdout.write(`  ${c.key}  ${c.class}${c.simulated ? ' (SIMULATED run)' : ''}  would_publish ${c.would_publish}  — ${c.why}\n`);
+    } else if (cmd === 'promotion') {
+      const r = promotionReport({ shadowDir, dir });
+      process.stdout.write(`promotionOf on ${shadowDir}: ${r.runs} recorded run(s), joined with the review ledger and the decision ledger\n`);
+      for (const [stage, p] of Object.entries(r.promotion)) {
+        process.stdout.write(`  ${stage}: ${p.met ? 'MET' : 'not met'} — ${p.real_runs} real run(s), ${p.cases} case(s), ${p.compared} compared, ${p.refused} refused, ${p.corrections} correction(s)\n`);
+        for (const u of p.unmet) process.stdout.write(`      ${u}\n`);
+      }
+      process.stdout.write('  MET is the criteria, not a switch: a stage is switched on only by a grant a person writes at a checkpoint (docs/MODE-2-DESIGN.md §14).\n');
     } else {
-      process.stderr.write('usage: node agent/maintenance/review/review.mjs record --key KEY --outcome upheld|refused --by NAME [--note TEXT] [--shadow DIR] [--dir DIR] | list [--dir DIR] | queue [--shadow DIR] [--dir DIR]\n');
+      process.stderr.write('usage: node agent/maintenance/review/review.mjs record --key KEY --outcome upheld|refused --by NAME [--note TEXT] [--shadow DIR] [--dir DIR] | list [--dir DIR] | queue [--shadow DIR] [--dir DIR] | promotion [--shadow DIR] [--dir DIR]\n');
       process.exit(2);
     }
   } catch (err) {

@@ -365,3 +365,118 @@ counts at the fourth consecutive recorded run, **three weeks after the first**, 
 **What S9b did not do:** it switched no class on and wrote no grant; it did not enable `record`, decide points 1, 2, 3 or 5, or adopt
 SA-0's text (evidence branch, monitoring document, preview pull requests) or SA-2; it dispatched no workflow and pushed no branch but its
 own; it touched no A1 work (edges, `propose`, M-2, Q-4, the `instruments/` pages) and no promotion criterion; F-S9-1 is unassigned.
+
+## 14 · What S10 built, what is still off, and the switch-on runbook (Track M automation S10, 7 Dec 2026)
+
+Written by **Track M automation S10** (`docs/prompts/v2-track-m-automation-s10.md`; `docs/ROADMAP-v2.md` §8, «The scope of the Track M
+automation session S10» and the rows after it), on `claude/gallant-gates-syux6i` from `main` `3d26719`. **The last session of the
+automation programme**, by the author's answer to the scope question: in place of the prompt of a session after, this section ends with
+the runbook the author follows when a stage's criteria are met. One change, one checkpoint: each row was committed before the commit
+applying it. **Nothing is switched on**: no grant, no class, `propose` off unless the owner sets its variable, `record` `if: false`,
+`data/` and `instruments/` byte-identical, no dispatch and no push but this session's branch.
+
+| Step | Row (§8, «Track M automation S10: …») | Decided | Built |
+|---|---|---|---|
+| S10.1 | the scope row | the shadow ledger read: **`shadow/ledger` does not exist** on the remote — the workflow's only runs are the two dispatches of 6 Dec 2026, before S9b's schedule | — |
+| S10.2 | «the preview pull request, the permission» | built, **off by variable**; point 4 of `docs/SNAPSHOT-STORE.md` §8 extended to `maintenance/*` branches and their pull requests, for the composed edge's metadata only | `agent/maintenance/schedule/preview-pr.mjs`: on a `live` run with `REGULATORY_MAINTENANCE_PROPOSE` = `on`, each preview pushed to `maintenance/<edge id>` (never `main`, never forced, once per branch) and opened as one **draft** pull request against `main` through `api.github.com`; the `propose` job gains `contents: write` and `pull-requests: write`; `workflow.mjs` M5, M7, M8, M9, M12 amended, each with planted variants; bundles carry `change_id`. Link 1 of §7 |
+| S10.2 | «"refused", and the join with `promotionOf` for A1» | **decision ledger + review ledger** | `agent/maintenance/review/review.mjs` `a1Verdicts`: a person's latest decision by `proposal_id` (simulated and non-person decisions skipped); `denied`, or a review `refused`, is a refusal; `granted` with the edge as composed upheld, with the edge changed a **correction, counted apart**; `promotionOf` joins it for A1; the `promotion` command. Link 5 of §7 |
+| S10.4 | «Q-4, the revert, read against §0a» | **detect, report, a person removes** — Q-4's «reverted» read as «reported for removal» | `agent/maintenance/schedule/contradiction.mjs`: every published A1 edge read against each run — *contradicted* (the relating text moved and no longer names the related act inside an Article) or *gone* (no row in the latest `relations-v1` answer) — in the run's `machine_edges` and at the head of the review queue; **nothing removed**: §0a and `agent/release/machine.mjs` unchanged |
+| S10.3 | «M-2, built as measured» | **as measured**: about +9% (8 requests, 2.18 MB, 15.6 s on one live acquisition), no cap | `agent/cellar/acquire.mjs` phase 4: the relating act of each of this run's A1 candidates whose text the store lacks, manifestation only; the texts stay in the store, under the reuse points |
+| S10.5 | «the `instruments/` pages, and who regenerates them» | **the machine regenerates, the gate checks** | `agent/policy/governance.mjs`: `instruments/`, `network.html`, `datasets.html` eligible, and only to a `production` grant whose one category is `document_relation`; `agent/release/machine.mjs` `generatedPageProblems`: an A1 commit carries only its added edges' two ends' pages and the two lists; any page in an A0 or A2 commit refused (test G19d) |
+| S10.6 | «the contract for an edge with `machine_record`» | **expand the readers, defer the acceptance** | `tools/machine-record.mjs` admits A1 on a relationship, with `last_verified: null` and `requires_verification: true`; `tools/map-audit.mjs` M-09 admits that null on such an edge and no other; `tools/data-contract.json` **not** accepted (the MAJOR, `instruments` 2.0.0 → 3.0.0, lands with the first A1 record) |
+| S10.7 | — (a reading, no change) | `promotionOf` reported, below | — |
+
+Each code change has its test, failing before and passing after. **The session's own judgments, stated for the author:**
+
+- **M-2 gaps do not halt.** A relating act fetched on demand that does not answer is recorded as a retrieval gap marked `on_demand: 'M-2'`
+  (`agent/snapshots/record.mjs` `observeGap`), and `anomaliesOf` (mechanism 5) skips it: otherwise every unserved relating act would halt
+  the whole run, which M-2's row did not ask for. The A1 candidate it concerns stays held by criterion 1, as before M-2.
+- **Two earlier tests were changed, not only extended.** S9.2's boundary test of `review.mjs` now admits exactly one read of `data/`,
+  `data/instruments.json`, which the A1 join needs to tell an edge granted as composed from one changed; S9.3's «an edge's machine record
+  is not yet admitted» is replaced by S10.6's assertions.
+- **The workflow's header comment** still called `propose` dry; corrected under S10.2's row (comment only).
+
+**`promotionOf`, as reported (S10.7).** `node agent/maintenance/review/review.mjs promotion` on an empty ledger — there is none to fetch:
+**0 real runs; A0 0 of 10 cases, 0 read; A1 0 of 20, 0 compared; not met.** Nothing is switched on, for that reason first.
+
+When, at the earliest. The first scheduled run is **Wednesday 9 Dec 2026**, 04:41 UTC; a fresh ledger's first run halts on the standing
+list (§6), which leaves the streaks intact. A case first counts at its fourth consecutive recorded run: **30 Dec 2026** at the earliest,
+if GitHub runs every schedule (a skipped or failed run is not recorded, and «consecutive» is the ledger's, not the calendar's).
+
+- **A0** needs 10 cases, each read by a person, with at most 10 ready in one run: 30 Dec 2026 at the earliest — **but S7's real runs saw
+  no A0 detection on this corpus** (M-3): A0 is met only when changes reach rules.
+- **A1** needs 20 cases, each compared with a person's decision, and its cap is 3 per run, above which nothing of A1 would publish
+  (mechanism 4): at least seven runs with cases, from the fourth — **10 Feb 2027** at the earliest. **S7's real runs saw 11 A1
+  detections in all** (3 eligible), S10.3's measurement 10 candidates: **today's corpus cannot supply 20**; A1 is met only as new amending
+  or repealing acts appear, and only with `propose` switched on, so that each case has a pull request a person decides.
+
+**Found and not changed:**
+
+- **F-S10-1 · nothing writes a machine commit.** The release gate judges a `maintenance-auto: ` commit (`agent/release/machine.mjs`) and
+  `agent/policy/` can hold a mode-2 grant, but **no code composes one**: nothing writes an edge with `machine_record`, regenerates its
+  pages, commits it with `Proposal`, `Grant`, `Machine-Class` and `Change-Id`, and brings it to `main`. `met: true` and a grant are
+  therefore necessary and **not sufficient**: the writer is work of its own, behind its own rows, and how it reaches `main` is a question
+  for branch protection (`docs/DEPLOYMENT.md` §3a) as much as for the gate. No session is planned for it: it is worth building only once
+  a stage is met.
+- **F-S10-2 · A1's cap and M-2.** With M-2 the eight relating acts that were `source_unavailable` may now be held; if more than 3 A1
+  cases are ready in one run, **none** would publish and all go to a person, until decisions bring the ready count to 3 or fewer (a
+  merged edge is recorded and leaves the candidates). How the code reads; no real run since M-2 has measured it.
+- **F-S10-3 · a person's reading under a machine record.** `docs/SCHEMA-EVOLUTION.md` §4 says `machine_record` stays once a person adds
+  `last_verified`; S10.6's reader, like S9's `requires_verification` rule for A0 and A2, refuses a dated edge that still carries it.
+  Which of the two a person's reading leaves is **F-S9-1**, left open by the S10 prompt.
+- **F-S9b-2 and F-S9b-3** stand: no run has yet said whether the repository's Actions settings honour the shadow job's `contents: write`;
+  the same is now true of the `propose` job's two write permissions.
+
+### 14.1 · The switch-on runbook
+
+For the author. Each step is a person's; the tree enables nothing by itself, and every number below is the author's, set in §9.
+
+**1 · Read the shadow ledger.** After a scheduled Wednesday run:
+
+```
+git fetch origin shadow/ledger
+mkdir -p /tmp/shadow && git show origin/shadow/ledger:shadow-ledger.jsonl > /tmp/shadow/shadow-ledger.jsonl
+node agent/maintenance/review/review.mjs queue     --shadow /tmp/shadow
+node agent/maintenance/review/review.mjs promotion --shadow /tmp/shadow
+```
+
+`promotion` joins the review ledger (`agent/maintenance/review/reviews.jsonl`) and the decision ledger
+(`agent/implement/decisions/decisions.jsonl`). A ledger that does not verify is reported, never repaired.
+
+**2 · Make the cases count.** A case that no person has judged never counts.
+
+- *A0 (and A2).* Read each queued case against its source and record the verdict yourself:
+  `node agent/maintenance/review/review.mjs record --key KEY --outcome upheld|refused --by "<your name>" --shadow /tmp/shadow`, then commit
+  `reviews.jsonl`. Contradicted or gone A1 edges (Q-4) head the queue: removing one is a mode-1 commit of yours.
+- *A1.* Set the repository variable `REGULATORY_MAINTENANCE_PROPOSE` to `on`, and in the repository's settings allow GitHub Actions to
+  create pull requests; a ruleset on `maintenance/*` is yours to choose. Each live run then opens draft pull requests; decide each
+  proposal in the decision ledger by its `proposal_id` (granted or denied), or close the pull request and record
+  `--outcome refused` for its `A1|<change id>` key. A merge with the edge edited is a correction, counted apart.
+
+**3 · The check.** A stage may be switched on only when `promotion` prints `MET` for it: enough real cases, each compared, **none
+refused**. `MET` is the criteria, not a switch.
+
+**4 · The checkpoint.** A row in `docs/ROADMAP-v2.md` §8 in your words, committed first; then **one grant per stage**, written by you —
+a grant mixing a mode-2 category with any other is refused — through `node agent/policy/cli.mjs grant`, with `--by`, `--authority`
+(the row) and `--until` (an expiry: a grant with no end is refused), `--environments production`, and:
+
+| Stage | `--categories` | `--paths` | `--fields` |
+|---|---|---|---|
+| A0 (rules only, S10.5's row) | `uncertainty_flag` | `data/applicability.json` | `data/applicability.json:rules[].requires_verification\|machine_record` |
+| A1 | `document_relation` | `data/instruments.json,instruments/,network.html,datasets.html` | `data/instruments.json:relationships[]\|machine_record` |
+
+`validateGrant()` refuses a grant that breaks a rule and says which; nothing in this section was run against the grant ledger, which is a
+person's. In the commit of the first machine record of a class, accept the data contract (`node tools/data-contract.mjs accept
+<dataset>`, a person's) and set its `$schema_version` line to the version `accept` gives: by S9's and S10.6's rows a MINOR for the first
+A0 or A2 record of a dataset (2.0.0 → 2.1.0 today), a MAJOR for the first A1 edge (`instruments` → 3.0.0) (`docs/SCHEMA-EVOLUTION.md` §4).
+
+**5 · What still has to exist** before anything is published: the writer of F-S10-1. Until it is built, a grant authorises a commit that
+nothing makes.
+
+**6 · Switching off.** `node agent/policy/cli.mjs revoke --grant <grant_id> --by "<your name>"`, and unset `REGULATORY_MAINTENANCE_PROPOSE`.
+A revoked or expired grant enables nothing; the gate refuses a `maintenance-auto: ` commit under it from that moment.
+
+**What S10 did not do:** it switched no class on and wrote no grant; it did not enable `record`, decide reuse points 1, 2, 3 or 5, or
+change a promotion criterion; it did not set `REGULATORY_MAINTENANCE_PROPOSE` or any repository setting; it dispatched no workflow, pushed
+no branch but its own, and wrote nothing to `shadow/ledger`, the review ledger or the decision ledger; it read no legal text for its
+meaning; F-S9-1 is still unassigned.

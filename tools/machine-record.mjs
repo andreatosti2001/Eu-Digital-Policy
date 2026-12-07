@@ -21,8 +21,14 @@
        true on the same record — an alert only ever adds uncertainty
      · on a claim: refused. data/claims.json is never-automatic (T4), so
        a claim an alert reaches is held for a person, never written
-     · on a relationship: refused until S10 (A1), whose null-dated edge
-       also needs the contract's MAJOR bump and map-audit M-09
+     · on a relationship (Track M automation S10, S10.6; docs/ROADMAP-v2.md
+       §8, «Track M automation S10: the contract for an edge with
+       `machine_record`»): the same four keys, class A1 only, with
+       `last_verified: null` and `requires_verification: true` beside it
+       — an edge a machine added and no person has read. tools/map-audit.mjs
+       M-09 admits that null on such an edge and on no other. The data
+       contract is still not accepted for it: the MAJOR bump (null where
+       a string was) lands with the first A1 record
      · anywhere else: refused
    It reads values; it never reads a legal text, and it decides nothing
    about whether an alert is right — that is a person's, in the review
@@ -31,7 +37,7 @@
 
 export const MACHINE_RECORD_KEYS = Object.freeze(['class', 'recorded_at', 'change_id', 'verification_id']);
 /** Where a machine record may stand in S9, and the classes it may carry there. */
-export const MACHINE_RECORD_HOMES = Object.freeze({ rule: Object.freeze(['A0', 'A2']), provision: Object.freeze(['A0', 'A2']) });
+export const MACHINE_RECORD_HOMES = Object.freeze({ rule: Object.freeze(['A0', 'A2']), provision: Object.freeze(['A0', 'A2']), relationship: Object.freeze(['A1']) });
 
 const arr = (x) => (Array.isArray(x) ? x : []);
 const DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
@@ -62,6 +68,7 @@ function shapeProblems(where, home, rec) {
   if (typeof m.change_id !== 'string' || !CHANGE_ID.test(m.change_id)) say(`change_id ${JSON.stringify(m.change_id)} is not an rchg- id`);
   if (!(m.verification_id === null || typeof m.verification_id === 'string')) say(`verification_id ${JSON.stringify(m.verification_id)} is neither a string nor null`);
   if (rec.requires_verification !== true) say('a machine record only adds uncertainty: requires_verification must be true beside it');
+  if (home === 'relationship' && rec.last_verified !== null) say(`an A1 edge carries last_verified null — no machine writes a reading date (docs/AI-SAFE-BOUNDARIES.md §0a); found ${JSON.stringify(rec.last_verified)}`);
   return out;
 }
 
@@ -86,7 +93,9 @@ export function machineRecordAudit(db) {
     if ('machine_record' in i) errors.push(`MACHINE-RECORD data/instruments.json instrument ${i.id}: an instrument never carries machine_record — mode 2 changes no instrument's own fields (docs/AI-SAFE-BOUNDARIES.md §0a)`);
   }
   for (const e of arr(db.instruments?.relationships)) {
-    if ('machine_record' in e) errors.push(`MACHINE-RECORD data/instruments.json relationship ${e.id}: an edge's machine record is A1's, not admitted before S10 (its null last_verified needs the contract's MAJOR bump and map-audit M-09)`);
+    if (!('machine_record' in e)) continue;
+    count += 1;
+    errors.push(...shapeProblems(`data/instruments.json relationship ${e.id}`, 'relationship', e));
   }
   for (const c of arr(db.claims?.claims)) {
     if ('machine_record' in c) errors.push(`MACHINE-RECORD data/claims.json claim ${c.id}: a claim never carries machine_record — data/claims.json is never-automatic (docs/ROADMAP-v2.md §8, «Track M automation S8: T4, the grants»)`);

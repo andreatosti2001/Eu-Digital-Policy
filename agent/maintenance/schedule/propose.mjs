@@ -26,6 +26,12 @@
    trailer; no Dispatch-Key trailer» — measured in S4 and again in this
    module's suite. Pushing `maintenance/*` and opening the preview
    pull request are a later session's, after S6.
+   *(7 Dec 2026, Track M automation S10, S10.2: built, as a separate
+   module — agent/maintenance/schedule/preview-pr.mjs, run by the
+   workflow's next step on a live run only, reads these bundles,
+   pushes `maintenance/<edge id>` and opens one draft pull request each
+   (§8, «Track M automation S10: the preview pull request, the
+   permission»). This module still pushes nothing.)*
 
    It never writes the repository's data/, signs nothing, reads no key
    and records no decision.
@@ -79,7 +85,7 @@ export async function propose({ switchValue, storeRoot, out, asOf, simulated = f
       const file = `${safe(composed.edge.id)}.bundle`;
       execFileSync('git', ['bundle', 'create', '-q', join(out, file), pv.branch, `^${base}`], { cwd: root, stdio: ['ignore', 'pipe', 'pipe'] });
       bundles.push({
-        bundle: file, branch: pv.branch, base, commit: pv.commit, proposal_id: pv.proposal.proposal_id, proposal_sha256: pv.fingerprint,
+        bundle: file, branch: pv.branch, base, commit: pv.commit, proposal_id: pv.proposal.proposal_id, proposal_sha256: pv.fingerprint, change_id: composed.change?.change_id ?? null,
         files: pv.produced, unexpected_check_failures: pv.checks.delta.flatMap((d) => d.unexpected),
         pushed: false, pull_request: null,
       });

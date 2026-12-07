@@ -107,12 +107,15 @@ export class SnapshotHistory {
     return lines.length ? lines[lines.length - 1] : null;
   }
 
-  observeGap(gap, { celex, discriminator }) {
+  /* `on_demand` (Track M automation S10, S10.3): a relating act's manifestation retrieved by M-2, not a CELEX of the
+     watchlist; carried on the run record so a reader can tell the two apart (agent/maintenance/schedule/shadow.mjs). */
+  observeGap(gap, { celex, discriminator, on_demand = null }) {
     const last = this.#lastKnown(celex, discriminator);
     this.gaps.push({
       gap_id: gap.gap_id,
       celex,
       discriminator,
+      ...(on_demand ? { on_demand } : {}),
       what_is_missing: gap.what_is_missing,
       last_known_snapshot_id: last?.snapshot_id ?? null,
       last_known_sha256: last?.sha256 ?? null,

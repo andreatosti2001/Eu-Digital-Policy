@@ -17,7 +17,11 @@
  *         reference to a tier-1 source carries a structural locator.
  *         Whether a source id RESOLVES is validate.mjs's (M-01); not
  *         duplicated here.
- *   M-09  a summary of at least 20 characters; `last_verified` an ISO date.
+ *   M-09  a summary of at least 20 characters; `last_verified` an ISO date
+ *         — or null on an edge whose `machine_record.class` is `A1`, an edge
+ *         the maintenance pipeline added and no person has read (S10.6,
+ *         docs/ROADMAP-v2.md §8, «Track M automation S10: the contract for an
+ *         edge with `machine_record`»; its shape is tools/machine-record.mjs's).
  *         A date after the audit date is a property of the date asked, not
  *         of the tree, so a WARNING (VERIFIED_AFTER_AS_OF), as register-audit.mjs
  *         decided on 27 Oct 2026.
@@ -120,7 +124,8 @@ export function mapAudit(db, asOf) {
 
     /* M-09 · a summary, and a date */
     if (typeof r.summary !== 'string' || r.summary.trim().length < 20) errors.push(`M-09 ${w}: no summary of at least 20 characters — the edge's note, a sentence a reader can check against the locator`);
-    if (!(typeof r.last_verified === 'string' && ISO.test(r.last_verified))) errors.push(`M-09 ${w}: last_verified missing or not a date`);
+    const unreadMachineEdge = r.last_verified === null && isObj(r.machine_record) && r.machine_record.class === 'A1';
+    if (!(typeof r.last_verified === 'string' && ISO.test(r.last_verified)) && !unreadMachineEdge) errors.push(`M-09 ${w}: last_verified missing or not a date`);
     else if (asOf && r.last_verified > asOf) warnings.push(`VERIFIED_AFTER_AS_OF ${w}: last_verified ${r.last_verified} is after the audit date ${asOf}`);
 
     const direct = refs.filter((s) => isObj(s) && s.supports === 'supports:direct');

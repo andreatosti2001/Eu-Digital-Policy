@@ -1074,3 +1074,20 @@ test('S8 · T3 · uncertainty_flag and document_relation are derived only from o
     assert.ok(!DEFAULT_POLICY.enabled_categories.includes(c));
   }
 });
+
+/* S10.5 (7 Dec 2026; docs/ROADMAP-v2.md §8, «Track M automation S10: the `instruments/` pages, and who regenerates them»):
+   the generated pages of an edge are grantable to an A1 production grant, and to nothing else. Fixture grants only. */
+test('S10.5 · the generated pages: grantable only to a production grant whose one category is document_relation', async () => {
+  const { validateGrant, GENERATED_PAGE_PATHS, governanceSelfCheck } = await import('./governance.mjs');
+  assert.deepEqual([...GENERATED_PAGE_PATHS], ['instruments/', 'network.html', 'datasets.html']);
+  const base = { grant_id: 'grant-fixture-pages', action: 'enable', max_automatic_risk: 'low', decided_by: 'a-named-person-who-is-not-an-agent',
+    decided_at: '2026-12-07T00:00:00Z', expires_at: '2099-01-01T00:00:00Z', authority: 'a fixture grant; in force nowhere' };
+  const a1 = { ...base, categories: ['document_relation'], environments: ['production'], path_allowlist: ['data/instruments.json', 'instruments/', 'network.html', 'datasets.html'], field_allowlist: { 'data/instruments.json': ['relationships[]', 'machine_record'] } };
+  const pageRefusals = (g) => validateGrant(g, { now: '2026-12-07T00:00:00Z' }).filter((r) => /generated page/.test(r.why));
+  assert.deepEqual(pageRefusals(a1), [], 'A1 in production: admitted');
+  assert.equal(pageRefusals({ ...a1, categories: ['uncertainty_flag'], field_allowlist: { 'data/instruments.json': ['provisions[].requires_verification', 'machine_record'] } }).length, 1, 'A0 never carries a page');
+  assert.equal(pageRefusals({ ...a1, categories: ['document_relation', 'uncertainty_flag'] }).length, 1, 'not with another category');
+  assert.equal(pageRefusals({ ...a1, environments: ['ci'] }).length, 1, 'not outside production');
+  assert.equal(pageRefusals({ ...base, categories: ['url_status_update'], environments: ['ci'], path_allowlist: ['network.html'], field_allowlist: {} }).length, 1, 'never to the runner');
+  assert.equal(governanceSelfCheck().ok, true, 'the eligible and never-automatic lists still agree');
+});

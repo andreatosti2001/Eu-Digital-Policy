@@ -14,18 +14,23 @@
 #     (§8, «Track M automation S9b: the schedule, only the schedule»,
 #     7 Dec 2026): a scheduled run is `live`, so acquire, assess and
 #     shadow run; record stays off and propose stays the owner's. SA-0's
-#     text is NOT adopted — no evidence branch, no monitoring document,
-#     no preview pull request. A person may still dispatch it.
+#     text is NOT adopted — no evidence branch, no monitoring document.
+#     (The preview pull request is S10's, below, and the owner's switch.)
+#     A person may still dispatch it.
 #   · `record` is DISABLED IN CODE (`if: false`): the five reuse points
 #     of docs/SNAPSHOT-STORE.md §8 are undecided (§8, «Track M
 #     automation S5: the five reuse points …»). Enabling it is a commit
 #     that cites the §8 row deciding them; no variable enables it.
 #   · `propose` runs only when the repository variable
 #     REGULATORY_MAINTENANCE_PROPOSE is exactly `on`, which only the
-#     owner sets and nobody has set — and even then it is DRY: it holds
-#     contents:read, builds the preview commit in a temporary clone and
-#     uploads it as a git bundle. It pushes nothing and opens no pull
-#     request (§8, the same row: «propose dry»).
+#     owner sets and nobody has set. It builds the preview commit in a
+#     temporary clone and uploads it as a git bundle; on a `live` run
+#     only, it also pushes each preview to `maintenance/<edge id>` and
+#     opens one DRAFT pull request against main — never main, never
+#     forced, once per branch (agent/maintenance/schedule/preview-pr.mjs;
+#     §8, «Track M automation S10: the preview pull request, the
+#     permission», 7 Dec 2026, which replaced S5's «propose dry»). The
+#     preview commit carries no Approval: the release gate refuses it.
 #
 # THE JOB SPLIT IS A PERMISSION BOUNDARY, as in source-scout.yml.
 # `acquire` is the only job that makes a request beyond github.com, and
@@ -433,14 +438,20 @@ jobs:
   # ----------------------------------------------------------
   # 5. PROPOSE — off unless the owner sets the variable; dry when on
   # ----------------------------------------------------------
+  # S10.2 (7 Dec 2026): docs/ROADMAP-v2.md §8, «Track M automation S10:
+  # the preview pull request, the permission». Still off unless the owner
+  # sets the variable; on a live run it then pushes maintenance/<edge id>
+  # (never forced, never main, skipped if the branch exists) and opens
+  # one draft pull request per preview. It never merges or approves.
   propose:
-    name: Propose, dry (off unless the owner switches it on)
+    name: Propose (off unless the owner switches it on)
     needs: [acquire, assess]
     if: ${{ !cancelled() && needs.assess.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
-      contents: read
+      contents: write
+      pull-requests: write
     env:
       PROPOSE_SWITCH: ${{ vars.REGULATORY_MAINTENANCE_PROPOSE }}
 
@@ -450,7 +461,7 @@ jobs:
         run: |
           if [ "$PROPOSE_SWITCH" = "on" ]; then
             echo "on=true" >> "$GITHUB_OUTPUT"
-            echo "propose is switched on by the repository variable: previews are built and bundled, nothing is pushed."
+            echo "propose is switched on by the repository variable: previews are built and bundled; on a live run each is pushed to maintenance/* and opened as a draft pull request."
           else
             echo "on=false" >> "$GITHUB_OUTPUT"
             echo "::notice title=Propose switched off::The repository variable REGULATORY_MAINTENANCE_PROPOSE is not «on». Nothing was cloned, applied, committed or proposed."
@@ -482,6 +493,12 @@ jobs:
           SIM=""
           if [ "$MAINT_MODE" != "live" ]; then SIM="--simulated"; fi
           node agent/maintenance/schedule/propose.mjs --switch "$PROPOSE_SWITCH" --root "$RUNNER_TEMP/store" --out "$RUNNER_TEMP/previews" --as-of "$(date -u +%F)" $SIM
+
+      - name: Push each preview to maintenance/*, and open its draft pull request (live only)
+        if: steps.switch.outputs.on == 'true' && env.MAINT_MODE == 'live'
+        env:
+          PUSH_TOKEN: ${{ github.token }}
+        run: node agent/maintenance/schedule/preview-pr.mjs --previews "$RUNNER_TEMP/previews" --repo "$GITHUB_REPOSITORY"
 
       - name: Store the previews
         if: steps.switch.outputs.on == 'true'
