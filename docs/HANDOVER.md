@@ -13,7 +13,7 @@
 - **Measured**: the battery — 1657 tests, 9 new, no suite added; validators and `data/` byte-identical; the gate's C7/C8 on the real history unchanged (`docs/CURRENT-ARCHITECTURE.md` §12).
 - **Found and not changed**: **F-3** — `policyInForce` intersects environments across grants, so a production-only grant would disable the existing runner's (`docs/LIMITED-AUTONOMY.md` §3; S9's question). A1's regeneration of `instruments/` pages lies outside the eligible paths (S10).
 - **Not done**: nothing switched on — no class publishes, no grant names the new categories, `record` `if: false`, the variable unset, `propose` not run; no key, signature or secret; `agent/orchestrator/dispatchers.mjs` not created; SA-0 and SA-2 not adopted; T7 (the page label), T8, T9 not amended; no published file changed.
-- **Branch register:** `claude/serene-gauss-67axfj`, pushed; disposition at the final checkpoint (§8, «Final checkpoint of the Track M automation session S8»). `origin/main` `3dfa866` re-fetched before this write, unchanged since the session's start. Unregistered: none.
+- **Branch register:** `claude/serene-gauss-67axfj`, disposition: final checkpoint approved («Open the PR (Recommended)», §8, «Final checkpoint of the Track M automation session S8»); pushed, and a pull request to `main` opened by the session, to be merged by the author. `origin/main` `3dfa866` re-fetched before this write, unchanged since the session's start. Unregistered: none.
 
 ## Out of sequence: Track M automation S7, the mode 2 design and the shadow mode (6–7 Dec 2026)
 
