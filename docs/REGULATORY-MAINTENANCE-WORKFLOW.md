@@ -32,7 +32,7 @@ every switched-on stage passing, `record` skipped by its `if: false`, `propose` 
 | Job | Network | Token | Writes | Today |
 |---|---|---|---|---|
 | `acquire` | `publications.europa.eu` only in `live` mode — the host is fixed in `agent/cellar/acquire.mjs` `LIVE_OPTIONS`, and a redirect off it is refused; none in `mock` mode | `contents: read`, `persist-credentials: false` | `$RUNNER_TEMP/store`, then artifacts (90 days): the store, the records, the trace | runs on dispatch. Runs the suites of S1–S5 and `cli.mjs check` first; starts the store from `evidence/cellar`, read without a credential — absent today, so every comparison is `no_previous`; verifies the store twice; fails if the tracked tree changed |
-| `assess` | none | `contents: read`, `persist-credentials: false` | artifacts: `assessment.json`, `monitor.md`, `summary.md`, the records, the trace; the job summary; `::warning title=Regulatory change::` when a relation is unrecorded | runs on dispatch |
+| `assess` | none | `contents: read`, `persist-credentials: false` | artifacts: `assessment.json`, `monitor.md`, `summary.md`, the records, the trace; the job summary; `::warning title=Regulatory change::` when a relation is unrecorded *(7 Dec 2026, Track M automation S7: `assessment.json` and `summary.md` also list the detector's `not_compared` rows and coverage gaps — F-1 — and the records each confirmed change's impact reaches)* | runs on dispatch |
 | `record` | github.com | `contents: write` | `evidence/cellar` only, after the guard, never forced | **`if: false` in the code** |
 | `propose` | none beyond the checkout | `contents: read` | artifacts only: one git bundle per preview, and `propose.json` | **off**: its first step reads `vars.REGULATORY_MAINTENANCE_PROPOSE`; every later step runs only if that is exactly `on` |
 
@@ -117,7 +117,8 @@ declaring `Proposal:` and no `Approval:`, refused by C7 («no Approval trailer»
 
 `node --test agent/maintenance/schedule/selftest.mjs` — 13 tests, no network, about 15 s. *(6 Dec 2026, Track M automation S6: 18 tests,
 about 22 s — five added for the faults carried end to end, the evidence branch moved between `acquire` and `record`, and replay;
-`docs/MAINTENANCE-FIRST-RUN-2026-12-06.md` §3–§4.)* The guard accepts a first commit and an appended
+`docs/MAINTENANCE-FIRST-RUN-2026-12-06.md` §3–§4.)* *(7 Dec 2026, Track M automation S7: 25 tests, about 22 s — one for F-1, six for the
+shadow mode of mode 2, `agent/maintenance/schedule/shadow.mjs`, which no job of the workflow runs; `docs/MODE-2-DESIGN.md`.)* The guard accepts a first commit and an appended
 run and refuses an object rewritten, deleted, or misnamed, a run rewritten, a history line changed, a history cut, a partial line, six
 paths outside the layout and a link; `record` commits and a reachable remote holds no ref; the real workflow passes M0–M12 and the release
 reader still passes; each of M1–M12 fails on a planted variant, and an unreadable file fails M0; `propose` off for `undefined`, `null`, `''`,
