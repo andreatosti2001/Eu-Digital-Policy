@@ -183,7 +183,10 @@ function classify({ report, corpus, corrigenda }) {
         why += ` M-1 (decided 7 Dec 2026): a «repeals» edge beside a «${inst?.legislative_status ?? 'no'}» status is held for a person — it is eligible only beside ${M1_REPEALS_ONLY_BESIDE}, and mode 2 never changes a status (mechanism 3).`;
       }
       /* the join key with a person's decision (S8.4, 7 Dec 2026): the DataProposal's id, carried by composed[] */
-      entries.push({ ...base, key: `A1|${c.change_id}`, class: 'A1', eligible, channels: c.check === 'confirmed' ? 2 : 1, proposal_id: op?.proposal_id ?? null, why });
+      /* S10.2 (7 Dec 2026; §8, «Track M automation S10: «refused», and the join with `promotionOf` for A1»): the edge as
+         composed — ids and the locator unit only — so a correction (a merge with the edge edited) can be told apart */
+      const edge = op ? { id: op.edge_id, from: op.from, to: op.to, kind: op.kind, at: op.at } : null;
+      entries.push({ ...base, key: `A1|${c.change_id}`, class: 'A1', eligible, channels: c.check === 'confirmed' ? 2 : 1, proposal_id: op?.proposal_id ?? null, edge, why });
 
       const imp = impacts.get(c.change_id);
       const reached = imp ? arr(imp.reaches).filter((n) => A0_KINDS.includes(n.kind)) : [];
@@ -291,7 +294,7 @@ export function shadowRun({ report, store, corpus, previous = null, policy = SHA
     stability,
     person_comparison: {
       available: entries.some((e) => e.person !== null),
-      why: `A1: \`propose\` is off and builds no pull request; no preview pull request exists, so no person has decided an A1 case (S7.4). A0, A2: ${entries.filter((e) => e.person !== null).length} case(s) carry a person's verdict from the review ledger (S9.2)${reviews ? '' : ' — no review ledger was read for this run'}.`,
+      why: `A1: a person's decision on the preview pull request is joined at report time, by \`proposal_id\`, from the decision ledger and the review ledger (S10.2, agent/maintenance/review/review.mjs a1Verdicts) — never attached to a run; the pull request exists only once the owner switches \`propose\` on. A0, A2: ${entries.filter((e) => e.person !== null).length} case(s) carry a person's verdict from the review ledger (S9.2)${reviews ? '' : ' — no review ledger was read for this run'}.`,
     },
     entries,
   };
@@ -360,7 +363,7 @@ export function recordShadow({ dir, run }) {
  * the review ledger's honoured verdicts by key, agent/maintenance/review/review.mjs — is joined here,
  * so a verdict a person wrote after the run counts. A1 is still compared with nothing.)*
  */
-export function promotionOf(runs, criteria = PROMOTION_CRITERIA, reviews = null) {
+export function promotionOf(runs, criteria = PROMOTION_CRITERIA, reviews = null, a1 = null) {
   const real = arr(runs).filter((r) => r.simulated === false);
   const out = {};
   for (const stage of Object.keys(criteria)) {
@@ -368,14 +371,21 @@ export function promotionOf(runs, criteria = PROMOTION_CRITERIA, reviews = null)
     const seen = new Map();
     for (const r of real) for (const e of arr(r.entries)) if (STAGE_OF[e.class] === stage && e.would_publish === true) seen.set(e.key, e);
     /* a verdict written after the run counts: the review ledger is joined here, by key (S9.2); A1's comparison is S10's */
-    const cases = [...seen.values()].map((e) => (reviews && stage === 'A0' && reviews.has(e.key) ? { ...e, person: personOf(reviews.get(e.key)) } : e));
-    const compared = cases.filter((e) => e.person !== null && e.person !== undefined);
+    /* S10.2: for A1, `a1` — a person's decision by key, as agent/maintenance/review/review.mjs a1Verdicts() joins it from
+       the decision ledger (by proposal_id) and the review ledger — is joined here; a correction is counted apart */
+    const cases = [...seen.values()].map((e) => {
+      if (reviews && stage === 'A0' && reviews.has(e.key)) return { ...e, person: personOf(reviews.get(e.key)) };
+      if (a1 && stage === 'A1' && a1.has(e.key)) return { ...e, person: a1.get(e.key) };
+      return e;
+    });
+    const corrections = cases.filter((e) => e.person?.outcome === 'correction');
+    const compared = cases.filter((e) => e.person !== null && e.person !== undefined && e.person.outcome !== 'correction');
     const refused = compared.filter((e) => e.person?.outcome === 'refused');
     const unmet = [];
     if (cases.length < c.min_cases) unmet.push(`${cases.length} real case(s) would have published, fewer than ${c.min_cases}`);
     if (compared.length < c.min_cases) unmet.push(`${compared.length} compared with ${c.compared_with}, fewer than ${c.min_cases}`);
     if (refused.length > c.refused) unmet.push(`${refused.length} refused by the person`);
-    out[stage] = { real_runs: real.length, cases: cases.length, compared: compared.length, refused: refused.length, criteria: c, met: unmet.length === 0, unmet };
+    out[stage] = { real_runs: real.length, cases: cases.length, compared: compared.length, refused: refused.length, corrections: corrections.length, criteria: c, met: unmet.length === 0, unmet };
   }
   return out;
 }

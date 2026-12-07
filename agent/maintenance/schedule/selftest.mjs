@@ -1034,9 +1034,9 @@ test('S7.3 · the shadow module publishes nothing: no write but its directory, n
    A2» — the design — and «Track M automation S9: where the review ledger lives»): the review ledger. A person's verdict, one
    line per shadow key, chained; an agent, the pipeline, a bot or a SIMULATED name refused at write and at read. Placeholders
    only: the names below are fixtures of a person, not people. */
-test('S9.2 · the review ledger: a person\'s verdict per key, chained; an agent, a bot, a SIMULATED name, an unknown or A1 key, a second verdict refused', async () => {
+test('S9.2 · the review ledger: a person\'s verdict per key, chained; an agent, a bot, a SIMULATED name, an unknown key, an A1 «upheld», a second verdict refused', async () => {
   const { recordReview, readReviews, notAPerson, REVIEW_FILE, REVIEWABLE_CLASSES } = await import('../review/review.mjs');
-  assert.deepEqual([...REVIEWABLE_CLASSES], ['A0', 'A2']);
+  assert.deepEqual([...REVIEWABLE_CLASSES], ['A0', 'A2', 'A1'], 'A1 since S10.2, for a pull request closed unmerged');
   const dataDir = shadowData();
   const dataBefore = readdirSync(dataDir).map((f) => sha(readFileSync(join(dataDir, f))));
   const { store, report } = await shadowWorld(tmp('shadow-store-'), dataDir);
@@ -1054,7 +1054,7 @@ test('S9.2 · the review ledger: a person\'s verdict per key, chained; an agent,
   }
   assert.throws(() => rec({ key: a2.key, outcome: 'maybe', decided_by: 'Placeholder Person' }), /outcome/);
   assert.throws(() => rec({ key: 'A2|rchg-0000', outcome: 'upheld', decided_by: 'Placeholder Person' }), /no recorded shadow run holds/);
-  assert.throws(() => rec({ key: a1.key, outcome: 'upheld', decided_by: 'Placeholder Person' }), /no recorded shadow run holds an A0 or A2 case/, 'A1 is compared on its pull request (S10), not here');
+  assert.throws(() => rec({ key: a1.key, outcome: 'upheld', decided_by: 'Placeholder Person' }), /upheld by a decision in the decision ledger/, 'an A1 case is upheld by a decision, never here (S10.2)');
   assert.ok(!existsSync(join(dir, REVIEW_FILE)), 'nothing written by a refusal');
 
   const line = rec({ key: a2.key, outcome: 'upheld', decided_by: 'Placeholder Person', note: 'a fixture' });
@@ -1113,11 +1113,78 @@ test('S9.2 · the join: shadowRun attaches a verdict to an A0/A2 entry by key an
 
 test('S9.2 · the review module writes only its file: no request, no git, no data/, no dispatcher; its directory is never-automatic', async () => {
   const src = readFileSync(join(HERE, '..', 'review', 'review.mjs'), 'utf8');
-  assert.doesNotMatch(src, /fetch\(|HttpTransport|child_process|execFile|spawn\(|dispatchers\.mjs|last_verified\s*[:=]|attestation\s*[:=]|join\([^)]*'data'|loadCorpus/);
+  assert.doesNotMatch(src, /fetch\(|HttpTransport|child_process|execFile|spawn\(|dispatchers\.mjs|last_verified\s*[:=]|attestation\s*[:=]|loadCorpus/);
+  /* S10.2 (7 Dec 2026; §8, «Track M automation S10: «refused», and the join …»): a correction is read against the edge in
+     data/, so one file of data/ is named — data/instruments.json, read and never written; no other data/ path */
+  assert.deepEqual([...src.matchAll(/join\([^)]*'data'[^)]*\)/g)].map((m) => m[0]), ["join(REPO_ROOT, 'data', 'instruments.json')"]);
+  assert.match(src, /readFileSync\(instrumentsPath/);
   const writes = src.match(/(writeFileSync|appendFileSync|mkdirSync)\(([^,)]+)/g) ?? [];
   for (const w of writes) assert.match(w, /\(join\(dir|\(dir/, `every write is under the directory given: ${w}`);
   const { NEVER_AUTOMATIC_PATHS } = await import('../../policy/governance.mjs');
   assert.ok(NEVER_AUTOMATIC_PATHS.some(([n]) => n === 'agent/maintenance/review/'));
+});
+
+/* Track M automation S10 (7 Dec 2026; docs/ROADMAP-v2.md §8, «Track M automation S10: «refused», and the join with
+   `promotionOf` for A1»): a person's decision on an A1 case, joined at report time. Placeholders only: no decision here
+   is a person's, and the keys, proposal ids and edges are fixtures. */
+test('S10.2 · the A1 join: a decision by proposal_id, a refusal in either ledger, a correction apart, nothing yet when not merged — promotionOf counts only what a person decided', async () => {
+  const { a1Verdicts, recordReview, readReviews, sameEdge } = await import('../review/review.mjs');
+  const dataDir = shadowData();
+  const { store, report } = await shadowWorld(tmp('shadow-store-'), dataDir);
+  const run = shadowRun({ report, store, corpus: loadCorpus({ dir: dataDir }), policy: UNDECIDED_POLICY, simulated: true });
+  const c = report.composed[0];
+  assert.deepEqual(entryOf(run, 'amends', S_X).edge, { id: c.edge_id, from: c.from, to: c.to, kind: c.kind, at: c.at }, 'the A1 entry carries the edge as composed');
+  assert.equal(entryOf(run, 'amends', S_Y).edge, null, 'nothing composed, no edge');
+
+  /* twenty real A1 cases that would have published, each with its proposal and its composed edge */
+  const n = 20;
+  const cases = Array.from({ length: n }, (_, i) => ({ key: `A1|rchg-placeholder-${i}`, class: 'A1', would_publish: true, person: null, proposal_id: `prop-edge-placeholder-${i}`, edge: { id: `rel-p-${i}`, from: 'sim-x', to: 'sim-a', kind: 'rel-kind:amends', at: 'art-2' } }));
+  const runs = [{ simulated: false, shadow_run_id: 'shd-placeholder', entries: cases }];
+  const edgeOf = (e, over = {}) => ({ id: e.edge.id, from: e.edge.from, to: e.edge.to, kind: e.edge.kind, sources: [{ source_id: 'src-sim-x', supports: 'supports:direct', locator: e.edge.at }], last_verified: '0000-12-31', ...over });
+  const edges = new Map(cases.map((e) => [e.edge.id, edgeOf(e)]));
+  const decide = (e, outcome, over = {}) => ({ approval_id: `appr-${e.proposal_id}`, proposal_id: e.proposal_id, outcome, decided_by: 'Placeholder Person', decided_at: '0000-12-31T00:00:00.000Z', ...over });
+  const granted = cases.map((e) => decide(e, 'granted'));
+
+  assert.equal(promotionOf(runs).A1.met, false, 'no join: compared with nothing');
+  let v = a1Verdicts({ runs, decisions: granted, edges });
+  assert.equal(v.size, n);
+  let p = promotionOf(runs, PROMOTION_CRITERIA, null, v);
+  assert.deepEqual([p.A1.cases, p.A1.compared, p.A1.refused, p.A1.corrections, p.A1.met], [n, n, 0, 0, true], 'twenty granted, each edge in data/ as composed: the criteria — and still not a switch');
+  assert.equal(sameEdge(cases[0].edge, edgeOf(cases[0], { last_verified: null, verification_note: 'read by a person' })), true, 'what a person adds by reading is not a correction');
+
+  /* a denied decision is a refusal, whichever decision came first: the latest per proposal is read */
+  v = a1Verdicts({ runs, decisions: [...granted, decide(cases[1], 'denied')], edges });
+  assert.deepEqual([v.get(cases[1].key).outcome, v.get(cases[1].key).via], ['refused', 'decision']);
+  p = promotionOf(runs, PROMOTION_CRITERIA, null, v);
+  assert.deepEqual([p.A1.refused, p.A1.met], [1, false]);
+
+  /* granted, but the merged edge edited: a correction, apart — neither upheld nor refused, and not a case compared */
+  const edited = new Map(edges); edited.set(cases[2].edge.id, edgeOf(cases[2], { kind: 'rel-kind:repeals' }));
+  v = a1Verdicts({ runs, decisions: granted, edges: edited });
+  p = promotionOf(runs, PROMOTION_CRITERIA, null, v);
+  assert.deepEqual([v.get(cases[2].key).outcome, p.A1.corrections, p.A1.compared, p.A1.refused, p.A1.met], ['correction', 1, n - 1, 0, false]);
+  const moved = new Map(edges); moved.set(cases[2].edge.id, edgeOf(cases[2], { sources: [{ source_id: 'src-sim-x', locator: 'art-3' }] }));
+  assert.equal(a1Verdicts({ runs, decisions: granted, edges: moved }).get(cases[2].key).outcome, 'correction', 'the locator unit edited');
+
+  /* granted, not merged: nothing yet */
+  const absent = new Map(edges); absent.delete(cases[3].edge.id);
+  assert.equal(a1Verdicts({ runs, decisions: granted, edges: absent }).has(cases[3].key), false);
+
+  /* a simulated decision, or one an agent or a bot wrote, is not read */
+  const fakes = [decide(cases[4], 'granted', { provenance: 'simulated' }), decide(cases[5], 'granted', { decided_by: 'SIMULATED: reviewer' }), decide(cases[6], 'granted', { decided_by: 'implementation-qa' }), decide(cases[7], 'granted', { decided_by: 'github-actions[bot]' })];
+  v = a1Verdicts({ runs, decisions: fakes, edges });
+  assert.equal(v.size, 0, 'none of them is a person\'s decision');
+
+  /* a pull request closed unmerged: the person records «refused» on the A1 key; it wins over a granted decision */
+  const shadowDir = tmp('shadow-a1-ledger-');
+  const { run: recorded } = recordShadow({ dir: shadowDir, run });
+  const a1 = entryOf(recorded, 'amends', S_X);
+  const dir = tmp('review-a1-');
+  recordReview({ key: a1.key, outcome: 'refused', decided_by: 'Placeholder Person', note: 'closed unmerged (a fixture)', dir, shadowDir, now: () => '0000-12-31T00:00:00.000Z' });
+  const byKey = readReviews(dir).byKey;
+  const both = a1Verdicts({ runs: [recorded], decisions: [{ ...decide({ proposal_id: a1.proposal_id }, 'granted') }], byKey, edges: new Map([[a1.edge.id, { id: a1.edge.id, from: a1.edge.from, to: a1.edge.to, kind: a1.edge.kind, sources: [{ locator: a1.edge.at }] }]]) });
+  assert.deepEqual([both.get(a1.key).outcome, both.get(a1.key).via], ['refused', 'review'], 'a refusal in either ledger is a refusal');
+  assert.equal(promotionOf([recorded], PROMOTION_CRITERIA, null, both).A1.compared, 0, 'a scripted run is never a real case, whatever was decided');
 });
 
 /* Track M automation S9 (7 Dec 2026; docs/ROADMAP-v2.md §8, «Track M automation S9: provisions and the pre-rendered
