@@ -10,7 +10,6 @@
     "outcome:undetermined": "NOT A RULE OUTCOME. Emitted by the engine when no rule covers the combination. Absence of a rule is absence of knowledge, never evidence of non-applicability."
   },
   "$limits": [
-    "This is a map of the rulebook, not legal advice, and cannot be. It asks three questions where a lawyer would ask fifty.",
     "Every rule is drawn from the brief's own analysis and the instruments cited in it. Coverage is uneven by design: the six core instruments are covered in depth, the adjacent ones barely.",
     "A threshold the questionnaire does not establish downgrades an outcome by one step rather than excluding the rule, so a borderline case is shown rather than hidden.",
     "Sectoral, national and contractual obligations are almost entirely outside this dataset. A clean result here says nothing about them."
