@@ -26,6 +26,13 @@ parallelo. Si progetta e si confronta in C (§3 C, sottosezione aggiunta; sessio
 commento di §4.2.** Non cambiano: il testo originale dell'autore nelle parti A–E, la sequenza delle sessioni, gli
 stadi e i gate (G1…G4), le condizioni del §2, lo stato «non aperto». **La stima di 11 sessioni è anteriore a questa
 richiesta e non è stata rifatta** (§4.2, «Il Regulatory Network Explorer e la stima»).
+**Aggiornamento dell'8 dicembre 2026** (sessione W0, `docs/ROADMAP-v2.md` §8, «The scope of the content-readability session W0»):
+una revisione del sito pubblicato ha misurato che **nessuna parte di questo piano lavora sulla comprensibilità della prosa**: il §1 dice
+che la v2 riguarda la correttezza e il post-v2 l'aspetto; il §4.2 misura il successo dalla qualità legale, dalla provenienza e dalla
+capacità del lettore di capire *che cosa il sistema sa*, non la legge. Il §3 porta quindi una **proposta di blocco W** (sottosezione
+aggiunta, dopo E), con il suo stile in `docs/WRITING-STYLE.md`, e il §6 tre domande nuove (10–12). **La proposta non apre nulla**: non cambiano
+il testo originale dell'autore nelle parti A–E, la tabella del §4.1, la stima, gli stadi e i gate. W esiste solo quando una riga del §8
+lo adotta.
 **Riferimenti:** `docs/V2-CLOSURE.md`, domanda 6 (e la voce V2C-37); `docs/ROADMAP-v2.md` §8 per ogni decisione
 presa.
 
@@ -325,6 +332,50 @@ Il blog è una pubblicazione statica, non una lista caricata solo via JavaScript
 
 Il piano non dichiara una dipendenza esplicita di E dalle altre parti.
 
+### W — Aggiunta dell'8 dicembre 2026: la scrittura per il lettore principale (una proposta)
+
+*Proposta della sessione W0, non adottata. Il testo dell'autore in A–E resta com'era.*
+
+**Perché.** I blocchi A–E cambiano come il sito si presenta; nessuno cambia quanto il testo si capisce. Misurato l'8 dicembre 2026
+(`docs/WRITING-STYLE.md` §2): 21,6 parole per frase in media, il 19% delle frasi oltre le 30 parole, 26 oltre le 40; le Parti IV, V e VIII
+sono le più dense (fino al 46% oltre le 30). Il prototipo Ibrido scelto in C mostra il riquadro «In short» della Parte V con lo stesso
+testo di oggi: il redesign, così com'è pianificato, porterebbe la prosa attuale in un'interfaccia nuova.
+
+**Il lettore principale è deciso** (§8, «W0: the brief's primary reader»): il non giurista informato. Il primo livello di ogni Parte —
+titolo, dek, «Essential thread», primo paragrafo — è scritto per lui; i livelli successivi restano per gli specialisti.
+
+**Che cosa farebbe W:**
+
+1. **Applicare `docs/WRITING-STYLE.md`** (R1–R10) alla prosa del brief, Parte per Parte, cominciando dal primo livello.
+2. **Misurare con il test di comprensione** (`docs/WRITING-STYLE.md` §4): tre domande per Parte, approvate dall'autore; da tre a cinque
+   lettori che corrispondono al lettore principale leggono il primo livello prima e dopo. Il test lo conduce una persona; la sessione lo
+   prepara e lo registra.
+3. **Una via per le riscritture che rispetti il contratto esistente.** `agent/schemas/contracts/editorial-proposal.mjs` vieta a
+   un'`editorial_recommendation` di portare un testo redatto («only a factual_update may be drafted, because everything else here is the
+   author's argument»), e una riscrittura in linguaggio chiaro non è un aggiornamento fattuale. Due vie, la scelta è dell'autore (§6,
+   domanda 11):
+   - **(a) senza cambiare il contratto:** la sessione produce, per ogni passaggio, una `editorial_recommendation` *senza testo* che nomina
+     la regola violata e che cosa correggere; l'autore riscrive.
+   - **(b) con un nuovo tipo di proposta**, per esempio `plain_language_rewrite`: redatta, sempre `human_only`, ammessa solo con
+     `changes_what_a_claim_asserts: false`, con ogni caveat elencato in `caveats_preserved` e le disposizioni i18n compilate (R10). È un
+     cambiamento di contratto e dei suoi test, e passa da una riga del §8 prima di essere costruito.
+4. **I costi già noti di ogni riscrittura** (`docs/WRITING-STYLE.md` §5): la registrazione dei passaggi nei claim
+   (`tools/evidence-audit.mjs` a 0 errori), le chiavi i18n dichiarate `superseded` in it, fr ed es, le revisioni italiane da registrare di
+   nuovo da parte dell'autore, titoli e dek in due sedi, i tempi di lettura rigenerati (`tools/reading-time.mjs --write`).
+
+**Sessioni proposte, come previsione.** **W1 — pilota sulla Parte V** (quella che i prototipi usano come pagina articolo): domande del
+test approvate, lettori «prima», riscrittura del primo livello e delle aperture di sezione per la via scelta, lettori «dopo», verdetto
+sulle regole. **Solo dopo W1 si stimano le altre**: a titolo indicativo, da tre a cinque sessioni per le dieci Parti e i due Allegati,
+cominciando dalle più dense (IV, VIII), più eventualmente l'apertura della homepage. Il numero si rifà con il risultato di W1, non prima.
+
+**Dove si colloca.** Prima di PV2-07 (il redesign delle viste), perché le viste si progettano sul testo che porteranno: due collocazioni
+possibili, la scelta è dell'autore (§6, domanda 10). La ragione della G4 (`docs/SESSION-ARCHITECTURE.md` §3, Stadio 4: «so that nothing is redesigned while the
+content is still moving») vale per W in senso inverso: W *muove* il contenuto, e per questo va prima del redesign, non dopo.
+
+**Che cosa W non fa.** Non cambia che cosa un claim afferma, i caveat, le etichette «NOT LAW», il testo di non affiliazione e di
+non consulenza legale (R10). Non si applica ai dati in `data/` né alle pagine generate degli strumenti, salvo che l'autore lo decida. Non
+sostituisce la verifica: una frase chiara e falsa è peggio di una frase oscura e vera.
+
 ## 4. Sequenza e stima delle sessioni (previsione aggiornata al 4 novembre 2026)
 
 Questa sezione sostituisce la stima originale di «circa 4–5 sessioni» (e la numerazione «12–16» con cui era
@@ -478,3 +529,10 @@ dall'assenza di regressioni e dalla possibilità del lettore di capire che cosa 
    su scelta dell'autore** (§3 C: che cosa si sa e che cosa no; il testo del file LICENSE resta non letto). **Il file LICENSE non si legge
    adesso** (deciso l'11 novembre 2026): non si riusa nulla, e la licenza si legge solo se un giorno si decide un riuso
    (§5). Resta aperto per i concept soltanto quali campi dei record raggruppano i nodi, se li raggruppano (§3 C).
+10. *(Aggiunta dell'8 dicembre 2026, blocco W.)* **Dove si colloca W?** (a) nello Stadio 4, come sessioni proprie prima di PV2-07; oppure
+   (b) come traccia accanto agli stadi, come la Traccia R, da aprire sulla parola dell'autore senza attendere la G4, perché tocca solo la
+   prosa di `index.html`. In entrambi i casi W1, il pilota, viene prima delle altre.
+11. *(Aggiunta dell'8 dicembre 2026, blocco W.)* **Chi redige le riscritture?** La via (a) — raccomandazioni senza testo, l'autore
+   riscrive — funziona oggi; la via (b) — un nuovo tipo di proposta redatta, sempre `human_only` — richiede un cambio di contratto.
+12. *(Aggiunta dell'8 dicembre 2026, blocco W.)* **Chi sono i lettori del test di comprensione, e chi li trova?** Il test chiede da tre a
+   cinque persone per gruppo, che non siano giuristi e non abbiano letto il brief; una sessione non può trovarle.
