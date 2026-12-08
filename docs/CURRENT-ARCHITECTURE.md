@@ -243,7 +243,7 @@ counts (23 instruments, 60 provisions, 17 relationships, 91 claims, 77 sources �
 | `sources.json` | the sources, one per document | One record per document. A source is never described twice. `url_status` takes the `url_status` terms of the taxonomy; `url:live` means seen, not fetched (`docs/SOURCE-POLICY.md` §8, «Reachability is asserted, not measured»). |
 | `applicability.json` | the applicability rules | Declarative; the matcher in `js/applies.js` is deliberately unintelligent. The reasoning lives in the data and is inspectable. |
 | `glossary.json` | the glossary terms | Terms carry edges outward, so a definition is an entry point rather than a dead end. |
-| `brief.json` | the parts (Parts and Annexes) and the reading graph | Canonical for part identity, ordering, titles, deks, reading times. **Its titles and deks are rendered by no view** — shown raw in the dataset explorer since 22 Oct 2026; `network.html` reads only the parts' ids, kinds and numerals (§5); see §8. |
+| `brief.json` | the parts (Parts and Annexes) and the reading graph | Canonical for part identity, ordering, titles, deks. *8 Dec 2026: reading times are no longer canonical here — derived from each Part's text by `tools/reading-time.mjs`, and every stored copy, this one included, checked by `tools/design-qa.mjs` (§8).* **Its titles and deks are rendered by no view** — shown raw in the dataset explorer since 22 Oct 2026; `network.html` reads only the parts' ids, kinds and numerals (§5); see §8. |
 
 ## 8. RESOLVED 30 Sep 2026: the `__CONTENT__` bypass — and the one second home left
 
@@ -310,7 +310,7 @@ fourteen titles agree today; **Annex C's dek is in `brief.json` and shown nowher
 — only in the explorer's view of that file. *5 Dec 2026, a dated note on the sentence before: «today» was 30 Sep 2026.
 Annex C was merged into Annex B on 21 Oct 2026 and `brief.json` holds 13 parts; on `ce000a2` each of the 13 titles is
 found in its section's `<h2>` (a string comparison of the headings only — the tree, the spine and the deks were not
-compared). `knowledge.duplicate_facts` is the measure that is kept current.* Until one is generated from the other, a part title or dek changed in one must be
+compared). `knowledge.duplicate_facts` is the measure that is kept current.* *8 Dec 2026, a dated note: the reading time is no longer part of this second home — `tools/reading-time.mjs` derives it from the section's words and sets its five copies (`brief.json`, the tree's `data-mins`, the list's `.tli-mins`, the eyebrow, the eyebrow's three translations); `design-qa.mjs` fails any copy that differs (`docs/ROADMAP-v2.md` §8, «The scope of the content-readability session W0»). Titles and deks stay as described here.* Until one is generated from the other, a part title or dek changed in one must be
 changed in the other, and `agent/health/` `knowledge.duplicate_facts` counts the pairs. The
 smallest structural fix is to generate the part heads, the tree list and the spine from
 `brief.json` in `tools/_footer.mjs`, the way the no-JS navigation is generated from the nav
