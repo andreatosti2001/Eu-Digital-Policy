@@ -492,6 +492,26 @@ test('propose switched on: the preview built in a temporary clone and bundled, r
   assert.deepEqual(refsOf(from).filter((r) => !refsBefore.includes(r)), [`refs/heads/${b.branch}`], 'the source repository gained only the branch fetched by hand above: publishPreviews pushes to its remote alone');
 });
 
+/* 9 Dec 2026 (docs/ROADMAP-v2.md §8, «The maintenance suites in `.github/workflows/qa.yml`, on the scheduled run's
+   checkout»): the scheduled run failed on a fault of the depth-1 checkout that no pull request could show. qa.yml now
+   runs the maintenance workflow's step-4 commands on the same checkout; this holds the two lists equal. */
+test('qa.yml runs the maintenance workflow\'s step-4 suites and contract check, on the same depth-1 checkout — one list, held equal', () => {
+  const maint = readFileSync(join(REPO, MAINTENANCE_WORKFLOW), 'utf8');
+  const qa = readFileSync(join(REPO, '.github', 'workflows', 'qa.yml'), 'utf8');
+  const nodeLines = (t) => t.split('\n').map((l) => l.trim().replace(/^run:\s*/, '')).filter((l) => /^node\s/.test(l));
+  const from = maint.indexOf('- name: Test the connector');
+  const to = maint.indexOf('- name: Start the store');
+  assert.ok(from > 0 && to > from, 'the maintenance workflow\'s step 4 and step 5 are where they were');
+  const step4 = nodeLines(maint.slice(from, to));
+  assert.ok(step4.includes('node --test agent/maintenance/schedule/selftest.mjs') && step4.includes('node agent/schemas/cli.mjs check'), step4.join('\n'));
+  const job = /^  maintenance:\n([\s\S]*?)(?=^  [a-z][a-z-]*:\n)/m.exec(qa);
+  assert.ok(job, 'qa.yml has a job named maintenance');
+  assert.deepEqual(nodeLines(job[1]), step4, 'the same commands, in the same order, as the scheduled run\'s step 4 and 5');
+  assert.match(job[1], /uses: actions\/checkout@/);
+  assert.doesNotMatch(job[1], /fetch-depth/, 'actions/checkout\'s default depth-1 checkout, as the scheduled run has — a full history hides the fault of 9 Dec 2026');
+  assert.match(qa, /^  report:[\s\S]*?needs: \[[^\]]*\bmaintenance\b[^\]]*\]/m, 'report waits for it');
+});
+
 /* ---------------------------------------------------------- S5.4 · the simulated dispatch */
 
 test('the simulated dispatch, twice: acquire → assess → record (guarded) → monitor → propose off; the second run starts from the first\'s branch', async () => {

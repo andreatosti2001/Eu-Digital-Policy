@@ -638,11 +638,50 @@ jobs:
           echo "clean"
 
   # ----------------------------------------------------------
+  # 4b. The maintenance suites, on the scheduled run's checkout
+  # ----------------------------------------------------------
+  # 9 Dec 2026 (docs/ROADMAP-v2.md §8, «The maintenance suites in
+  # `.github/workflows/qa.yml`, on the scheduled run's checkout»). The
+  # first scheduled run of regulatory-maintenance.yml failed in its
+  # step 4 on a fault of the depth-1 checkout, which no pull request
+  # showed: this workflow ran none of those suites, and `agents` above
+  # checks out the full history. This job runs the same commands as
+  # that workflow's steps 4 and 5, in the same order, on the SAME
+  # checkout — actions/checkout's default, depth 1. Do not add
+  # fetch-depth here. agent/maintenance/schedule/selftest.mjs holds
+  # the two lists equal.
+  maintenance:
+    name: The maintenance suites, on the scheduled run's checkout
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+
+      - name: The connector, the store, the engine, the pipeline and the maintenance workflow's own modules
+        run: |
+          set -e
+          node --test agent/schemas/selftest.mjs
+          node --test agent/cellar/selftest.mjs
+          node --test agent/snapshots/selftest.mjs
+          node --test agent/detector/store/selftest.mjs
+          node --test agent/maintenance/selftest.mjs
+          node --test agent/maintenance/schedule/selftest.mjs
+
+      - name: The contracts are satisfiable
+        run: node agent/schemas/cli.mjs check
+
+  # ----------------------------------------------------------
   # 5. What did NOT run, said out loud
   # ----------------------------------------------------------
   report:
     name: What this workflow does not prove
-    needs: [validators, agents, boundary, health, security, production, browser]
+    needs: [validators, agents, boundary, health, security, production, browser, maintenance]
     if: always()
     runs-on: ubuntu-latest
     steps:
