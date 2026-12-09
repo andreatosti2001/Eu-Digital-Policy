@@ -458,11 +458,16 @@ test('propose switched on: the preview built in a temporary clone and bundled, r
   assert.match(b.change_id ?? '', /^rchg-/, 'the bundle carries its change');
   const remote = tmp('sched-pr-remote-');
   git(remote, ['init', '-q', '--bare']);
+  /* the remote holds main at the base, as GitHub does: a push from the workflow's shallow checkout sends the preview
+     commit only, and an EMPTY remote would refuse it («shallow update not allowed») where GitHub would not — the
+     scheduled run of 9 Dec 2026 ran this suite on a depth-1 checkout */
+  git(remote, ['fetch', '-q', '--update-shallow', from, 'refs/heads/scenario:refs/heads/main']);
+  assert.equal(git(remote, ['rev-parse', 'refs/heads/main']), base);
   const calls = [];
   const request = async (method, path, payload, token) => { calls.push({ method, path, payload, token }); return { number: 1, html_url: 'https://example.invalid/pull/1' }; };
   const first = await publishPreviews({ previewsDir: out, slug: 'owner/repo', remote, from, request });
   assert.deepEqual([first.published.length, first.skipped.length, first.refused.length], [1, 0, 0]);
-  assert.deepEqual(git(remote, ['for-each-ref', '--format=%(refname) %(objectname)']).split('\n'), [`refs/heads/${b.branch} ${b.commit}`], 'one branch, the preview commit, nothing else — no main');
+  assert.deepEqual(git(remote, ['for-each-ref', '--format=%(refname) %(objectname)']).split('\n'), [`refs/heads/main ${base}`, `refs/heads/${b.branch} ${b.commit}`], 'one branch added, the preview commit; main where it was, never pushed');
   assert.equal(calls.length, 1);
   assert.deepEqual([calls[0].method, calls[0].path, calls[0].payload.head, calls[0].payload.base, calls[0].payload.draft], ['POST', '/repos/owner/repo/pulls', b.branch, 'main', true]);
   assert.match(calls[0].payload.body, new RegExp(`Proposal: \`${b.proposal_id}\``));
