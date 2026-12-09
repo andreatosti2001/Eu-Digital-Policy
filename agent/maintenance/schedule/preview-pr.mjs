@@ -126,8 +126,14 @@ export async function publishPreviews({ previewsDir, slug, token = null, remote 
   const git = (args) => execFileSync('git', [...auth, ...args], { cwd: work, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
   try {
     git(['init', '-q']);
-    /* each bundle holds the preview commit only: its base comes from the checkout it was cloned from */
-    if ((proposed.bundles ?? []).length) git(['fetch', '-q', '--no-tags', from, 'HEAD']);
+    /* each bundle holds the preview commit only: its base comes from the checkout it was cloned from. A bundle's
+       prerequisites must be reachable from a ref, so the base is fetched INTO A REF of this temporary repository — and
+       with --update-shallow: the workflow's checkout is shallow (actions/checkout, depth 1), and from a shallow source
+       git fetches the objects but REJECTS the ref («shallow roots are not allowed to be updated»), leaving the base
+       unconnected and the bundle refused («some prerequisite commits exist in the object store, but are not connected
+       to the repository's history») — the scheduled run of 9 Dec 2026. The ref lives and dies with this directory and
+       is never pushed: the one push below names the preview branch only. */
+    if ((proposed.bundles ?? []).length) git(['fetch', '-q', '--no-tags', '--update-shallow', from, 'HEAD:refs/heads/preview-base']);
     for (const b of proposed.bundles ?? []) {
       const why = branchProblem(b.branch);
       if (why) { result.refused.push({ branch: b.branch ?? null, why }); continue; }
