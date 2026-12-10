@@ -87,3 +87,38 @@ fermarsi: anche allora si scrive il prompt della successiva.
 
 Prima di chiudere, la checklist T.1, B.1, R.4, R.6, R.5: cosa è stato scritto (file, righe di §8, commit), come verificarlo a mano, se esiste un test e dove.
 Poi chiedi se aprire una pull request verso `main` e registra la sorte del branch in `docs/HANDOVER.md`.
+
+## Aggiunta del 7 dicembre 2026 — T.1 per `pld` (la tappa del 9 dicembre 2026)
+
+*Aggiunta dopo l'ultima sessione di automazione (Track M automation S10), su `claude/gallant-gates-syux6i`, da `main` `0280e49`, per la decisione
+dell'autore (`docs/ROADMAP-v2.md` §8, 7 dic 2026, «Track M (`pld`): the milestone of 9 Dec 2026, its home, and a note to T.1»): la tappa resta qui,
+in T.1, e non ha un prompt a sé. Il resto del prompt è come scritto il 4 dicembre 2026. **Nulla qui è stato letto da un testo giuridico**: sono
+misure dell'albero e ciò che i record dicono di sé. **Nulla è deciso**: ogni punto è una domanda per T.1. **Rimisura tutto.***
+
+**Quando.** Il 7 dicembre `evidence-audit --as-of 2026-12-07` non dà alcun `STATUS_PREDATES_MILESTONE`; `--as-of 2026-12-09` dà
+`instruments/pld` (`status_as_of` 2026-08-27; «2026-12-09 application, 2026-12-09 transposition»). È un avvertimento: il CI resta verde e nessun
+lavoro automatico lo tratta (la pipeline non vede una data che passa, e §0a di `docs/AI-SAFE-BOUNDARIES.md` le vieta di scrivere uno stato o una
+data). **Esegui T.1 per `pld` dal 9 dicembre 2026 in poi**, non prima.
+
+**Ciò che T.1 troverà, misurato il 7 dicembre in `data/`:**
+
+- **Lo stato.** `pld` è `status:transposition-pending`, `status_as_of` 2026-08-27, `last_verified` 2026-08-27. Il vocabolario
+  (`data/taxonomy.json`) definisce `status:transposition-overdue` come «the transposition deadline has passed and transposition is not complete
+  in every Member State»: sceglierlo richiede una prova per Stato membro, non la sola data. **Il precedente**: `nis2` e `cer` registrano solo gli
+  Stati stabiliti da una fonte primaria — i rinvii della Commissione alla Corte e le misure nazionali di recepimento lette dalla SPARQL di Cellar
+  (`src-cellar-nim-nis2-cer-2026-09-27`) — e la nota dice quali Stati non sono registrati e perché. Se il 9 dicembre o dopo nessuna fonte letta
+  stabilisce lo stato del recepimento, **si nomina e si chiede all'autore**: nessuno stato si sceglie per esclusione.
+- **Una nota che diventa falsa.** `transposition.state_note` dice: «The transposition deadline is 9 December 2026 (Art. 22(1)) and has not passed,
+  so no Member State can yet be late; per-state positions will be recorded once it has.» `transposition.state` è vuoto, `last_verified` 2026-09-27.
+- **Due eventi ancora `scheduled`.** `tl-pld-2026-12-09-application` e `tl-pld-2026-12-09-transposition` (`last_verified` 2026-12-05).
+  `freshness --as-of 2026-12-10` li nomina entrambi: «fell due after the last verification».
+- **Le rettifiche.** Secondo la nota di verifica di `ap-pld-01` (18 nov 2026), la SPARQL elenca tre rettifiche; solo R(01) (7 mag 2026) ha
+  un'espressione inglese; R(02) (29 set 2026) e R(03) (11 nov 2026) hanno risposto 404 in XHTML e in HTML e non sono state lette: riprovale, con
+  il CELEX codificato.
+- **Ciò che non cambia per la data.** `ap-pld-01` (`last_verified` 2026-11-18) cita `tl-pld-2026-12-09-application` e dice «from 9 December
+  2026»; la sua nota registra che l'art. 21 abroga la Direttiva 85/374/CEE con effetto dal 9 dicembre 2026, ma **85/374/CEE non è nel corpus**
+  (nessun record in `data/`): non c'è uno stato da aggiornare. Il residuo R-9 (la formulazione «after 8 December 2026» di R(01)) è stato chiuso
+  dalla sessione 24 (24.2).
+
+**Ogni modifica** a stato, `status_as_of`, nota, evento o `last_verified` di `pld` passa dalla sua riga di §8, con le parole dell'autore, dopo una
+lettura da Cellar fatta in questa sessione (SHA-256 nelle note di lettura). Per `eidas2` vale T.1 com'è, dopo il 24 dicembre 2026, con N1.
