@@ -188,6 +188,7 @@ Columns, fixed for a tool (D3, `tools/docs-check.mjs`): **document**; **domain**
 | `docs/TRACK-M-AUTOMATION-ARCHITECTURE.md` | agents | design | active | canonical | the proposed architecture of Track M automation and its six sessions | scope «The scope of the Track M automation audit (Session 0)»; awaiting the author's review (S1 alone approved, «The scope of the Track M automation session S1») |
 | `docs/TRACK-M-EIDAS2-READING.md` | rules | reading | closed | canonical | Track M, `eidas2`, 23 Nov 2026 | Final checkpoint of the Track M session (eidas2 milestone) |
 | `docs/UX-AUDIT.md` | agents | spec | active | reference | points to the code of Agent 8 |  |
+| `docs/WRITING-STYLE.md` | frontend | design | active | canonical | the style sheet for the brief's prose and the comprehension test, proposed in W0 | awaiting the author's approval: block W of `docs/POST-V2.md` (addition of 8 Dec 2026); written under «The scope of the content-readability session W0» |
 | `docs/V2-CLOSURE.md` | decisions | audit | closed | canonical | the v2 measured against the brief, 28 Oct 2026 | The checkpoint of v2 Session 11 = the closing gate of v2 |
 | `docs/V2-DATA-DESIGN.md` | evidence | design | active | canonical | the v2 data design (map, triggers, labels, registers) | §1, §2 and §4 built, §3 (status labels) open for the status-labels session; measured, with a dated note, by «After D2: the lifecycle of `docs/V2-DATA-DESIGN.md`, measured» |
 | `docs/v2-design/session-10-before-after.md` | evidence | run | closed | canonical | v2 Session 10, 10.2: every note before and after, 28 Oct 2026 | The checkpoint of v2 Session 10 = items 10.1 and 10.2 |
@@ -216,7 +217,7 @@ names documents, not what is true in them: where a reference document disagrees 
 | `decisions` | `docs/ROADMAP-v2.md` §8 (the rows the task cites), `docs/SESSION-ARCHITECTURE.md`, `docs/BRIEF-v2.md` | `docs/POST-V2.md`, `docs/PHASE-5-SETUP.md` (the plan ahead); `docs/DEPLOYMENT.md` §2a–§3b and `docs/AUTONOMY-POLICY.md` (a release or a decision in the ledger); `docs/HANDOVER.md` beyond its header (an earlier session's entry) |
 | `agents` | `docs/AGENT-ROLES.md`, `docs/AGENT-CONTRACTS.md`, `docs/AUTONOMY-POLICY.md`, and the agent's own document (the `spec` rows of `agents` in §1) | `docs/AUTONOMY-AUTHORIZATION-POLICY.md`, `docs/LIMITED-AUTONOMY.md` (anything that writes without a person); `docs/ORCHESTRATOR.md`, `docs/OBSERVABILITY.md` (routing, traces); `docs/SKILL-MAP.md` (a skill) |
 | `control-room` | `docs/CONTROL-ROOM.md` | `docs/EDITORIAL-AUDIT-PATH.md` (the editorial audit view); `docs/HEALTH-MONITOR.md` (Website health); `docs/AUTONOMY-AUTHORIZATION-POLICY.md` (the hidden entry) |
-| `frontend` | `docs/CURRENT-ARCHITECTURE.md`, `docs/BROWSER-QA.md`, `docs/PROJECT-CONTEXT.md` §3 (principles 6 and 7) | `docs/UX-AUDIT.md` (Agent 8's findings); `docs/PROTOTYPES.md`, `docs/FRONTEND-REFERENCES.md`, `docs/HOMEPAGE-PRODUCTION-PLAN.md` (records of the prototypes and the homepage) |
+| `frontend` | `docs/CURRENT-ARCHITECTURE.md`, `docs/BROWSER-QA.md`, `docs/PROJECT-CONTEXT.md` §3 (principles 6 and 7) | `docs/WRITING-STYLE.md` (the brief's prose, a proposal until §8 adopts it); `docs/UX-AUDIT.md` (Agent 8's findings); `docs/PROTOTYPES.md`, `docs/FRONTEND-REFERENCES.md`, `docs/HOMEPAGE-PRODUCTION-PLAN.md` (records of the prototypes and the homepage) |
 | `rules` | `docs/RULE-MAINTENANCE.md`, `docs/SOURCE-POLICY.md`, `docs/VERIFICATION-POLICY.md`, `docs/SESSION-ARCHITECTURE.md` §3 (Track M) | `docs/CONTENT-FRESHNESS-POLICY.md` (a rule's interval); the latest reading of the instrument (the `reading` rows of `rules` and `evidence` in §1) |
 | `docs` | `docs/DOCUMENTATION-ARCHITECTURE.md`, this file, `docs/DOCS-SIMPLIFICATION-PLAN.md` | `docs/DOCS-DEPENDENCY-MAP.md` (before changing a sentence code or an anchor depends on); `docs/DATA-GOVERNANCE.md` §1 (one home per fact) |
 
@@ -230,11 +231,11 @@ names documents, not what is true in them: where a reference document disagrees 
 
 Recounted from the table, not written to be believed; D3's check derives them again and fails if they differ.
 
-- **documents:** 174
-- **domain:** agents 45 · control-room 4 · decisions 22 · docs 20 · evidence 44 · frontend 15 · i18n 3 · publishing 5 · rules 16
-- **kind:** account 1 · archive 3 · audit 15 · catalogue 2 · design 7 · entry 2 · generated 3 · handover 1 · plan 9 · policy 12 · prompt 67 · reading 13 · run 5 · spec 34
-- **lifecycle:** active 72 · closed 98 · historical 3 · uncertain 1
-- **authority:** canonical 125 · normative 16 · reference 33
+- **documents:** 175
+- **domain:** agents 45 · control-room 4 · decisions 22 · docs 20 · evidence 44 · frontend 16 · i18n 3 · publishing 5 · rules 16
+- **kind:** account 1 · archive 3 · audit 15 · catalogue 2 · design 8 · entry 2 · generated 3 · handover 1 · plan 9 · policy 12 · prompt 67 · reading 13 · run 5 · spec 34
+- **lifecycle:** active 73 · closed 98 · historical 3 · uncertain 1
+- **authority:** canonical 126 · normative 16 · reference 33
 
 ## 5 · What this catalogue does not establish
 

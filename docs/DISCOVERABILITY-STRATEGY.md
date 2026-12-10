@@ -24,6 +24,11 @@ because none has been measured; the first ones will come from Search Console (§
 | Engineers and data people | how an evidence-graded legal dataset is built | the repository, `README.md`, `docs/EVIDENCE-MODEL.md` |
 | AI search systems answering the above | a stable, sourced, explicit statement to cite | every page's headings, sources and dates, in the HTML |
 
+*8 Dec 2026, a dated note; the table above stays as written.* **The brief's primary reader is the informed non-lawyer** — policy
+staff, journalists, students, people in tech (`docs/ROADMAP-v2.md` §8, «W0: the brief's primary reader»). The brief's first layer
+(titles, deks, «Essential thread», openings) is written for that reader; the deeper layers keep serving the rows above. How, and
+under what test: `docs/WRITING-STYLE.md`, a proposal until §8 adopts it.
+
 ## 2. Search-intent clusters, and the one page each should land on
 
 A cluster names questions the site already answers from its records. It is not a list of

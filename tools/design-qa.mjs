@@ -25,6 +25,8 @@
      · no third-party stylesheet or script
      · no script — inline or module — carries the page's own text
        (tools/prose-homes.mjs: the text a page shows has one home)
+     · every stored copy of a Part's reading time matches the figure
+       derived from its text (tools/reading-time.mjs, 8 Dec 2026)
 
    And across the CSS:
      · no colour literal outside the two files allowed to declare
@@ -43,6 +45,7 @@ import { scanRuntimeSurface, sitePages } from './thirdparty.mjs';
 import { TOP_PAGES, BASE } from './seo.mjs';
 import { proseCopies } from './prose-homes.mjs';
 import { listDrift } from '../js/json-graph.js';
+import { drift as readingTimeDrift, READING_WPM } from './reading-time.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const errors = [];
@@ -361,6 +364,20 @@ for (const c of proseCopies(ROOT)) {
   const drift = listDrift(readdirSync(join(ROOT, 'data')));
   for (const n of drift.missing) err('js/json-graph.js', `data/${n}.json has no entry in DATASETS, so the dataset explorer cannot show it or resolve references into it`);
   for (const n of drift.extra) err('js/json-graph.js', `DATASETS names ${n}, and there is no data/${n}.json`);
+}
+
+/* -------------------------------------------- a Part's reading time is derived
+
+   Five copies of each Part's minutes were typed by hand and compared by
+   nothing, and on 8 Dec 2026 they understated the text by about half
+   (docs/ROADMAP-v2.md §8, «The scope of the content-readability session
+   W0»). tools/reading-time.mjs derives the figure from the Part's words
+   and --write sets every copy; this fails the copy that differs. */
+
+for (const d of readingTimeDrift(ROOT)) {
+  err(d.where.split(' ')[0], `${d.id}: reading time ${d.stored} min stored in ${d.where}, `
+    + (d.derived === undefined ? 'and index.html has no such Part' : `${d.derived} min derived from its text at ${READING_WPM} words a minute`)
+    + ' — run node tools/reading-time.mjs --write, then node tools/_footer.mjs');
 }
 
 /* ---------------------------------------------------------- report */

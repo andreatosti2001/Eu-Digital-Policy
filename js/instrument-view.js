@@ -221,9 +221,24 @@ function headSection(inst) {
         : sanctionCeiling(inst.dna).state === 'no-amount' ? '<span class="none">no amount recorded</span>'
         : '<span class="none">not established</span>', true) +
     '</dl>' +
-    /* the note as a reader is shown it (F.readerText, item 10.2) */
-    (inst.status_note ? '<p class="inst-statusnote">' + F.readerText(inst.status_note, IX, say()) + '</p>' : '') +
     '</div>';
+}
+
+/* ---------------------------------------------------------- the status note
+
+   Until 8 Dec 2026 the note sat in the head, under the status, so a reader
+   met how the status was checked (Cellar SPARQL, re-read dates, corrigenda
+   not read) before what the instrument does. It now follows "In short"
+   (docs/ROADMAP-v2.md §8, W0). It is MOVED, not folded: for many records
+   the note is where «NOT LAW» or «Must never be presented as law» is said,
+   and a stated limitation is never put behind a click
+   (docs/AI-SAFE-BOUNDARIES.md §0.7). The text is the record's, unchanged,
+   as a reader is shown it (F.readerText, item 10.2). */
+function statusNote(inst) {
+  if (!inst.status_note) return '';
+  return '<section class="inst-statusnote-s" aria-labelledby="sec-statusnote-h">' +
+    '<h2 id="sec-statusnote-h" class="inst-statusnote-h">The status in detail, and how it was checked</h2>' +
+    '<p class="inst-statusnote">' + F.readerText(inst.status_note, IX, say()) + '</p></section>';
 }
 
 /* ---------------------------------------------------------- in short
@@ -679,7 +694,7 @@ export function renderInstrument(inst, ctx) {
   IX = ctx.ix; DB = ctx.db; OVERLAY = ctx.overlay || {}; TODAY = ctx.today || null; ROOT = ctx.root || '';
   H = headings(inst);
   setOverlay(OVERLAY);
-  return headSection(inst) + inShort(inst) + subnav() +
+  return headSection(inst) + inShort(inst) + statusNote(inst) + subnav() +
     whatItDoes(inst) + datesSection(inst) + appliesSection(inst) +
     provisionsSection(inst) + enforcementSection(inst) +
     evidenceSection(inst) + interactionsSection(inst) + relatedSection(inst);

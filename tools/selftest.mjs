@@ -65,6 +65,7 @@ import {
   readingPacket, roadmapAudit, SECTION8_UNTITLED,
 } from './attestation-audit.mjs';
 import { noticeAudit, NOTICE_TEXT } from './notice-audit.mjs';
+import { derive as rtDerive, drift as rtDrift, write as rtWrite, storedCopies as rtCopies, minutesFor, READING_WPM } from './reading-time.mjs';
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const SELF = new Set(['https://andreatosti2001.github.io']);
@@ -4776,4 +4777,52 @@ test('S9.3 · the page label: derived from machine_record, the deadline the auth
   const applies = readFileSync(join(ROOT, 'js', 'applies.js'), 'utf8');
   assert.match(applies, /import \{ machineNotice \} from '\.\/machine-record\.js'/);
   assert.match(applies, /machineNotice\(r, \{ kind: 'rule'/);
+});
+
+/* ---------------------------------------------------------- reading time (W0, 8 Dec 2026)
+   tools/reading-time.mjs derives each Part's minutes from its text; five
+   kinds of stored copy must match (docs/ROADMAP-v2.md §8, «The scope of
+   the content-readability session W0»). Planted, not asserted clean only. */
+
+test('RT1 · this tree: every Part read, every stored copy found, none differs', () => {
+  const parts = rtDerive(ROOT);
+  assert.equal(parts.length, 13, 'eleven Parts and two Annexes read from index.html');
+  for (const p of parts) assert.ok(p.words > 100, `${p.id}: ${p.words} words — a check over nothing passes trivially`);
+  const kinds = new Set(rtCopies(ROOT).map((c) => c.where));
+  for (const k of ['index.html data-mins', 'index.html .tli-mins', 'index.html eyebrow', 'data/brief.json reading_minutes', 'i18n/it.json'])
+    assert.ok(kinds.has(k), `no copy read from ${k}: the reader no longer sees where the figure is stored`);
+  assert.equal(rtCopies(ROOT).length, 13 + 13 + 11 + 13 + 33, 'the count of stored copies changed: read tools/reading-time.mjs before adding a sixth home');
+  assert.deepEqual(rtDrift(ROOT), []);
+});
+
+test('RT2 · the derivation: words over READING_WPM, rounded, never below 1', () => {
+  assert.equal(minutesFor(0), 1);
+  assert.equal(minutesFor(READING_WPM), 1);
+  assert.equal(minutesFor(READING_WPM * 6), 6);
+  assert.equal(minutesFor(READING_WPM * 6 + READING_WPM / 2 + 1), 7);
+});
+
+test('RT3 · a hand-typed figure is caught in each home, and --write repairs every one', () => {
+  const dir = siteCopy('reading-time');
+  try {
+    edit(dir, 'data/brief.json', (s) => s.replace(/("id": "part-11"[\s\S]*?"reading_minutes": )\d+/, '$13'));
+    edit(dir, 'i18n/it.json', (s) => s.replace(/("part-5\.span1": "[^"]*?&middot; )\d+( min)/, '$15$2'));
+    edit(dir, 'index.html', (s) => s.replace(/data-mins="\d+" data-node="part-2"/, 'data-mins="99" data-node="part-2"'));
+    const hits = rtDrift(dir).map((d) => `${d.where} ${d.id}`);
+    for (const h of ['data/brief.json reading_minutes part-11', 'i18n/it.json part-5', 'index.html data-mins part-2'])
+      assert.ok(hits.includes(h), `${h}: not caught (${hits.join('; ')})`);
+    rtWrite(dir);
+    assert.deepEqual(rtDrift(dir), []);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('RT4 · text added to a Part moves its figure, and design-qa fails until the copies follow', () => {
+  const dir = siteCopy('reading-time');
+  try {
+    const before = rtDerive(dir).find((p) => p.id === 'part-9').minutes;
+    const filler = '<p>' + Array.from({ length: READING_WPM * 3 }, (_, i) => 'word' + i).join(' ') + '</p>\n';
+    edit(dir, 'index.html', (s) => s.replace(/(<section class="part"[^>]*id="part-9">)/, '$1\n' + filler));
+    assert.equal(rtDerive(dir).find((p) => p.id === 'part-9').minutes, before + 3);
+    assert.ok(rtDrift(dir).some((d) => d.id === 'part-9'), 'the stored copies no longer match, and that is reported');
+  } finally { rmSync(dir, { recursive: true, force: true }); }
 });
