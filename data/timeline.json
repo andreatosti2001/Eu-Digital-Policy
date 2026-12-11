@@ -2910,8 +2910,36 @@
     "src-eurlex-eprivacy"
    ],
    "requires_verification": false,
-   "verification_note": "Art. 20: entry into force on the day of publication in the Official Journal; OJ L 201, 31.7.2002. Read on 4 Dec 2026 in the text retrieved from the Publications Office's Cellar (CELEX 32002L0058, text/html; SHA-256 1b41bc43b88d8e8c2e9ea759e5ba0bad00cad268a5d6ffd1d4cee6fcc262cba8). The transposition date (Art. 17(1), \"Before 31 October 2003\") is not recorded as an event.",
+   "verification_note": "Art. 20: entry into force on the day of publication in the Official Journal; OJ L 201, 31.7.2002. Read on 4 Dec 2026 in the text retrieved from the Publications Office's Cellar (CELEX 32002L0058, text/html; SHA-256 1b41bc43b88d8e8c2e9ea759e5ba0bad00cad268a5d6ffd1d4cee6fcc262cba8). The transposition date (Art. 17(1), \"Before 31 October 2003\") is not recorded as an event. 11 Dec 2026: it is now recorded, as tl-eprivacy-2003-10-31-transposition (the author's decision, roadmap §8, «R.6: what 4 Dec 2026 did not read»).",
    "last_verified": "2026-12-04"
+  },
+  {
+   "id": "tl-eprivacy-2003-10-31-transposition",
+   "date": "2003-10-31",
+   "date_precision": "precision:day",
+   "event_type": "event:transposition",
+   "instrument": "eprivacy",
+   "provisions": [],
+   "affected_actors": [
+    "actor:member-state"
+   ],
+   "sectors": [
+    "sector:cross-sector"
+   ],
+   "obligation": "Member States had to bring into force the provisions necessary to comply with the Directive \"before 31 October 2003\" (Art. 17(1)): the date stored is that limit, not the last day allowed.",
+   "required_action": null,
+   "authority": [
+    "member-states"
+   ],
+   "status": "occurred",
+   "supersedes": null,
+   "claims": [],
+   "sources": [
+    "src-eurlex-eprivacy"
+   ],
+   "requires_verification": false,
+   "verification_note": "Art. 17(1): \"Before 31 October 2003 Member States shall bring into force the provisions necessary to comply with this Directive.\" Read on 4 Dec 2026 in the Official Journal text retrieved from the Publications Office's Cellar (CELEX 32002L0058, text/html; SHA-256 1b41bc43…) and on 11 Dec 2026 in the consolidated text of 19.12.2009 (CELEX 02002L0058-20091219; SHA-256 c2924162…), unchanged. Recorded on the author's decision of 11 Dec 2026 (roadmap §8, «R.6: what 4 Dec 2026 did not read»): date 2003-10-31, day precision, the word \"before\" kept in the obligation. Which Member States transposed on time is not recorded. Directive 2009/136/EC, which amends this Directive, set its own transposition date (by 25 May 2011, its Art. 4(1)); that is not this event.",
+   "last_verified": "2026-12-11"
   }
  ]
 }

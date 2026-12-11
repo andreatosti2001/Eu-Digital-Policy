@@ -2239,9 +2239,10 @@
       "brief_part": null,
       "legislative_status": "status:in-force",
       "status_as_of": "2026-09-27",
-      "status_note": "In force since its publication on 31 July 2002 (Art. 20; OJ L 201, 31.7.2002); transposition was due before 31 October 2003 (Art. 17(1)). Amended by Directive 2009/136/EC, as the Court of Justice's judgments cite it (e.g. C-623/17, operative part); the amending directive itself was not read here. Read on 27 Sep 2026 in the Official Journal text retrieved from the Publications Office's Cellar; the Publications Office's metadata records the instrument as in force.",
+      "status_note": "In force since its publication on 31 July 2002 (Art. 20; OJ L 201, 31.7.2002); transposition was due before 31 October 2003 (Art. 17(1)). Amended by Directive 2009/136/EC, as the Court of Justice's judgments cite it (e.g. C-623/17, operative part); the amending directive was read on 11 Dec 2026 in the text retrieved from the Publications Office's Cellar (CELEX 32009L0136): its Art. 2 amends this Directive and its Art. 4(1) set transposition by 25 May 2011; the consolidated text of 19 Dec 2009 was read the same day. Read on 27 Sep 2026 in the Official Journal text retrieved from the Publications Office's Cellar; the Publications Office's metadata records the instrument as in force.",
       "milestones": [
-        "tl-eprivacy-2002-07-31-entry-into-force"
+        "tl-eprivacy-2002-07-31-entry-into-force",
+        "tl-eprivacy-2003-10-31-transposition"
       ],
       "transposition": null,
       "dna": {
@@ -3135,7 +3136,8 @@
       ],
       "sources": [
         "src-council-cloud-ai-act-2026",
-        "src-ec-tech-sovereignty-2026"
+        "src-ec-tech-sovereignty-2026",
+        "src-eurlex-cloud-ai-proposal"
       ],
       "last_verified": "2026-08-27",
       "legal_basis": [
