@@ -278,6 +278,20 @@
       "note": "Read 27 Sep 2026 through the Publications Office's SPARQL endpoint: every work whose CELEX begins 72022L2555 (NIS2) or 72022L2557 (CER), i.e. the national measures Member States have notified as transposing each directive (the list EUR-Lex shows under 'National transposition'). NIS2: 304 measures from 25 Member States; none from Ireland or Spain. CER: 219 measures from 24 Member States; none from Bulgaria, Spain or Sweden. A notified measure is not a finding of complete transposition — France and the Netherlands notified NIS2 measures and were still referred on 8 July 2026 — so these lists establish who has notified something, not who has finished. Query: SELECT ?celex WHERE { ?w cdm:resource_legal_id_celex ?celex . FILTER(STRSTARTS(STR(?celex), \"72022L2555\")) }."
     },
     {
+      "id": "src-cellar-nim-pld-2026-12-11",
+      "tier": "tier:2",
+      "type": "source-type:report",
+      "publisher": "eu",
+      "publisher_name": "Publications Office of the European Union",
+      "title": "National implementing measures notified for Directive (EU) 2024/2853 (PLD) — Cellar, 11 December 2026",
+      "url": "https://publications.europa.eu/webapi/rdf/sparql",
+      "url_status": "url:live",
+      "published": null,
+      "accessed": "2026-12-11",
+      "language": "en",
+      "note": "Read 11 Dec 2026 through the Publications Office's SPARQL endpoint: every work whose CELEX begins 72024L2853, i.e. the national measures Member States have notified as transposing the Directive. 35 measures from 10 Member States: Croatia 1, Denmark 1, Finland 5, Germany 1, Hungary 7, Italy 1, Lithuania 8, the Netherlands 2, Slovakia 1, Sweden 8; none from the other 17. A notified measure is not a finding of complete transposition (the NIS2 and CER precedent, src-cellar-nim-nis2-cer-2026-09-27), and an absence from the list is not a finding that a Member State is late: the list establishes who has notified something, not who has finished. Query: SELECT DISTINCT ?celex WHERE { ?w cdm:resource_legal_id_celex ?celex . FILTER(STRSTARTS(STR(?celex), \"72024L2853\")) }; the answer's SHA-256 is in docs/COVERAGE-READING-2026-12-11.md."
+    },
+    {
       "id": "src-eurlex-cer",
       "tier": "tier:1",
       "type": "source-type:regulation",

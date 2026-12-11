@@ -1252,7 +1252,7 @@
    "authority": [
     "member-states"
    ],
-   "status": "scheduled",
+   "status": "occurred",
    "supersedes": null,
    "claims": [
     "clm-pld-covers-software"
@@ -1261,8 +1261,8 @@
     "src-eurlex-pld"
    ],
    "requires_verification": false,
-   "verification_note": "The brief's Annex A gives only 'Dec 2026'. 4 Nov 2026 (v2 Session 24): read in the Official Journal text of Directive (EU) 2024/2853 retrieved from the Publications Office's Cellar by CELEX (32024L2853) and its corrigendum 32024L2853R(01) of 7 May 2026: Art. 2(1), as corrected, applies the Directive to products placed on the market or put into service after 8 December 2026, and Art. 21 repeals Directive 85/374/EEC with effect from 9 December 2026, so the Directive applies from 9 December 2026; 'after this date' became 'from this date' on the author's decision (roadmap §8, v2 Session 24, 24.2: R-9). 5 Dec 2026 (data-freshness session): re-read in the Official Journal text of Directive (EU) 2024/2853 retrieved from the Publications Office's Cellar by CELEX (32024L2853, SHA-256 5f20d9d3…), Art. 2(1) and Art. 21 ('Directive 85/374/EEC is repealed with effect from 9 December 2026'), and the corrigendum 32024L2853R(01) (SHA-256 c962c86c…), which replaces 'after 9 December 2026' with 'after 8 December 2026' in Art. 2(1); it agrees. The SPARQL endpoint, queried that day, lists no amending or repealing act and three corrigenda; R(02) (29 Sep 2026) has a Dutch expression only and R(03) (11 Nov 2026) a Swedish one only, so neither changes the English text read here. The event falls on 9 Dec 2026 and is still scheduled.",
-   "last_verified": "2026-12-05"
+   "verification_note": "The brief's Annex A gives only 'Dec 2026'. 4 Nov 2026 (v2 Session 24): read in the Official Journal text of Directive (EU) 2024/2853 retrieved from the Publications Office's Cellar by CELEX (32024L2853) and its corrigendum 32024L2853R(01) of 7 May 2026: Art. 2(1), as corrected, applies the Directive to products placed on the market or put into service after 8 December 2026, and Art. 21 repeals Directive 85/374/EEC with effect from 9 December 2026, so the Directive applies from 9 December 2026; 'after this date' became 'from this date' on the author's decision (roadmap §8, v2 Session 24, 24.2: R-9). 5 Dec 2026 (data-freshness session): re-read in the Official Journal text of Directive (EU) 2024/2853 retrieved from the Publications Office's Cellar by CELEX (32024L2853, SHA-256 5f20d9d3…), Art. 2(1) and Art. 21 ('Directive 85/374/EEC is repealed with effect from 9 December 2026'), and the corrigendum 32024L2853R(01) (SHA-256 c962c86c…), which replaces 'after 9 December 2026' with 'after 8 December 2026' in Art. 2(1); it agrees. The SPARQL endpoint, queried that day, lists no amending or repealing act and three corrigenda; R(02) (29 Sep 2026) has a Dutch expression only and R(03) (11 Nov 2026) a Swedish one only, so neither changes the English text read here. The event falls on 9 Dec 2026 and is still scheduled. 11 Dec 2026 (T.1 of the coverage reading, second session): re-read in the Official Journal text retrieved from the Publications Office's Cellar by CELEX (32024L2853, SHA-256 5f20d9d3…, the same bytes as on 5 Dec 2026), Art. 2(1) and Art. 21; the SPARQL endpoint, queried that day, lists no amending or repealing act and the same three corrigenda, R(02) and R(03) still with no English expression. The date has passed with the text unchanged, so the status is 'occurred' (the author's decision of 11 Dec 2026, roadmap §8, «T.1, Track M (`pld`): the milestone of 9 Dec 2026, re-read»). That the Directive applies is what this records; whether a Member State's law applying it is in force is not.",
+   "last_verified": "2026-12-11"
   },
   {
    "id": "tl-pld-2026-12-09-transposition",
@@ -1282,15 +1282,15 @@
    "authority": [
     "member-states"
    ],
-   "status": "scheduled",
+   "status": "occurred",
    "supersedes": null,
    "claims": [],
    "sources": [
     "src-eurlex-pld"
    ],
    "requires_verification": false,
-   "verification_note": "Art. 22(1) of Directive (EU) 2024/2853: 'by 9 December 2026'. Read on 27 Sep 2026 in the Official Journal text retrieved from the Publications Office's Cellar (CELEX 32024L2853). 5 Dec 2026 (data-freshness session): Art. 22(1) re-read in the Official Journal text retrieved from the Publications Office's Cellar by CELEX (32024L2853, SHA-256 5f20d9d3…): 'by 9 December 2026'; it agrees. The SPARQL endpoint, queried that day, lists no amending act; of the three corrigenda, R(01) corrects Art. 2(1) and R(02) and R(03) exist in Dutch and in Swedish only. Which Member States have transposed was not read: no per-Member-State record exists for this Directive.",
-   "last_verified": "2026-12-05"
+   "verification_note": "Art. 22(1) of Directive (EU) 2024/2853: 'by 9 December 2026'. Read on 27 Sep 2026 in the Official Journal text retrieved from the Publications Office's Cellar (CELEX 32024L2853). 5 Dec 2026 (data-freshness session): Art. 22(1) re-read in the Official Journal text retrieved from the Publications Office's Cellar by CELEX (32024L2853, SHA-256 5f20d9d3…): 'by 9 December 2026'; it agrees. The SPARQL endpoint, queried that day, lists no amending act; of the three corrigenda, R(01) corrects Art. 2(1) and R(02) and R(03) exist in Dutch and in Swedish only. Which Member States have transposed was not read: no per-Member-State record exists for this Directive. 11 Dec 2026 (T.1 of the coverage reading, second session): Art. 22(1) re-read in the same text (SHA-256 5f20d9d3…, unchanged): 'by 9 December 2026'; the SPARQL endpoint lists no amending act. The deadline has passed, so the status is 'occurred' (the author's decision of 11 Dec 2026, roadmap §8, «T.1, Track M (`pld`): the milestone of 9 Dec 2026, re-read»): this records the deadline, not that any Member State has transposed. The national measures notified (Cellar, CELEX 72024L2853*) come from 10 Member States; which have transposed completely is not established (see the instrument's transposition note).",
+   "last_verified": "2026-12-11"
   },
   {
    "id": "tl-data-act-2027-01-12-application",
