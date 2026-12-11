@@ -278,6 +278,20 @@
       "note": "Read 27 Sep 2026 through the Publications Office's SPARQL endpoint: every work whose CELEX begins 72022L2555 (NIS2) or 72022L2557 (CER), i.e. the national measures Member States have notified as transposing each directive (the list EUR-Lex shows under 'National transposition'). NIS2: 304 measures from 25 Member States; none from Ireland or Spain. CER: 219 measures from 24 Member States; none from Bulgaria, Spain or Sweden. A notified measure is not a finding of complete transposition — France and the Netherlands notified NIS2 measures and were still referred on 8 July 2026 — so these lists establish who has notified something, not who has finished. Query: SELECT ?celex WHERE { ?w cdm:resource_legal_id_celex ?celex . FILTER(STRSTARTS(STR(?celex), \"72022L2555\")) }."
     },
     {
+      "id": "src-cellar-nim-pld-2026-12-11",
+      "tier": "tier:2",
+      "type": "source-type:report",
+      "publisher": "eu",
+      "publisher_name": "Publications Office of the European Union",
+      "title": "National implementing measures notified for Directive (EU) 2024/2853 (PLD) — Cellar, 11 December 2026",
+      "url": "https://publications.europa.eu/webapi/rdf/sparql",
+      "url_status": "url:live",
+      "published": null,
+      "accessed": "2026-12-11",
+      "language": "en",
+      "note": "Read 11 Dec 2026 through the Publications Office's SPARQL endpoint: every work whose CELEX begins 72024L2853, i.e. the national measures Member States have notified as transposing the Directive. 35 measures from 10 Member States: Croatia 1, Denmark 1, Finland 5, Germany 1, Hungary 7, Italy 1, Lithuania 8, the Netherlands 2, Slovakia 1, Sweden 8; none from the other 17. A notified measure is not a finding of complete transposition (the NIS2 and CER precedent, src-cellar-nim-nis2-cer-2026-09-27), and an absence from the list is not a finding that a Member State is late: the list establishes who has notified something, not who has finished. Query: SELECT DISTINCT ?celex WHERE { ?w cdm:resource_legal_id_celex ?celex . FILTER(STRSTARTS(STR(?celex), \"72024L2853\")) }; the answer's SHA-256 is in docs/COVERAGE-READING-2026-12-11.md."
+    },
+    {
       "id": "src-eurlex-cer",
       "tier": "tier:1",
       "type": "source-type:regulation",
@@ -713,6 +727,20 @@
       "note": "A proposal, not law. The text of the proposal, retrieved on 28 Oct 2026 from the Publications Office’s Cellar by CELEX number (English XHTML, the act’s first document), for item 2.6. Read: Arts 1–5, 9, 43, 93, 95, 99, 106, 107, 115, 196 and 206–210, every other Article that refers to Regulation (EU) 2016/679, Directive (EU) 2022/2555, Regulation (EU) No 910/2014, Regulation (EU) 2024/903 or Directive 2002/58/EC, and the citation of Art. 114 TFEU. The enacting terms were searched, without a hit, for Regulations (EU) 2022/2065, 2022/1925, 2023/2854, 2024/1689, 2024/2847, 2025/38, 2025/327, 2022/868, 2022/2554 and 2024/1183 and Directives 2000/31/EC and (EU) 2022/2557. Not read: the explanatory memorandum beyond its first section, the recitals, the other Articles, the Annexes and the financial statement. The Publications Office’s SPARQL metadata, read the same day: document date 2026-01-21; based on the TFEU; proposes to amend 32002L0058, 32002D0676, 32012D0243, 32015R2120, 32018L1972 and 32018R1971; dossier 2026/0013/COD pending, not adopted and not withdrawn; the Council’s working-party and Coreper entries in it are planning entries (sender CONSIL:FilePlanning), not outcomes. Re-read on 17 Nov 2026 (V2C-17…19) in the same text retrieved again from Cellar (SHA-256 of the body in docs/V2C-17-19-READING.md §1): Art. 199 (committee procedure), Arts 206–209 (the amendments of Regulation (EU) 2015/2120, Directive 2002/58/EC and Decision No 676/2002/EC, and the repeal of Regulation (EU) 2018/1971, Directive (EU) 2018/1972 and Decision No 243/2012/EU) and Art. 210. The text repeals three of the six acts that the metadata above lists under ‘proposes to amend’ (Art. 209)."
     },
     {
+      "id": "src-eurlex-cloud-ai-proposal",
+      "tier": "tier:1",
+      "type": "source-type:legislative-document",
+      "publisher": "ec",
+      "publisher_name": "European Commission",
+      "title": "COM(2026) 502 final — Proposal for a Regulation of the European Parliament and of the Council establishing a framework of measures for strengthening Europe’s cloud and AI ecosystem (Cloud and AI Development Act)",
+      "url": "http://publications.europa.eu/resource/celex/52026PC0502",
+      "url_status": "url:live",
+      "published": "2026-06-03",
+      "accessed": "2026-12-11",
+      "language": "en",
+      "note": "A proposal, not law. The text of the proposal, retrieved on 4 Dec 2026 from the Publications Office’s Cellar by CELEX number (HTTP 300, followed to the list’s DOC_1; SHA-256 in docs/COVERAGE-READING-2026-12-04.md): Art. 1, the application clause and Arts 45–47 located; not read in full. The Publications Office’s SPARQL metadata, read on 11 Dec 2026 by the exact CELEX (SHA-256 in docs/COVERAGE-READING-2026-12-11.md): document date 2026-06-03; procedure 2026/0138/COD; type PC; based on the TFEU; the English title as above. No Council or Parliament position was read."
+    },
+    {
       "id": "src-oeil-2026-0013",
       "tier": "tier:2",
       "type": "source-type:legislative-document",
@@ -865,6 +893,34 @@
       "accessed": "2026-10-29",
       "language": "en",
       "note": "The Treaty text of Article 4 TEU as published in the Official Journal, retrieved on 27 Sep 2026 from the Publications Office's Cellar by CELEX number. Recorded as a legislative document because the source vocabulary has no treaty type. Art. 4(2), third sentence: 'In particular, national security remains the sole responsibility of each Member State.' Re-read on 29 Oct 2026 for v2 Session 16, from the Publications Office's Cellar by CELEX: Art. 4(2), third sentence, unchanged."
+    },
+    {
+      "id": "src-eurlex-standardisation",
+      "tier": "tier:1",
+      "type": "source-type:regulation",
+      "publisher": "eu",
+      "publisher_name": "Publications Office of the European Union (Cellar)",
+      "title": "Regulation (EU) No 1025/2012 of 25 October 2012 on European standardisation (OJ L 316, 14.11.2012, p. 12)",
+      "url": "http://publications.europa.eu/resource/celex/32012R1025",
+      "url_status": "url:live",
+      "published": "2012-11-14",
+      "accessed": "2026-12-11",
+      "language": "en",
+      "note": "The Official Journal text, retrieved on 11 Dec 2026 from the Publications Office's Cellar by CELEX number (SHA-256 in docs/COVERAGE-READING-2026-12-11.md). Art. 2(1): a 'standard' is a technical specification, adopted by a recognised standardisation body, for repeated or continuous application, with which compliance is not compulsory; point (c): a 'harmonised standard' is a European standard adopted on the basis of a request made by the Commission for the application of Union harmonisation legislation. The SPARQL endpoint, queried that day, lists twelve amending acts; each was retrieved and none amends Art. 2(1)(c). The consolidated text was not read."
+    },
+    {
+      "id": "src-eurlex-tfeu-art-290",
+      "tier": "tier:1",
+      "type": "source-type:legislative-document",
+      "publisher": "eu",
+      "publisher_name": "Publications Office of the European Union (Cellar)",
+      "title": "Consolidated version of the Treaty on the Functioning of the European Union, Article 290 (OJ C 202, 7.6.2016, p. 172)",
+      "url": "http://publications.europa.eu/resource/celex/12016E290",
+      "url_status": "url:live",
+      "published": "2016-06-07",
+      "accessed": "2026-12-11",
+      "language": "en",
+      "note": "The Treaty text of Article 290 TFEU as published in the Official Journal, retrieved on 11 Dec 2026 from the Publications Office's Cellar by CELEX number (SHA-256 in docs/COVERAGE-READING-2026-12-11.md). Recorded as a legislative document because the source vocabulary has no treaty type. Art. 290(1): a legislative act may delegate to the Commission the power to adopt non-legislative acts of general application to supplement or amend certain non-essential elements of the legislative act; 290(2) the conditions; 290(3) the adjective 'delegated' in the title."
     },
     {
       "id": "src-cjeu-c623-17-pr",

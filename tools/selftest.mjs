@@ -3961,7 +3961,7 @@ test('MC18 · I0, the control: the instruments card holds MC-1…MC-15 on this t
   assert.equal(Object.values(f.parts).reduce((a, p) => a + p.records.length, 0), 21, 'the parts add back to the population');
   assert.deepEqual(Object.fromEntries(Object.entries(f.excluded).map(([k, v]) => [k, v.length])), { 'scope:referenced': 17, 'scope:out-of-scope': 6 }, 'named as excluded, not dropped');
   assert.deepEqual(f.weak.map((w) => w.id), [], 'eprivacy had the only unsupported status until 4 Dec 2026, when its entry into force was recorded');
-  assert.deepEqual(instrumentsByStatus(loadData().instruments.instruments, { asOf: '2026-11-09' }).past_interval.map((x) => x.id).sort(), ['cloud-ai-development-act', 'data-act', 'pld'], '§8.1 "Updating", as of 9 Nov 2026');
+  assert.deepEqual(instrumentsByStatus(loadData().instruments.instruments, { asOf: '2026-11-09' }).past_interval.map((x) => x.id).sort(), ['cloud-ai-development-act', 'data-act'], '§8.1 "Updating", as of 9 Nov 2026; pld left it when its status was re-read on 11 Dec 2026 (T.1)');
   /* every status term of the taxonomy is a part, so the vocabulary and the function cannot drift apart unseen */
   assert.deepEqual(Object.keys(f.parts), [...STATUS_ORDER]);
   assert.deepEqual(Object.keys(STATUS_STATES).filter((k) => k !== 'null').sort(), [...STATUS_ORDER].sort());

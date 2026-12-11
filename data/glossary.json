@@ -486,6 +486,188 @@
     "src-eurlex-gdpr"
    ],
    "last_verified": "2026-08-27"
+  },
+  {
+   "id": "gl-gpai-systemic-risk",
+   "term": "GPAI with systemic risk",
+   "legacy_dom_id": "gloss-gpai-systemic-risk",
+   "definition": "A general-purpose AI model classified under AI Act Art. 51(1) because it has high-impact capabilities or, by a Commission decision, capabilities or an impact equivalent to them (Annex XIII criteria). High-impact capabilities are presumed when training used more than 10^25 floating-point operations (51(2)). \"Systemic risk\" here is a risk specific to those capabilities, with a significant impact on the Union market, that can be propagated at scale across the value chain (Art. 3(65)). It is not the DSA's systemic risk (Art. 34).",
+   "instruments": [
+    "ai-act"
+   ],
+   "provisions": [
+    "ai-act:art-3",
+    "ai-act:art-51",
+    "ai-act:art-55"
+   ],
+   "institutions": [
+    "ec"
+   ],
+   "enforcement": [],
+   "actors": [
+    "actor:gpai-provider"
+   ],
+   "related_terms": [
+    "gl-gpai",
+    "gl-flop",
+    "gl-dsa-art-34"
+   ],
+   "claims": [],
+   "sources": [
+    "src-eurlex-ai-act"
+   ],
+   "last_verified": "2026-12-11"
+  },
+  {
+   "id": "gl-high-risk",
+   "term": "High-risk AI system",
+   "legacy_dom_id": "gloss-high-risk",
+   "definition": "Under AI Act Art. 6, an AI system is high-risk if it is a safety component of a product, or itself a product, covered by the Union harmonisation legislation in Annex I and required to undergo a third-party conformity assessment (6(1)), or if it is listed in Annex III (6(2)). An Annex III system is not high-risk where it poses no significant risk of harm to the health, safety or fundamental rights of natural persons (6(3)). Regulation (EU) 2026/1744 inserted paragraphs 1a–1c on what counts as a safety component. When the high-risk tier applies is in the AI Act's key dates.",
+   "instruments": [
+    "ai-act"
+   ],
+   "provisions": [
+    "ai-act:art-6"
+   ],
+   "institutions": [],
+   "enforcement": [],
+   "actors": [
+    "actor:ai-provider",
+    "actor:ai-deployer"
+   ],
+   "related_terms": [
+    "gl-conformity-assessment",
+    "gl-harmonised-standard"
+   ],
+   "claims": [],
+   "sources": [
+    "src-eurlex-ai-act"
+   ],
+   "last_verified": "2026-12-11"
+  },
+  {
+   "id": "gl-conformity-assessment",
+   "term": "Conformity assessment",
+   "legacy_dom_id": "gloss-conformity-assessment",
+   "definition": "Under the AI Act, the process of demonstrating whether the requirements of Chapter III, Section 2 for a high-risk AI system have been fulfilled (Art. 3(20)). A conformity assessment body performs third-party conformity assessment activities, including testing, certification and inspection (3(21)). Other instruments in this brief use the term under their own rules.",
+   "instruments": [
+    "ai-act"
+   ],
+   "provisions": [
+    "ai-act:art-3"
+   ],
+   "institutions": [],
+   "enforcement": [],
+   "actors": [
+    "actor:ai-provider"
+   ],
+   "related_terms": [
+    "gl-high-risk",
+    "gl-harmonised-standard"
+   ],
+   "claims": [],
+   "sources": [
+    "src-eurlex-ai-act"
+   ],
+   "last_verified": "2026-12-11"
+  },
+  {
+   "id": "gl-harmonised-standard",
+   "term": "Harmonised standard",
+   "legacy_dom_id": "gloss-harmonised-standard",
+   "definition": "A European standard adopted on the basis of a request made by the Commission for the application of Union harmonisation legislation (Regulation (EU) No 1025/2012, Art. 2(1)(c)). A standard is a technical specification adopted by a recognised standardisation body, with which compliance is not compulsory (Art. 2(1)). The AI Act uses this definition (Art. 3(27)).",
+   "instruments": [
+    "ai-act"
+   ],
+   "provisions": [
+    "ai-act:art-3"
+   ],
+   "institutions": [
+    "ec"
+   ],
+   "enforcement": [],
+   "actors": [],
+   "related_terms": [
+    "gl-conformity-assessment",
+    "gl-high-risk"
+   ],
+   "claims": [],
+   "sources": [
+    "src-eurlex-standardisation",
+    "src-eurlex-ai-act"
+   ],
+   "last_verified": "2026-12-11"
+  },
+  {
+   "id": "gl-delegated-act",
+   "term": "Delegated act",
+   "legacy_dom_id": "gloss-delegated-act",
+   "definition": "A non-legislative act of general application that the Commission adopts under a power delegated by a legislative act, to supplement or amend certain non-essential elements of that act (TFEU Art. 290(1)). The legislative act defines the delegation's objectives, content, scope and duration, and the essential elements of an area are reserved to it. It may let the European Parliament or the Council revoke the delegation, or provide that the act enters into force only if neither objects within a set period (290(2)). Its title carries the word \"delegated\" (290(3)).",
+   "instruments": [
+    "tfeu"
+   ],
+   "provisions": [],
+   "institutions": [
+    "ec"
+   ],
+   "enforcement": [],
+   "actors": [],
+   "related_terms": [
+    "gl-gpai-systemic-risk"
+   ],
+   "claims": [],
+   "sources": [
+    "src-eurlex-tfeu-art-290"
+   ],
+   "last_verified": "2026-12-11"
+  },
+  {
+   "id": "gl-edpb",
+   "term": "EDPB",
+   "legacy_dom_id": "gloss-edpb",
+   "definition": "The European Data Protection Board: a body of the Union with legal personality, established by GDPR Art. 68(1) and represented by its Chair (68(2)). It is composed of the head of one supervisory authority of each Member State and the European Data Protection Supervisor, or their representatives (68(3)). The Commission takes part in its activities and meetings without voting right (68(5)).",
+   "instruments": [
+    "gdpr"
+   ],
+   "provisions": [],
+   "institutions": [
+    "edpb"
+   ],
+   "enforcement": [],
+   "actors": [],
+   "related_terms": [
+    "gl-edps",
+    "gl-one-stop-shop"
+   ],
+   "claims": [],
+   "sources": [
+    "src-eurlex-gdpr"
+   ],
+   "last_verified": "2026-12-11"
+  },
+  {
+   "id": "gl-edps",
+   "term": "EDPS",
+   "legacy_dom_id": "gloss-edps",
+   "definition": "The European Data Protection Supervisor, established by Regulation (EU) 2018/1725 Art. 52(1). It ensures that Union institutions and bodies respect the fundamental rights and freedoms of natural persons, in particular data protection, when they process personal data (52(2)). It monitors the application of that Regulation to them and advises them and data subjects (52(3)). It is a member of the EDPB (GDPR Art. 68(3)).",
+   "instruments": [
+    "gdpr"
+   ],
+   "provisions": [],
+   "institutions": [
+    "edps"
+   ],
+   "enforcement": [],
+   "actors": [],
+   "related_terms": [
+    "gl-edpb"
+   ],
+   "claims": [],
+   "sources": [
+    "src-eurlex-eudpr",
+    "src-eurlex-gdpr"
+   ],
+   "last_verified": "2026-12-11"
   }
  ]
 }
