@@ -191,6 +191,7 @@ Columns, fixed for a tool (D3, `tools/docs-check.mjs`): **document**; **domain**
 | `docs/TRACK-M-EIDAS2-READING.md` | rules | reading | closed | canonical | Track M, `eidas2`, 23 Nov 2026 | Final checkpoint of the Track M session (eidas2 milestone) |
 | `docs/UX-AUDIT.md` | agents | spec | active | reference | points to the code of Agent 8 |  |
 | `docs/WRITING-STYLE.md` | frontend | design | active | canonical | the style sheet for the brief's prose and the comprehension test, proposed in W0 | awaiting the author's approval: block W of `docs/POST-V2.md` (addition of 8 Dec 2026); written under «The scope of the content-readability session W0» |
+| `docs/W1-PART-V-NOTES-2026-12-11.md` | frontend | run | active | canonical | W1's reading notes: Part V's first layer before W1, word for word, its claims, the measure, the test's three questions | written under «The scope of W1, the writing pilot on Part V»; closed by W1's final checkpoint |
 | `docs/V2-CLOSURE.md` | decisions | audit | closed | canonical | the v2 measured against the brief, 28 Oct 2026 | The checkpoint of v2 Session 11 = the closing gate of v2 |
 | `docs/V2-DATA-DESIGN.md` | evidence | design | active | canonical | the v2 data design (map, triggers, labels, registers) | §1, §2 and §4 built, §3 (status labels) open for the status-labels session; measured, with a dated note, by «After D2: the lifecycle of `docs/V2-DATA-DESIGN.md`, measured» |
 | `docs/v2-design/session-10-before-after.md` | evidence | run | closed | canonical | v2 Session 10, 10.2: every note before and after, 28 Oct 2026 | The checkpoint of v2 Session 10 = items 10.1 and 10.2 |
@@ -233,11 +234,11 @@ names documents, not what is true in them: where a reference document disagrees 
 
 Recounted from the table, not written to be believed; D3's check derives them again and fails if they differ.
 
-- **documents:** 177
-- **domain:** agents 45 · control-room 4 · decisions 22 · docs 20 · evidence 45 · frontend 17 · i18n 3 · publishing 5 · rules 16
-- **kind:** account 1 · archive 3 · audit 15 · catalogue 2 · design 8 · entry 2 · generated 3 · handover 1 · plan 9 · policy 12 · prompt 68 · reading 14 · run 5 · spec 34
-- **lifecycle:** active 75 · closed 98 · historical 3 · uncertain 1
-- **authority:** canonical 128 · normative 16 · reference 33
+- **documents:** 178
+- **domain:** agents 45 · control-room 4 · decisions 22 · docs 20 · evidence 45 · frontend 18 · i18n 3 · publishing 5 · rules 16
+- **kind:** account 1 · archive 3 · audit 15 · catalogue 2 · design 8 · entry 2 · generated 3 · handover 1 · plan 9 · policy 12 · prompt 68 · reading 14 · run 6 · spec 34
+- **lifecycle:** active 76 · closed 98 · historical 3 · uncertain 1
+- **authority:** canonical 129 · normative 16 · reference 33
 
 ## 5 · What this catalogue does not establish
 
