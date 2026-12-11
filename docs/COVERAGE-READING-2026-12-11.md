@@ -27,3 +27,30 @@ The hashes are of the answers as received. The first two query texts are the con
 - National measures: 35 works from 10 Member States — DEU 1, DNK 1, FIN 5, HRV 1, HUN 7, ITA 1, LTU 8, NLD 2, SVK 1, SWE 8; none from the other 17. Query: `PREFIX cdm: <http://publications.europa.eu/ontology/cdm#> SELECT DISTINCT ?celex WHERE { ?w cdm:resource_legal_id_celex ?celex . FILTER(STRSTARTS(STR(?celex), "72024L2853")) } ORDER BY ?celex`. **A notified measure is not complete transposition, and an absence is not lateness**: the list was not read further (no measure's text, no notification date).
 
 **Not read for T.1:** any Commission letter of formal notice, reasoned opinion or referral for this Directive (none was looked for in a source this environment can reach); the national measures' texts; R(02) and R(03).
+
+## 2. R.4 — the glossary (C.3)
+
+| Document | Retrieval | Bytes | SHA-256 |
+|---|---|---|---|
+| Regulation (EU) 2024/1689 | `celex/32024R1689`, `application/xhtml+xml` (HTTP 200) | 1 262 391 | `8f0b656302f9864cc87e040c371f209a9d65ae1a6cecc25ca5eb737e872d721a` — the same bytes as on 4 Dec 2026 |
+| Regulation (EU) 2026/1744 | `celex/32026R1744`, `application/xhtml+xml` (HTTP 200) | 351 287 | `9d754652b867722807e4219c85912ce354233e58a1b4eb8c7752b4d1922993db` — the same as on 4 Dec 2026 |
+| Regulation (EU) No 1025/2012, OJ L 316, 14.11.2012 | `celex/32012R1025`, `application/xhtml+xml` (HTTP 200) | 256 045 | `7be8bf25947aa940f6b186eff6b4fa28bf1143a3b9fe7e0a9137dc37c7c6d883` |
+| TFEU Art. 290, OJ C 202, 7.6.2016, p. 172 | `celex/12016E290`, `application/xhtml+xml` (HTTP 200) | 3 135 | `eed4ea56317d44e748d39900fca93dee7ac06f6377f5ddbd671ce4c76e76cac8` |
+| Regulation (EU) 2016/679 | `celex/32016R0679`, `application/xhtml+xml` (HTTP 200) | 806 864 | `962539af03738bf552319ff4ce42d69e5f95a576307c4dfed7bf87e81b646b9d` |
+| Regulation (EU) 2018/1725 | `celex/32018R1725`, `application/xhtml+xml` (HTTP 200) | 585 020 | `b5549d255f867febc0eb44419436fe67f140101ad48ca1c143ace15eda6dad83` |
+| SPARQL `relations-v1`, `32024R1689` | HTTP 200, CSV | — | `3f487603e4c4ef0ba9a49dda54072a7bd60d9b9b2e45c6f8fe3b86f05b8c661d` — amends: `32026R1744` only; 4 corrigenda |
+| SPARQL `relations-v1`, `32012R1025` | HTTP 200, CSV | — | `5738f4ee8c08cfc773f6b3b0ca1a089dec3d3dd1b6bb17abdbe862ca9dd8ad2a` — 12 amending acts, 1 corrigendum |
+| SPARQL `relations-v1`, `32016R0679` | HTTP 200, CSV | — | `3b2cb9c05be04dc4885c0799b10b53db7c3561960a4215e6ecbcdddb2c1370f1` — no amending act; 3 corrigenda |
+| SPARQL `relations-v1`, `32018R1725` | HTTP 200, CSV | — | `1d5ce07687ae2c7d1fc9d4f6d525746191326378c3a2b94c7343faee2aaba9dd` — no amending act; 3 corrigenda |
+
+`12016E/TXT` (the whole consolidated TFEU) answered 404; `12012E290` (the 2012 consolidation) answered 200 and was not used.
+
+**What the texts carry, as used by the seven entries** (`docs/ROADMAP-v2.md` §8, «R.4, the glossary (C.3): the seven definitions»):
+
+- 2024/1689 Art. 3(20) «‘conformity assessment’ means the process of demonstrating whether the requirements set out in Chapter III, Section 2 relating to a high-risk AI system have been fulfilled»; 3(21) the conformity assessment body; 3(27) «‘harmonised standard’ means a harmonised standard as defined in Article 2(1), point (c), of Regulation (EU) No 1025/2012»; 3(65) «‘systemic risk’ means a risk that is specific to the high-impact capabilities of general-purpose AI models, having a significant impact on the Union market …, that can be propagated at scale across the value chain»; Art. 6(1)–(3); Art. 51(1)–(3) (51(2): «greater than 10^25»).
+- 2026/1744 Art. 1 point (4) amends Art. 3 only in point (14) and inserts (14a), (14b); point (8) inserts Art. 6(1a)–(1c); Art. 51 appears only in the amended Art. 97 (the delegation).
+- 1025/2012 Art. 2(1) and (1)(c). The twelve amending acts (`32013L0029`, `32013L0053`, `32014L0028`, `…L0029`, `…L0031`–`…L0034`, `32014L0068`, `32015L1535`, `32022R2480`, `32023R0988`) were each retrieved (HTTP 200) and searched for references to 1025/2012: those that name Art. 2 cite its definitions; none amends Art. 2(1)(c). **The consolidated text of 1025/2012 was not read.**
+- TFEU Art. 290(1)–(3).
+- 2016/679 Art. 68(1)–(5). 2018/1725 Art. 52(1)–(3).
+
+**Not read for R.4:** the Irish law establishing the Data Protection Commission (not on Cellar; DPC not written); any source for «ex ante» (no defined legal term; not written); Annexes I, III and XIII of 2024/1689 (cited by name in the entries, not read).

@@ -881,6 +881,34 @@
       "note": "The Treaty text of Article 4 TEU as published in the Official Journal, retrieved on 27 Sep 2026 from the Publications Office's Cellar by CELEX number. Recorded as a legislative document because the source vocabulary has no treaty type. Art. 4(2), third sentence: 'In particular, national security remains the sole responsibility of each Member State.' Re-read on 29 Oct 2026 for v2 Session 16, from the Publications Office's Cellar by CELEX: Art. 4(2), third sentence, unchanged."
     },
     {
+      "id": "src-eurlex-standardisation",
+      "tier": "tier:1",
+      "type": "source-type:regulation",
+      "publisher": "eu",
+      "publisher_name": "Publications Office of the European Union (Cellar)",
+      "title": "Regulation (EU) No 1025/2012 of 25 October 2012 on European standardisation (OJ L 316, 14.11.2012, p. 12)",
+      "url": "http://publications.europa.eu/resource/celex/32012R1025",
+      "url_status": "url:live",
+      "published": "2012-11-14",
+      "accessed": "2026-12-11",
+      "language": "en",
+      "note": "The Official Journal text, retrieved on 11 Dec 2026 from the Publications Office's Cellar by CELEX number (SHA-256 in docs/COVERAGE-READING-2026-12-11.md). Art. 2(1): a 'standard' is a technical specification, adopted by a recognised standardisation body, for repeated or continuous application, with which compliance is not compulsory; point (c): a 'harmonised standard' is a European standard adopted on the basis of a request made by the Commission for the application of Union harmonisation legislation. The SPARQL endpoint, queried that day, lists twelve amending acts; each was retrieved and none amends Art. 2(1)(c). The consolidated text was not read."
+    },
+    {
+      "id": "src-eurlex-tfeu-art-290",
+      "tier": "tier:1",
+      "type": "source-type:legislative-document",
+      "publisher": "eu",
+      "publisher_name": "Publications Office of the European Union (Cellar)",
+      "title": "Consolidated version of the Treaty on the Functioning of the European Union, Article 290 (OJ C 202, 7.6.2016, p. 172)",
+      "url": "http://publications.europa.eu/resource/celex/12016E290",
+      "url_status": "url:live",
+      "published": "2016-06-07",
+      "accessed": "2026-12-11",
+      "language": "en",
+      "note": "The Treaty text of Article 290 TFEU as published in the Official Journal, retrieved on 11 Dec 2026 from the Publications Office's Cellar by CELEX number (SHA-256 in docs/COVERAGE-READING-2026-12-11.md). Recorded as a legislative document because the source vocabulary has no treaty type. Art. 290(1): a legislative act may delegate to the Commission the power to adopt non-legislative acts of general application to supplement or amend certain non-essential elements of the legislative act; 290(2) the conditions; 290(3) the adjective 'delegated' in the title."
+    },
+    {
       "id": "src-cjeu-c623-17-pr",
       "tier": "tier:2",
       "type": "source-type:court-press-release",
