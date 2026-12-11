@@ -532,7 +532,15 @@ dall'assenza di regressioni e dalla possibilità del lettore di capire che cosa 
 10. *(Aggiunta dell'8 dicembre 2026, blocco W.)* **Dove si colloca W?** (a) nello Stadio 4, come sessioni proprie prima di PV2-07; oppure
    (b) come traccia accanto agli stadi, come la Traccia R, da aprire sulla parola dell'autore senza attendere la G4, perché tocca solo la
    prosa di `index.html`. In entrambi i casi W1, il pilota, viene prima delle altre.
+   **Risposta dell'11 dicembre 2026** (§8, «Block W: where it sits»): **(b), una traccia propria**; W1 dopo la sessione che il
+   `docs/HANDOVER.md` nomina come prossima, con il suo prompt in `docs/prompts/w-1-part-v-pilot.md`.
 11. *(Aggiunta dell'8 dicembre 2026, blocco W.)* **Chi redige le riscritture?** La via (a) — raccomandazioni senza testo, l'autore
    riscrive — funziona oggi; la via (b) — un nuovo tipo di proposta redatta, sempre `human_only` — richiede un cambio di contratto.
+   **Risposta dell'11 dicembre 2026** (§8, «Block W: who drafts the rewrites»): **per W1 la sessione redige e l'autore
+   corregge**, in un documento fuori dai file pubblicati; il contratto non cambia. La via per le riscritture successive si decide alla
+   chiusura di W1.
 12. *(Aggiunta dell'8 dicembre 2026, blocco W.)* **Chi sono i lettori del test di comprensione, e chi li trova?** Il test chiede da tre a
    cinque persone per gruppo, che non siano giuristi e non abbiano letto il brief; una sessione non può trovarle.
+   **Risposta dell'11 dicembre 2026** (§8, «Block W: the comprehension test's readers»): **non ancora decisa.** W1 procede senza
+   il test, conserva il primo livello attuale della Parte V nelle sue note per un test successivo, e non dice più chiara alcuna
+   riscrittura finché un test non è stato fatto. La domanda resta aperta.
