@@ -94,3 +94,45 @@ validatori, `selftest`, 25 suite, `.control-room/` e browser passano e ogni avve
 della sessione successiva esiste sul branch, porta la stessa regola nel suo criterio di uscita ed è approvato con il lavoro**. Oppure l'autore
 decide di fermarsi: anche allora si scrive il prompt della successiva. Prima di chiudere, la checklist M.1–M.4: cosa è stato scritto (file,
 righe di §8, commit), come verificarlo a mano, se esiste un test e dove.
+
+## Aggiunta dell'11 dicembre 2026 — ciò che la lettura della copertura (seconda sessione) lascia, e le misure per questa sessione
+
+*Aggiunta alla fine della sessione `docs/prompts/v2-coverage-reading-2.md`, su `claude/peaceful-goodall-vck655`, da `main` `d4afdd3`, per la
+decisione dell'autore (`docs/ROADMAP-v2.md` §8, 11 dic 2026, «R.5: the next session's prompt»): **nessun prompt nuovo**, perché la sessione
+successiva per il calendario della legge è questa, e un secondo prompt sarebbe una seconda casa (come il 7 dicembre per `pld`). Il resto del
+prompt è come scritto il 18 novembre 2026, con le note datate già presenti. **Nulla qui è stato letto da un testo giuridico per questa
+aggiunta**: sono misure dell'albero dell'11 dicembre e ciò che le note di lettura `docs/COVERAGE-READING-2026-12-11.md` registrano. **Nulla è
+deciso**: ogni punto è una domanda. **Rimisura tutto.***
+
+**Le misure dell'11 dicembre 2026** (sul branch della sessione; rimisurale):
+
+- `evidence-audit --as-of 2026-12-24` dà un solo `STATUS_PREDATES_MILESTONE`, `instruments/eidas2` (`status:in-force`, `status_as_of` 2026-10-27;
+  la tappa `tl-eidas2-2026-12-24-compliance-deadline`, che `freshness --as-of 2027-02-22` chiama «critical stale», `last_verified` 2026-12-05).
+  `--as-of 2027-01-12` aggiunge `dma` (2027-01-01, compliance-deadline) e `data-act` (2027-01-12, application). **Esegui questa sessione dal
+  24 dicembre 2026**, non prima; se la data è il 12 gennaio 2027 o dopo, dillo all'autore per primo (la finestra della sessione 25).
+- `ap-eidas2-01`: `last_verified` 2026-11-23 (non 2026-11-04 come diceva lo stato di partenza); `freshness` la nomina `RULE_STALE` dal 22 febbraio
+  2027. `RULE_STALE` conta 1 al 16 febbraio (`ap-dma-01`), 32 al 17 febbraio, 33 al 22 febbraio.
+- `pld` è stato riletto l'11 dicembre (T.1): resta `status:transposition-pending`; nessuna fonte letta stabilisce lo stato del recepimento per
+  Stato membro (35 misure notificate da 10 Stati, nessuna dagli altri 17; `src-cellar-nim-pld-2026-12-11`). **Domanda per l'autore, non per
+  questa sessione:** quando e da quale fonte primaria (un rinvio della Commissione, una decisione d'infrazione) si rileggerà.
+- La suite del browser: 409 pass, 0 fail, 1 non decidibile (`a11y:bound`), due volte l'11 dicembre. **Apre una sola pagina di strumento,
+  `instruments/gdpr/`** (`agent/browser/checks.mjs`, `checkInstrumentView`): le tre pagine nuove del 4 dicembre sono state aperte a mano (200, 0
+  errori in console, nessun overflow a 1280 e 390 px). Se allargarla è una domanda per l'autore; non si cambia un test senza la sua parola.
+
+**Ciò che resta della lettura della copertura, da nominare e non da fare qui** (ogni punto è una domanda per una sessione che l'autore sceglie):
+
+- **Il glossario.** Scritti sette termini (§8, «R.4, the glossary (C.3): the seven definitions»). Non scritti: **DPC** (l'autorità irlandese
+  poggia sul diritto nazionale, che Cellar non serve) e **«ex ante»** (non è un termine giuridico definito). I sette termini non hanno marcatori
+  `class="gloss"` nel testo della brief: è il markup della prosa, dell'autore (`docs/AI-SAFE-BOUNDARIES.md` §2). Gli allegati I, III e XIII del
+  Reg. 2024/1689, citati per nome nelle voci, non sono stati letti.
+- **Le rettifiche senza espressione inglese**: `32024R1689R(01)`–`R(04)` e `32024L2853R(02)`, `R(03)` rispondono 404 in XHTML e HTML col CELEX
+  codificato. Ritentarle solo se la SPARQL (`corrigenda-eng-v1`) mostra un'espressione inglese.
+- **ePrivacy**: scritto l'evento di recepimento del 2003 (§8, «R.6: what 4 Dec 2026 did not read»); non letti gli emendamenti della Dir.
+  2009/136/CE uno per uno, la Dir. 2006/24/CE (la SPARQL la elenca tra gli atti modificativi; che ne è stato non è stato letto), le rettifiche
+  della 2002/58/CE.
+- **COM(2026) 502**: i metadati ora rispondono alla query per CELEX esatto (`src-eurlex-cloud-ai-proposal`); nessuna posizione del Consiglio o
+  del Parlamento letta.
+- **Il ramo `claude/w-decisions`** (due commit, «block W's answers») non è nel registro di `docs/HANDOVER.md`: segnalalo all'autore all'inizio.
+
+**Il criterio di uscita di questo prompt vale com'è**, con la stessa regola: il prompt della sessione successiva esiste sul branch, porta questa
+regola nel suo criterio di uscita ed è approvato con il lavoro; senza il prompt non si approva.

@@ -2025,7 +2025,8 @@
       "scope_class": "scope:adjacent",
       "brief_part": null,
       "legislative_status": "status:transposition-pending",
-      "status_as_of": "2026-08-27",
+      "status_as_of": "2026-12-11",
+      "status_note": "Transposition pending: the deadline of 9 December 2026 (Art. 22(1)) has passed, and which Member States have transposed completely is not established here (see the transposition note). Re-read on 11 Dec 2026 (Track M, after the milestone of 9 Dec 2026) in the Official Journal text retrieved from the Publications Office's Cellar that day, unchanged since 5 Dec 2026: Art. 21 and Art. 22(1); the Publications Office's metadata lists no amending or repealing act, and of the three corrigenda only the first has an English expression. Only the status, the transposition block and the milestones were re-read on 11 Dec 2026; the other fields were not.",
       "milestones": [
         "tl-pld-2026-12-09-application",
         "tl-pld-2026-12-09-transposition"
@@ -2033,12 +2034,13 @@
       "transposition": {
         "deadline": "tl-pld-2026-12-09-transposition",
         "state": {},
-        "state_note": "The transposition deadline is 9 December 2026 (Art. 22(1)) and has not passed, so no Member State can yet be late; per-state positions will be recorded once it has.",
+        "state_note": "The transposition deadline was 9 December 2026 (Art. 22(1)) and has passed. 11 Dec 2026: the national measures notified to the Commission (Cellar, CELEX 72024L2853*) come from 10 Member States — Croatia, Denmark, Finland, Germany, Hungary, Italy, Lithuania, the Netherlands, Slovakia and Sweden; none from the other 17. A notified measure is not a finding of complete transposition, and an absence from that list is not a finding that a Member State is late, so no per-state position is recorded: each Member State's status is unknown here.",
         "requires_verification": false,
         "sources": [
-          "src-eurlex-pld"
+          "src-eurlex-pld",
+          "src-cellar-nim-pld-2026-12-11"
         ],
-        "last_verified": "2026-09-27"
+        "last_verified": "2026-12-11"
       },
       "dna": {
         "regulated_actor": [
@@ -2111,7 +2113,7 @@
       "sources": [
         "src-eurlex-pld"
       ],
-      "last_verified": "2026-08-27",
+      "last_verified": "2026-12-11",
       "legal_basis": [
         "tfeu:art-114"
       ]
@@ -2237,9 +2239,10 @@
       "brief_part": null,
       "legislative_status": "status:in-force",
       "status_as_of": "2026-09-27",
-      "status_note": "In force since its publication on 31 July 2002 (Art. 20; OJ L 201, 31.7.2002); transposition was due before 31 October 2003 (Art. 17(1)). Amended by Directive 2009/136/EC, as the Court of Justice's judgments cite it (e.g. C-623/17, operative part); the amending directive itself was not read here. Read on 27 Sep 2026 in the Official Journal text retrieved from the Publications Office's Cellar; the Publications Office's metadata records the instrument as in force.",
+      "status_note": "In force since its publication on 31 July 2002 (Art. 20; OJ L 201, 31.7.2002); transposition was due before 31 October 2003 (Art. 17(1)). Amended by Directive 2009/136/EC, as the Court of Justice's judgments cite it (e.g. C-623/17, operative part); the amending directive was read on 11 Dec 2026 in the text retrieved from the Publications Office's Cellar (CELEX 32009L0136): its Art. 2 amends this Directive and its Art. 4(1) set transposition by 25 May 2011; the consolidated text of 19 Dec 2009 was read the same day. Read on 27 Sep 2026 in the Official Journal text retrieved from the Publications Office's Cellar; the Publications Office's metadata records the instrument as in force.",
       "milestones": [
-        "tl-eprivacy-2002-07-31-entry-into-force"
+        "tl-eprivacy-2002-07-31-entry-into-force",
+        "tl-eprivacy-2003-10-31-transposition"
       ],
       "transposition": null,
       "dna": {
@@ -3133,7 +3136,8 @@
       ],
       "sources": [
         "src-council-cloud-ai-act-2026",
-        "src-ec-tech-sovereignty-2026"
+        "src-ec-tech-sovereignty-2026",
+        "src-eurlex-cloud-ai-proposal"
       ],
       "last_verified": "2026-08-27",
       "legal_basis": [
