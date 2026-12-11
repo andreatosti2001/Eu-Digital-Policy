@@ -1,6 +1,6 @@
 # W1, the writing pilot on Part V — the reading notes of 11 Dec 2026
 
-**Lifecycle:** active · **Authority:** canonical · **Home of:** Part V's first layer and section openings as they stood before W1, word for word; the claims each first-layer sentence rests on; the measure of `docs/WRITING-STYLE.md` §2 re-run; the three questions of the comprehension test · **Catalogue:** `docs/README.md`
+**Lifecycle:** active · **Authority:** canonical · **Home of:** Part V's first layer and section openings as they stood before W1, word for word; the claims each first-layer sentence rests on; the measure of `docs/WRITING-STYLE.md` §2 re-run; the three questions of the comprehension test; the session's draft · **Catalogue:** `docs/README.md`
 
 **Session:** W1 (`docs/prompts/w-1-part-v-pilot.md`), on `claude/eager-dijkstra-4r5qss`, from `main` `48cd44b`; its decisions are the §8
 rows of 11 Dec 2026 in `docs/ROADMAP-v2.md` from «The scope of W1, the writing pilot on Part V» on. **Nothing here was read from a legal
@@ -153,6 +153,75 @@ runs the test does not decide it after reading the answers.
 
 **The test is not run** (§8, «Block W: the comprehension test's readers»: not decided). The «before» group reads §1.1 of these notes,
 without the body of the Part.
+
+## 6 · The draft (W1.3), shown to the author
+
+Written by the session on 11 Dec 2026 from the claims of §2, held to R1–R10 of `docs/WRITING-STYLE.md` (§8, «Block W: who drafts the
+rewrites»). **It is not in `index.html` or `data/brief.json`**, and no `EditorialProposal` carries it; what reaches the page is only what
+the author edits and approves, in a row of §8 (W1.4). Not rewritten: the title (`part-5.h21`), the eyebrow and the chips, the third
+bullet (`part-5.li3`, the author's critique, kept word for word under R9), and everything after the opening of each section.
+
+### 6.1 The text
+
+| Key | The draft | Rests on (carried by the element) |
+|---|---|---|
+| `part-5.p1` dek | Four tiers of risk, a separate regime for general-purpose models, and a delay that moved only part of the Act | not registered, as now (a dek); the three nouns are `part-5.li1`, `part-5.li2` and `part-5.li4` |
+| `part-5.li1` | The Act sorts AI into four risk tiers: banned, high-risk, transparency and minimal. Minimal has no duties of its own; a duty to support AI literacy covers all tiers. | the same four claims as now: `clm-ai-act-art-5-prohibitions`, `clm-ai-act-art-50-transparency`, `clm-ai-act-not-all-ai`, `clm-ai-omnibus-art-4-literacy`; «high-risk» unregistered, as now |
+| `part-5.li2` | General-purpose models have duties of their own; those trained above 10^25 FLOP are presumed to carry systemic risk and owe more (Arts 51, 53, 55). | `clm-ai-act-art-53-duties`, `clm-ai-act-art-51-presumption`; «owe more» (Article 55) unregistered, as now |
+| `part-5.li3` | *unchanged* | `clm-flop-threshold` |
+| `part-5.li4` | The AI Omnibus delayed the high-risk duties: by sixteen months for stand-alone systems, twelve for those built into products. Bans, general-purpose duties and transparency stayed near schedule. | `clm-ai-act-delay-scope`; «(in force 27 July 2026)» dropped here, kept in `part-5.p9` |
+| `part-5.p2` | In the Commission’s view, most AI in use today, such as spam filters and AI in video games, faces no obligations of its own under the AI Act. Some uses are banned outright, such as social scoring that leads to detrimental treatment. In between, some systems must tell people they are dealing with an AI, and those classed as high-risk carry the heaviest duties. Structurally, the Act is product-safety law: conformity assessment, technical documentation, notified bodies, CE marking, post-market monitoring. That choice determines both its strengths and the specific way it is currently failing to arrive on schedule. It entered into force on 1 August 2024 as Regulation (EU) 2024/1689. | `data-claim` gains `clm-ai-act-not-all-ai`, `clm-ai-act-art-5-prohibitions` and `clm-ai-act-art-50-transparency` beside `clm-ai-act-product-safety`; `data-record` gains `tl-ai-act-2024-08-01-entry-into-force`; «the heaviest duties» unregistered |
+| `part-5.p3`, opening | **Unacceptable risk (Article 5)** means a ban. The original list has applied since 2 February 2025, and two more prohibitions apply from 2 December 2026. The original list covers … *(the rest unchanged, from «manipulative or deceptive techniques»)* | `clm-ai-act-art-5-prohibitions`, whose note names the two added points; `data-record` gains `tl-ai-act-2026-12-02-application` |
+| `part-5.p7`, opening | General-purpose AI models have a regime of their own, layered on top of the four tiers (Chapter V, Articles 51-56). It is where the questions about the most capable models live. *(the rest unchanged, from «Article 3(63) defines»)* | the same three claims as now; replaces «Chapter V (Articles 51-56) is a separate regime layered on top, and it is where the frontier-model questions live.» |
+| `part-5.p9`, opening | The Act applies in stages, not all at once. The bans and the AI-literacy duty came first, on 2 February 2025. The duties for general-purpose models and the governance bodies followed on 2 August 2025. The general date of application was 2 August 2026, and systems built into products were due on 2 August 2027. *(the rest unchanged, from «Then the schedule slipped.»)* | the same claims and records as now (`tl-ai-act-2025-02-02-application`, `tl-ai-act-2025-08-02-application`, `tl-ai-act-2026-08-02-application`) |
+
+### 6.2 What the draft takes out, and what it keeps (R10)
+
+- **Taken out, for the author to decide:** «as the world's first comprehensive horizontal AI law» (`part-5.p2`). It is the only
+  statement of the first layer that no claim and no record states (§2). The draft drops it rather than keep it unregistered; restoring it
+  restores it as it was.
+- **Kept, each caveat of the passages rewritten:** minimal risk has «no obligations of its own», not none, and the AI-literacy duty
+  covers every tier (`part-5.li1`, `part-5.p2`); the literacy duty is to *support* literacy, as the AI Omnibus rewrote it; the 10^25 FLOP
+  line is a *presumption* (`part-5.li2`); the bans, GPAI duties and transparency stayed *near* the schedule, not on it (`part-5.li4`); the
+  Act is product-safety law *structurally* (`part-5.p2`); the 2027 date for embedded systems was the *original* one («were due»,
+  `part-5.p9`); the exceptions to real-time biometric identification (`part-5.p3`, unchanged). The third bullet, the critique, is
+  unchanged.
+- **Made explicit:** the minimal-risk sentence is the Commission's position (`clm-ai-act-not-all-ai` is typed `attributed`); the first
+  layer now says so, where `part-5.li1` stated it without attribution. Entry into force (1 August 2024, `part-5.p2`) and application in
+  stages (`part-5.p9`) now sit in separate sentences.
+- **Added that the old text did not say:** `part-5.p3` now says the two prohibitions of 2 December 2026 apply, which `part-5.p9` already
+  said and the claim's note records; the old opening listed only the original eight as if complete.
+- **No scale was given to 10^25 FLOP** (R6): no claim of Part V compares it with anything.
+
+### 6.3 The rules, checked against the draft
+
+| Rule | Met? | Where it is not |
+|---|---|---|
+| R1 · a case first | yes | the first sentence of `part-5.p2` names spam filters and video games, no article and no category |
+| R2 · bullets under 30 words, article last | yes | 29 · 25 · 17 · 27 words |
+| R3 · a term explained where layer 1 first uses it | **no** | FLOP, systemic risk, AI Omnibus, conformity assessment, notified bodies, CE marking, post-market monitoring: no claim defines them in a dozen words; the glossary has FLOP, conformity assessment and GPAI with systemic risk, whose markers in the prose are the author's to place |
+| R4 · layer 1 none over 30; layers 1–2 average ≤ 20, none over 40 | **in part** | layer 1 none over 30; Part V averages 21.4; `part-5.p3`'s list (74 words) and `part-5.p4` (43, not drafted) are over 40 |
+| R5 · lists of more than four as lists | **no** | `part-5.p3` (the prohibitions) and `part-5.p4` (Annex III's areas) keep their lists in a sentence: a `<ul>` would add a key per item, each `pending_translation` in three locales |
+| R6 · no invented scale | yes | — |
+| R7 · rules in words, articles in brackets | yes, in layer 1 | the bodies of `part-5.p4`, `part-5.p7` and `part-5.p8` still open sentences with articles; they are layer 2 and were not drafted |
+| R8 · method after substance | not applicable | no method note in Part V |
+| R9 · the voice | the author's to judge | the critique bullet, «Then the schedule slipped.» and the two CRITIQUE boxes are unchanged |
+| R10 · nothing a claim asserts changes | yes, by §6.2 | — |
+
+### 6.4 The measure of §3, on the draft
+
+On a copy of `index.html` with the draft applied, outside the repository (the session's scratch directory; not kept):
+
+| | Sentences | Words per sentence | Over 30 words | Over 40 words | Words · minutes |
+|---|---:|---:|---:|---:|---:|
+| Part V, before | 47 | 24.6 | 16 (34%) | 2 | 1597 · 7 |
+| Part V, the draft | 58 | 21.4 | 13 (22%) | 2 | 1688 · 7 |
+| First layer, before | 8 | 23.6 | 2 | 0 | 189 words |
+| First layer, the draft | 13 | 17.5 | 0 | 0 | 228 words |
+
+**The draft's sentences are shorter, and the Part is longer**: 91 more words, the first layer 39 more, because `part-5.p2` now states
+the tiers its first sentence opens with. `tools/evidence-audit.mjs --as-of 2026-12-11` on that copy: 0 errors, no passage unclassified.
+**Nothing here says the draft is clearer** (§8, «Block W: the comprehension test's readers»).
 
 ## 5 · What these notes do not establish
 
