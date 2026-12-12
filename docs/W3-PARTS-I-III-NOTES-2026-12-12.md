@@ -465,7 +465,7 @@ stacks obligations cumulatively across four tiers.»); everything after the open
     (`part-3.p2`). If the author prefers the glossary's hedge, `part-3.li3` reads «…a deliberately open duty, arguably the DSA’s most
     consequential and most contested provision (Arts 34–35)» (30 words, one over R2).
 - **Corrected towards the claim or the record:** `part-3.li2` said «over-removal does not» trigger liability; its claim, qualified on 26 Sep
-  2026, says «no equivalent liability», and the draft says so. `part-3.p1` said «four serious objections»; the box has three. 
+  2026, says «no equivalent liability», and the draft says so. `part-3.p1` said «four serious objections»; the box has three.
 - **Added to the first layer, from claims or records that were not attached:** the DPC's reason for the gap — fines are not payable until a
   court confirms them (`part-2.p2`, `clm-dpc-collected`'s statement); X's fine, its three grounds and its appeal (`part-3.p2`, `clm-x-fine`,
   `enf-x-ec-2025`); the Data Act's and the AI Act's reach (`part-1.p2`); what Articles 34 and 35 require (`part-3.li3`).
@@ -506,8 +506,8 @@ stacks obligations cumulatively across four tiers.»); everything after the open
 
 ### 6.6 The measure of §4, on the draft
 
-On a copy of the repository with the draft applied, outside it (a scratch worktree; not kept), the optional edits included (they change
-no sentence's length but `part-2.li2`'s, by nothing):
+On a copy of the repository with the draft applied, outside it (a scratch worktree; not kept), the optional edits included; none of
+them changes a word count:
 
 | | Sentences | Words per sentence | Over 30 words | Over 40 words | Words · minutes |
 |---|---:|---:|---:|---:|---:|
