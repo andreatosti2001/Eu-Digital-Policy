@@ -416,4 +416,135 @@ these notes, without the body of the Part.
 
 ## 6 · The draft (W4.3), shown to the author
 
-*Not yet written (W4.3).*
+Written by the session on 12 Dec 2026 from the claims and records of §1.4, §2.4 and §3.4, held to R1–R10 of `docs/WRITING-STYLE.md` as
+amended (§8, «W1.5: the verdict on R1–R10»), **only where §4 found something to correct**. **It is not in `index.html` or
+`data/brief.json`**, and no `EditorialProposal` carries it; what reaches the page is only what the author edits and approves, in a row of
+§8 (W4.4). Two edits are marked **optional**: each corrects R3 only, and each costs a translation key in three locales like any other. One
+is marked **offered**: it corrects a body sentence beyond a section's opening, towards its claim and record.
+
+**Not rewritten**: the three titles, eyebrows and chips; the deks of Parts IX and X; `part-7.li2`, `part-9.li2`; `part-7.p3` (it opens no
+section, §1.3); the openings of Part IX's six sections (each opens with its point and no article as subject: «Every instrument here
+promises…», «Announced is not collected…», «The operative standards of this rulebook…», «A single recommender system can simultaneously
+engage…», «Every designated gatekeeper undertaking…», «2016-2024 was the accumulation phase.») and of Part X's three («Mario Draghi’s The
+Future of European Competitiveness (September 2024) is the hinge document of this period.», «On 3 June 2026 the Commission published…»,
+«1. Fix the physical layer first.»); everything after the opening of each section but `part-10.p4`'s second sentence (offered); the boxes,
+tables and figures.
+
+### 6.1 Part VII, the text
+
+| Key | The draft | Rests on (carried by the element) |
+|---|---|---|
+| `part-7.p1` dek | Four instruments · the liability of management bodies · what the transposition failure proves | not registered, as now (a dek); «Article 20 management liability» becomes the rule in words (R7), from `clm-nis2-management-liability` («management bodies … can be held liable»); the dek in both homes |
+| `part-7.li1` **optional** | Four instruments split by legal form: `[NIS2]` and `[CER]` are Directives (national transposition); `[DORA]` and `[CRA]` are Regulations (direct application). | `data-record="nis2 cer dora cra"`, as now; `[…]` are glossary markers, `<button class="gloss" data-term="nis2">` and so on (R3); «NIS2/CER» and «DORA/CRA» become «and»; 16 → 20 words |
+| `part-7.li3` | Management bodies must approve and oversee cyber-risk measures, and can be held liable for the entity’s infringements (NIS2 Art. 20). This is the provision that actually changes boardroom behaviour. | `clm-nis2-management-liability`, as now; **«accountable, and potentially liable, for cyber-risk oversight» becomes the claim's «approve and oversee» and «can be held liable for the entity's infringements»** (§6.4); the article last (R2, R7); the second sentence word for word but «It» → «This»; 22 → 29 words |
+| `part-7.p2` | On 8 July 2026 the Commission took Ireland, Spain, France and the Netherlands to the Court of Justice and asked for financial sanctions. The ground was failing to transpose `[NIS2]`, the EU’s baseline cybersecurity Directive, into national law. The deadline was 17 October 2024; only four Member States met it. Cybersecurity is the part of the rulebook where the EU chose directives over regulations, and it is paying for that choice. The substantive obligations are reasonable and largely uncontroversial; the delivery has been the worst in the entire digital acquis. | `data-claim` gains `clm-nis2-transposition-failure` (the referral, its date, the four states, «requesting financial sanctions») and `clm-nis2-only-four-on-time` (the deadline and «four») beside `clm-directives-underperform`; `data-record` gains `nis2` (its `status_note`: referred «for failing to notify complete transposition of Directive (EU) 2022/2555»; `src-ec-nis2-referral-2026`'s title: «for failing to transpose NIS2»); «the EU’s baseline cybersecurity Directive» is the glossary's definition of NIS2 (`gl-nis2`), with its marker (R3); `data-prose="prose:critique"` kept; the last two sentences unchanged |
+
+### 6.2 Part IX, the text
+
+| Key | The draft | Rests on (carried by the element) |
+|---|---|---|
+| `part-9.li1` | Six structural tensions recur across the rulebook; the master variable is the capacity-ambition gap between broad obligations and thin enforcement resources. | `clm-capacity-ambition-gap`, as now, `data-prose="prose:critique"` kept; the gap explained in the words of `part-1.li4`, which carries the same claim (R3); **«across every instrument» becomes «across the rulebook»** (§6.4); «master variable» kept; 14 → 21 words |
+| `part-9.li3` | Vagueness is delegation: open-textured standards, such as systemic risk, move real lawmaking power to Commission guidelines, `[delegated acts]`, codes of practice and `[harmonised standards]`. | `clm-vagueness-is-delegation`, as now, `data-prose="prose:synthesis"` kept; **the list becomes the claim's** — Commission guidelines, delegated acts, codes of practice, harmonised standards — **and «enforcement decisions», which the statement does not name, goes** (§6.4); «such as systemic risk» is the claim's first example of an open-textured standard (R3); `[delegated acts]` and `[harmonised standards]` are glossary markers, `data-term="delegated-act"` and `"harmonised-standard"`; «move real lawmaking power» kept; 18 → 24 words |
+| `part-9.p2` | A single recommender system can engage four EU laws at once. They are the GDPR, the DSA, the AI Act and, if its operator is a `[gatekeeper]`, the DMA. Read as a whole rather than as seven separate compliance projects, the European digital framework exhibits six tensions that explain most of what happens next. | `data-claim` gains `clm-overlap-one-control-set` («A single recommender system can engage the GDPR, the DSA, the AI Act and, for a gatekeeper, the DMA at once»; interpretation, the brief's own); `[gatekeeper]` is a glossary marker, `data-term="gatekeeper"` (R3); `data-prose="prose:synthesis"` kept; the last sentence unchanged, «seven» included (§6.4) |
+
+### 6.3 Part X, the text
+
+| Key | The draft | Rests on (carried by the element) |
+|---|---|---|
+| `part-10.li1` **optional** | Mario Draghi’s 2024 report on European competitiveness holds that the EU–US productivity gap is largely a tech gap, and names the rulebook itself as part of the problem. | `clm-draghi-diagnosis`, as now (attributed: «holds», «names»); the report's title and year from the claim and `src-ec-draghi-report` (*The Future of European Competitiveness*, 9 Sep 2024) (R3); «largely a tech gap» kept; 22 → 28 words |
+| `part-10.li2` | Europe has effectively lost the cloud and foundation-model race, but retains a credible position in autonomous robotics and AI services. | `clm-draghi-statistics`, as now, `data-prose="prose:synthesis"` kept; **«robotics and vertically-integrated AI» becomes the claim's «autonomous robotics» and «AI services»** (§6.4); «effectively lost» kept; 19 → 20 words |
+| `part-10.li3` | The proposed Cloud and AI Development Act pairs internal-market and industrial-policy bases, as the Chips Act does. Its sovereignty logic sits in tension with the Data Act’s interoperability mandate. | `clm-cloud-ai-act-dual-basis` and `clm-sovereignty-vs-interoperability`, as now; **«proposed» from the claim's statement and the record (`status:proposal`, «NOT LAW»)** (§6.4); «as the Chips Act already does» → «as the Chips Act does», «however» and «own» dropped, to bring the bullet under R2: 34 → 29 words |
+| `part-10.p2` | Around 70% of foundation models have been developed in the US since 2017, and the largest European cloud operator holds just 2% of the EU market. Mario Draghi’s 2024 report on European competitiveness, which gives both figures, names the rulebook itself as part of the problem. Everything in Parts I to IX describes a Union that legislates well and produces little. That is now the official diagnosis, not a critique from outside. | `data-claim` gains `clm-draghi-statistics` (both figures, located in the report, Part A, p. 24) beside `clm-draghi-diagnosis` (the rulebook named as part of the problem); `data-prose="prose:synthesis"` kept; the last two sentences unchanged, «official» included (§6.4) |
+| `part-10.p4` **offered** | *the first sentence unchanged;* Its centrepiece, the proposed Cloud and AI Development Act, rests on a dual legal basis: Article 114 TFEU (internal market) and Article 173(3) TFEU (industrial competitiveness). *the third sentence unchanged* | `clm-cloud-ai-act-dual-basis`, as now; «proposed», as in `part-10.li3` (§6.4). Beyond the section's opening sentence, so outside what the prompt asks a draft to reach: offered because it is the same status the thread now states, and the author may decline it |
+
+### 6.4 What the draft takes out, and what it keeps (R10)
+
+- **For the author to decide — statements no claim and no record states:**
+  - **Part VII, kept:** «the sharpest evidence in the whole brief» (`part-7.li2`, unchanged), «the provision that actually changes
+    boardroom behaviour» (`part-7.li3`), «the worst in the entire digital acquis» (`part-7.p2`) — three rankings no claim states, kept
+    because they carry the Part's argument (R9); and «the part of the rulebook where the EU chose directives over regulations», which
+    holds of NIS2 and CER but not of DORA and CRA, two of the Part's four instruments (§1.4). If the author prefers, the sentence can read
+    «Cybersecurity is the part of the rulebook where the EU chose directives for its two baseline instruments…» — not drafted, because
+    no claim calls CER baseline.
+  - **Part IX, changed:** «Six structural tensions recur across every instrument» becomes «across the rulebook»: the body says the
+    framework «exhibits» six tensions, and the fifth is about gatekeepers and VLOPs (§2.4). Restoring it restores it as it was.
+  - **Part IX, kept:** «the master variable», «Behavioural change is the output that matters; revenue is not» (`part-9.li2`, unchanged),
+    «seven separate compliance projects» and «explain most of what happens next» (`part-9.p2`).
+  - **Part X, kept:** «effectively lost … race» (`part-10.li2`), «Everything in Parts I to IX describes a Union that legislates well and
+    produces little» and «That is now the official diagnosis» (`part-10.p2`). «Official» is the author's word for a report the Commission
+    publishes and the site does not adopt (§3.4); if the author prefers, the sentence can read «That is now the diagnosis of a report the
+    Commission published, not a critique from outside».
+- **Corrected towards the claim or the record:** `part-7.li3` said management bodies are «accountable, and potentially liable, for
+  cyber-risk oversight»; its claim says they must approve and oversee the measures and can be held liable for the entity's infringements,
+  and the draft says so. `part-9.li3` named «enforcement decisions» and not delegated acts or harmonised standards; the draft gives the
+  claim's list. `part-10.li2` said Europe retains a position in «vertically-integrated AI»; the claim measures AI services, and vertical
+  integration is what Draghi argued for. `part-10.li3` (and, offered, `part-10.p4`) described the Cloud and AI Development Act without
+  saying it is a proposal; the claim says «proposed», the record «NOT LAW».
+- **Added to the first layer, from claims or records that were not attached:** the referral of 8 July 2026, its four Member States and
+  the request for sanctions, the deadline and «four» (`part-7.p2`, `clm-nis2-transposition-failure`, `clm-nis2-only-four-on-time`, the
+  `nis2` record); the recommender system and its four laws (`part-9.p2`, `clm-overlap-one-control-set`); the 70% and 2% figures and the
+  report's name and year (`part-10.p2`, `clm-draghi-statistics`).
+- **Kept, each caveat of the passages rewritten:** «can be held liable» (`part-7.li3`: liability is possible, not automatic); «only four
+  Member States met it» in the derived claim's words, whose note keeps «met the deadline» as the site's reading (`part-7.p2`); «asked for
+  financial sanctions» — a request, not a sanction (`part-7.p2`); «Around» 70% and «just» 2% (`part-10.p2`); «holds» and «names», the
+  report's position and not the site's (`part-10.li1`, `part-10.p2`); «as the Chips Act does», the correction of 27 Sep 2026
+  (`part-10.li3`); «can engage» and «if its operator is a gatekeeper» (`part-9.p2`); «effectively» (`part-10.li2`). `prose:critique` and
+  `prose:synthesis` stay on every element that had one.
+- **Made less specific:** `part-9.li3`'s «to the Commission» becomes «to Commission guidelines»: the claim names the guidelines, not the
+  institution; the heading of section 3 («delegation moves power to the executive») is unchanged. `part-10.li3` drops «however» and «own»
+  to meet R2. `part-7.p2`'s «failing to transpose … into national law» is the Commission's ground in the words of its release's title,
+  with «into national law» said in words where `part-7.li1` says «national transposition»; **no glossary entry or claim defines
+  transposition** (R3: reported).
+- **No scale was given to any number** (R6): «four», 70% and 2% are counts and shares, and no claim compares them with anything else.
+- **Found, not changed:** `part-7.p3` (48 words), `part-9.p8` (65) and `part-10.p3` (41) are over 40, inside paragraphs no opening reaches;
+  `part-7.p3` opens with «Article 21 NIS2 sets…» (R7), under no heading. The chips `part-7.span4` («Art. 20 = board accountability») and
+  `part-10.span3` («Dual legal basis: Art. 114 + 173(3)») name articles and, the second, an act that is a proposal without saying so. The
+  «Terms in this Part» recap of Part IX lists VLOP only, and would not list the three markers the draft adds; W3 added markers without
+  changing a recap. `clm-capacity-ambition-gap`'s statement still says «a few hundred staff», where its note says the prose replaced it on
+  22 Oct 2026. The record `cloud-ai-development-act` still says «First instrument in this field with industrial competitiveness as an
+  explicit co-basis» (§3.4). `part-10.p4`'s «pivoting from regulatory superpower to production powerhouse» is in no claim. All are the
+  author's or Track M's, not a rewrite's.
+
+### 6.5 The rules, checked against the draft
+
+| Rule | Part VII | Part IX | Part X |
+|---|---|---|---|
+| R1 · a case first | yes: the Commission taking four named Member States to the Court; the first sentence names no article, no acronym and no category of the law | yes: a recommender system; the first sentence names no article, no category and no acronym but «EU» | yes: foundation models and a cloud operator; the first sentence names no article and no category, its abbreviations «US» and «EU» |
+| R2 · bullets under 30 words, article last | yes: 20 · 25 · 29; «(NIS2 Art. 20)» last | yes: 21 · 29 · 24; no article | yes: 28 · 20 · 29; no article |
+| R3 · a term explained, or a marker placed | **in part**: NIS2 from the glossary in the first paragraph, markers on the four acronyms (optional); **not explained**: transposition (said in words), management bodies, Member States, digital acquis | **in part**: the capacity-ambition gap explained; open-textured by its example; markers on delegated acts, harmonised standards, gatekeeper; **not explained**: recommender system, codes of practice, GDPR, DSA, AI Act, DMA | **in part**: Draghi's report named (optional in the thread, in the first paragraph regardless); **not explained**: foundation model, cloud, internal-market and industrial-policy bases, Chips Act, Data Act, interoperability mandate |
+| R4 · layer 1 none over 30; layers 1–2 average ≤ 20, none over 40 | **in part**: layer 1 none over 30; the Part averages 20.9, as before; `part-7.p3` (48) not drafted | **in part**: layer 1 none over 30; the Part averages 18.7; `part-9.p8` (65) not drafted | **in part**: layer 1 none over 30; the Part averages 17.1; `part-10.p3` (41) not drafted |
+| R5 · lists of more than four as lists | yes | yes | yes |
+| R6 · no invented scale | yes | yes | yes |
+| R7 · rules in words, articles in brackets | yes, in the dek and the bullets; `part-7.p3` still opens with an article (not drafted) | yes | yes, in layer 1; the offered `part-10.p4` changes one word of a second sentence that names its articles, as now, and opens no section |
+| R8 · method after substance | not applicable | not applicable | not applicable |
+| R9 · the voice | the author's to judge: «sharpest evidence», «actually changes boardroom behaviour», «it is paying for that choice», «the worst in the entire digital acquis» kept | the author's to judge: «Vagueness is delegation», «move real lawmaking power», «the master variable», «revenue is not» kept | the author's to judge: «effectively lost», «legislates well and produces little», «the official diagnosis» kept |
+| R10 · nothing a claim asserts changes | yes, by §6.4, with one bullet brought back to its claim | yes, by §6.4, with one bullet brought back to its claim and one unregistered statement weakened | yes, by §6.4, with two bullets brought back to their claim and record |
+
+### 6.6 The measure of §4, on the draft
+
+On a copy of the repository with the draft applied, outside it (a scratch worktree; not kept), the optional and offered edits included,
+the reading times written and the footer regenerated:
+
+| | Sentences | Words per sentence | Over 30 words | Over 40 words | Words · minutes |
+|---|---:|---:|---:|---:|---:|
+| Part VII, before → the draft | 11 → 14 | 20.9 → 20.9 | 1 (9%) → 1 (7%) | 1 → 1 | 566 → 628 · **2 → 3** |
+| Part VII's first layer, before → the draft | 7 → 10 | 16.6 → 17.8 | 0 → 0 | 0 → 0 | 116 → 178 words |
+| Part IX, before → the draft | 21 → 23 | 18.4 → 18.7 | 2 (10%) → 2 (9%) | 1 → 1 | 522 → 564 · 2 |
+| Part IX's first layer, before → the draft | 6 → 8 | 15.2 → 16.6 | 0 → 0 | 0 → 0 | 91 → 133 words |
+| Part X, before → the draft | 27 → 29 | 16.6 → 17.1 | 1 (4%) → 1 (3%) | 1 → 1 | 685 → 735 · 3 |
+| Part X's first layer, before → the draft | 7 → 9 | 16.4 → 18.1 | 0 → 0 | 0 → 0 | 115 → 163 words |
+| The whole brief | 411 → 418 | 20.7 → 20.7 | 66 → 66 | 22 → 22 | |
+
+**All three Parts are longer** — by 62, 42 and 50 words — because each first paragraph now opens with a case before the structure, and
+three bullets say in words what an article or a looser phrase said. **Part VII's reading time goes from 2 to 3 minutes** (628 words at 230
+a minute is 2.7): `node tools/reading-time.mjs --write` sets every copy, including the numeral in the eyebrow `part-7.span1` in it, fr and
+es, which is not a translation and is not declared superseded, but whose recorded Italian review reads as stale until the author records
+it again. Every first layer is longer per sentence than before, and still none over 30. On that copy: `tools/evidence-audit.mjs --as-of
+2026-12-12` 0 errors, 11 warnings, the only line changed being the prose coverage (one passage, `part-9.p2`, registered where it was
+classified: 148 registered, 21 classified, 0 unclassified); `validate` 0 errors · 7 warnings; `design-qa`, `i18n-audit`, `seo-audit` 0 · 0.
+**Nothing here says the draft is clearer** (§8, «Block W: the comprehension test's readers»).
+
+**What W4.4 would cost** (`docs/WRITING-STYLE.md` §5), the optional and offered edits included: twelve keys withdrawn from
+`i18n/{it,fr,es}.json` and declared `superseded` — `part-7.p1`, `li1`, `li3`, `p2`; `part-9.li1`, `li3`, `p2`; `part-10.li1`, `li2`,
+`li3`, `p2`, `p4` — ten without the optional two and eleven without the offered one; Part VII's dek in `data/brief.json`; Part VII's reading
+time in every copy.
