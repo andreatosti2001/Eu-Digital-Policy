@@ -1,6 +1,6 @@
 # W3, the writing of Parts I, II and III — the reading notes of 12 Dec 2026
 
-**Lifecycle:** active · **Authority:** canonical · **Home of:** Parts I, II and III's first layer and section openings as they stood before W3, word for word; the claims each first-layer sentence rests on; the measure of `docs/WRITING-STYLE.md` §2 re-run; the three questions of the comprehension test for each Part; the session's draft · **Catalogue:** `docs/README.md`
+**Lifecycle:** closed · **Authority:** canonical · **Home of:** Parts I, II and III's first layer and section openings as they stood before W3, word for word; the claims each first-layer sentence rests on; the measure of `docs/WRITING-STYLE.md` §2 re-run; the three questions of the comprehension test for each Part; the session's draft, and the measure after · **Closed by:** «Final checkpoint of W3, the writing of Parts I, II and III» · **Catalogue:** `docs/README.md`
 
 **Session:** W3 (`docs/prompts/w-3-parts-i-iii.md`), on `claude/vibrant-newton-gsu1uy`, from `main` `943479f`; its decisions are the §8
 rows of 12 Dec 2026 in `docs/ROADMAP-v2.md` from «The scope of W3, the writing of Parts I, II and III» on. **Nothing here was read from a
