@@ -531,3 +531,70 @@ falls under R4's 20. On that copy, with the reading times written and the footer
 0 errors, 11 warnings, the only line changed being the prose coverage (one passage, `part-1.p2`, registered where it was classified: 147
 registered, 22 classified, 0 unclassified); `validate` 0 errors; `design-qa`, `i18n-audit`, `seo-audit` 0 · 0. **Nothing here says the draft
 is clearer** (§8, «Block W: the comprehension test's readers»).
+
+## 7 · After W3.4: applied and measured (W3.5)
+
+**Applied on 12 Dec 2026** as drafted, the optional edits included (§8, «W3.4: the drafts of Parts I, II and III applied»): §6.1, §6.2 and
+§6.3 word for word in `index.html`, «the oldest instrument here» dropped, «most consequential and most contested» kept without «arguably»;
+Part III's dek in `data/brief.json`; `part-1.li1`, `li3`, `p2`, `part-2.li1`, `li2`, `li3`, `p2`, `p5`, `p6` and `part-3.p1`, `li1`, `li2`,
+`li3`, `li4`, `p2`, `p4` withdrawn from `i18n/{it,fr,es}.json` and declared `superseded` (36 keys in it and fr, 44 in es), so the three
+editions show the English for those strings, marked; `clm-aliexpress-fine` attached to `part-3.li5`; the reading times derived again — Part
+III from 7 to 8 minutes, in the eyebrow `part-3.span1` of every edition too; the editions regenerated. The tests A7 and A8 of
+`tools/selftest.mjs` give the withdrawn Italian keys a placeholder in their scratch copies (§8, «W3.4: the tests A7 and A8 and the sixteen
+withdrawn Italian keys of Parts I, II and III»).
+
+**Measured on the page as applied**, by the method of §4 — the figures of §6.6:
+
+| | Sentences | Words per sentence | Over 30 words | Over 40 words | Words · minutes |
+|---|---:|---:|---:|---:|---:|
+| Part I, before → after | 46 → 49 | 18.6 → 18.4 | 5 (11%) → 5 (10%) | 2 → 2 | 1284 → 1330 · 6 |
+| Part II, before → after | 42 → 47 | 20.5 → 19.6 | 7 (17%) → 7 (15%) | 2 → 1 | 1495 → 1554 · 7 |
+| Part III, before → after | 38 → 40 | 18.8 → 19.6 | 5 (13%) → 5 (13%) | 1 → 1 | 1699 → 1772 · 7 → 8 |
+| The whole brief, before → after | 401 → 411 | 20.8 → 20.7 | 66 (16%) → 66 (16%) | 23 → 22 | |
+
+**Every Part, after W3** (the same method; the boxes, tables and captions are not counted, so Parts VI and VII, whose substance is mostly in
+boxes and tables, show few sentences). Parts V and X measure 21.3 and 16.6 on this run where W2's notes §8 say 21.4 and 16.7, as Part IV's
+24.6 against 24.7 (§4): the reconstruction rounds a tenth differently, and nothing rests on it.
+
+| Part | Sentences | Words per sentence | Over 30 | Over 40 | Rewritten |
+|---|---:|---:|---:|---:|---|
+| I · the architecture | 49 | 18.4 | 5 (10%) | 2 | W3 |
+| II · GDPR | 47 | 19.6 | 7 (15%) | 1 | W3 |
+| III · DSA | 40 | 19.6 | 5 (13%) | 1 | W3 |
+| IV · DMA | 49 | 24.6 | 12 (24%) | 5 | W2 |
+| V · AI Act | 58 | 21.3 | 13 (22%) | 2 | W1 |
+| VI · Data Act | 15 | 18.8 | 1 (7%) | 1 | no |
+| VII · the cyber layer | 11 | 20.9 | 1 (9%) | 1 | no |
+| VIII · Digital Omnibus | 29 | 25.5 | 9 (31%) | 3 | W2 |
+| IX · synthesis | 21 | 18.4 | 2 (10%) | 1 | no |
+| X · innovation | 27 | 16.6 | 1 (4%) | 1 | no |
+| XI · assessment | 23 | 21.1 | 4 (17%) | 1 | no |
+| Annex B · method | 42 | 21.1 | 6 (14%) | 3 | no |
+
+**What W3 did that W1 and W2 did not.** It found less to correct, and corrected it in more places: sixteen keys over three Parts, against
+eight for one Part (W1) and twelve for two (W2), because the work was R1, R2, R3 and R7 — a case first, articles last, terms in words —
+which touches most bullets without shortening them. Two Parts now average under R4's 20 (I and II, with III at 19.6), none of them a Part
+W1 or W2 rewrote. It found two statements no longer true of the page they sit on — the dek's «four serious objections» and a bullet stronger
+than its claim — and both were corrected towards the record. It lengthened every Part (46, 59 and 73 words) and moved one reading time.
+
+**The sessions after W3** (the estimate «redone from the results of W1–W3», the prompt's W3.5; decided in §8, «W3.5: the sessions after
+W3, and W4's prompt»): six units remain — Parts VI, VII, IX, X, XI and Annex B — at 16.6 to 21.1 words a sentence, all lighter than the
+six rewritten. **About two more sessions**: W4 on Parts VII, IX and X (`docs/prompts/w-4-parts-vii-ix-x.md`); W5 on Part VI, after Track
+M's `data-act` session (12 Jan 2027), Part XI and Annex B, which is the author's own text (rewritten on 24 Oct 2026, in Italian first) and
+so a rewrite the author may prefer to make or to leave. Five W sessions in all, the top of `docs/POST-V2.md`'s «da tre a cinque»,
+as W2.5 estimated. The cost to read alongside it: 36 Italian and French strings and 44 Spanish now show the English, and none can be
+reviewed until it is translated.
+
+**What W3 does not establish.** That the new first layers are easier to understand: no reader has read either version, and §5's questions
+wait for readers. That a case first suits a Part about architecture: Part I's case (a company outside the EU) illustrates one of four
+design choices, not the legal basis the Part leads with, and the author chose it from a draft that offered no other. That any statement of
+Parts I, II or III is true: nothing was re-read from a legal text, and the claims say what was checked and when — two of the states the first
+layers now carry (X's appeal, read in the Court's register on 27 Sep 2026; AliExpress's fine as the largest, recomputed from the records)
+are live and are Track M's to re-verify, not this session's.
+
+## 8 · What these notes do not establish
+
+That any sentence of §1, §2 or §3 is true: the claims say what was checked and when, and nothing was re-read here. That the first layers
+were hard to understand: §4 measures length, and the comprehension test is the measure, not yet taken. That §1.1, §2.1 and §3.1 are exactly
+what a reader sees in every edition: they are the English; the Italian, French and Spanish editions translate the same keys. That the
+glossary's definitions placed as markers are right: they are the glossary's, read and not checked here.
