@@ -228,7 +228,39 @@ those three is in layer 1). It has none for: DMA, ex ante, ex post, Article 102 
 (Part IV); Digital Omnibus, AI Omnibus, Data Omnibus, GDPR, ePrivacy, Data Act, Coreper, negotiating mandate, Presidency (Part VIII).
 Under R3 as amended, such a term is explained from a claim that defines it or stays unexplained and is reported.
 
-## 6 · What these notes do not establish
+## 6 · The three questions of the comprehension test (W2.2)
+
+Written by the session from the first layers of §1 and §3 and approved by the author on 12 Dec 2026 (§8, «W2.2: the three questions of
+the comprehension test for Parts IV and VIII»). Asked of both groups, the same words, with no time limit and no help
+(`docs/WRITING-STYLE.md` §4, step 2). Each answer rests on one claim the Part's first layer carries; the scoring rule says what counts as
+right, so that the person who runs the test does not decide it after reading the answers.
+
+**Part IV (DMA)**
+
+| | Question | The answer | Rests on | Right if the reader |
+|---|---|---|---|---|
+| Q1 · what it does | How does the DMA differ from ordinary competition law — what does the Commission not have to prove? | That the conduct has an anticompetitive effect: once a firm is designated, the obligations bind it without that proof. | `clm-dma-ex-ante` (law) | says that no proof of an effect on competition is needed once the firm is designated |
+| Q2 · whom it affects | Whom do the DMA's obligations bind? | The firms the Commission designates as gatekeepers, for the services listed in the designation decision. | `clm-dma-ex-ante` (law) | says firms designated by the Commission (or «gatekeepers»); naming a company is not required |
+| Q3 · a consequence | What did the Commission's April 2025 decisions say about the standard gatekeepers must meet — is it enough not to block rivals? | No: gatekeepers must actively enable, not merely refrain from obstructing. | `clm-apple-proactive-enablement` (interpretation) | says that not blocking is not enough, and that the gatekeeper must actively make it possible |
+
+Q3 says «decisions», as `part-4.li2` does; its claim names the Apple decision alone (§2), and its source for the three principles, the
+non-confidential decision text, has not been retrieved. The wording is the author's approved wording and is kept.
+
+**Part VIII (Digital Omnibus)**
+
+| | Question | The answer | Rests on | Right if the reader |
+|---|---|---|---|---|
+| Q1 · what it does | What is the Digital Omnibus, and what does its publication concede? | A Commission package of November 2025 that amends the digital rules; it concedes that the rulebook needs structural repair. | `clm-omnibus-is-a-concession` (interpretation) | says it changes existing EU digital rules, and that it admits they need repair |
+| Q2 · what is law | The Omnibus split in two. Which part is law, and which is still a proposal? | The AI Omnibus is in force; the Data Omnibus is still a proposal. | `clm-ai-omnibus-in-force` (law) | says the AI part is law and the data part is not |
+| Q3 · a date or a consequence | What is the Data Omnibus still waiting for before it can become law? | Parliament's position: the Council agreed its negotiating mandate on 21 October 2026, and Parliament has none. | `clm-data-omnibus-parliament-stage` (fact, dated 28 Oct 2026) | says that Parliament has not adopted its position, or that the negotiations between Parliament and Council have not begun |
+
+Part VIII's first layer names no group the Omnibus affects, so its Q2 asks what is law instead of «whom it affects»
+(`docs/WRITING-STYLE.md` §4, step 1). Q3's answer is a live state: whoever runs the test checks it against the claim's date first.
+
+**The test is not run** (§8, «Block W: the comprehension test's readers»: not decided). The «before» groups read §1.1 and §3.1 of these
+notes, without the body of the Part.
+
+## 7 · What these notes do not establish
 
 That any sentence of §1 or §3 is true: the claims say what was checked and when, and nothing was re-read here. That the first layers are
 hard to understand: §5 measures length, and the comprehension test is the measure, not yet taken. That §1.1 and §3.1 are exactly what a
