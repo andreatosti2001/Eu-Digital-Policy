@@ -172,7 +172,8 @@ Columns, fixed for a tool (D3, `tools/docs-check.mjs`): **document**; **domain**
 | `docs/prompts/v2-visible-network-map.md` | frontend | prompt | closed | canonical | the session's instructions | scope «The scope of the network-map session» → closed by «Final checkpoint of the network-map session» |
 | `docs/prompts/w-1-part-v-pilot.md` | frontend | prompt | closed | canonical | the session's instructions | scope «The scope of W1, the writing pilot on Part V» → closed by «Final checkpoint of W1, the writing pilot on Part V» |
 | `docs/prompts/w-2-parts-iv-viii.md` | frontend | prompt | closed | canonical | the session's instructions | scope «The scope of W2, the writing of Parts IV and VIII» → closed by «Final checkpoint of W2, the writing of Parts IV and VIII» |
-| `docs/prompts/w-3-parts-i-iii.md` | frontend | prompt | active | canonical | the session's instructions | no scope row: not yet run; written under «W2.5: the sessions after W2, and W3's prompt» (12 Dec 2026) |
+| `docs/prompts/w-3-parts-i-iii.md` | frontend | prompt | closed | canonical | the session's instructions | scope «The scope of W3, the writing of Parts I, II and III» → closed by «Final checkpoint of W3, the writing of Parts I, II and III» |
+| `docs/prompts/w-4-parts-vii-ix-x.md` | frontend | prompt | active | canonical | the session's instructions | no scope row: not yet run; written under «W3.5: the sessions after W3, and W4's prompt» (12 Dec 2026) |
 | `docs/PROTOTYPES.md` | frontend | run | closed | canonical | Post-v2 C: the three prototypes measured | Final checkpoint of PV2-05 approved: C.2–C.6, the decision and the prompt of S27 |
 | `docs/README.md` | docs | catalogue | active | canonical | the classification of every document, and the reading lists by domain |  |
 | `docs/REGULATORY-IMPACT-MAPPING.md` | agents | spec | active | reference | points to the code of Agent 3's impact map |  |
@@ -195,6 +196,7 @@ Columns, fixed for a tool (D3, `tools/docs-check.mjs`): **document**; **domain**
 | `docs/WRITING-STYLE.md` | frontend | policy | active | normative | the style sheet for the brief's prose and the comprehension test, binding since W1 | adopted with R3, R5 and R10 amended: «W1.5: `docs/WRITING-STYLE.md` binding», «W1.5: the verdict on R1–R10» |
 | `docs/W1-PART-V-NOTES-2026-12-11.md` | frontend | run | closed | canonical | W1's reading notes: Part V's first layer before W1, word for word, its claims, the measure, the test's three questions, the draft and the verdict | Final checkpoint of W1, the writing pilot on Part V |
 | `docs/W2-PARTS-IV-VIII-NOTES-2026-12-12.md` | frontend | run | closed | canonical | W2's reading notes: Parts IV and VIII's first layer before W2, word for word, their claims, the measure, the test's three questions per Part, the draft and the measure after | Final checkpoint of W2, the writing of Parts IV and VIII |
+| `docs/W3-PARTS-I-III-NOTES-2026-12-12.md` | frontend | run | closed | canonical | W3's reading notes: Parts I, II and III's first layer before W3, word for word, their claims, the measure, the test's three questions per Part, the draft and the measure after | Final checkpoint of W3, the writing of Parts I, II and III |
 | `docs/V2-CLOSURE.md` | decisions | audit | closed | canonical | the v2 measured against the brief, 28 Oct 2026 | The checkpoint of v2 Session 11 = the closing gate of v2 |
 | `docs/V2-DATA-DESIGN.md` | evidence | design | active | canonical | the v2 data design (map, triggers, labels, registers) | §1, §2 and §4 built, §3 (status labels) open for the status-labels session; measured, with a dated note, by «After D2: the lifecycle of `docs/V2-DATA-DESIGN.md`, measured» |
 | `docs/v2-design/session-10-before-after.md` | evidence | run | closed | canonical | v2 Session 10, 10.2: every note before and after, 28 Oct 2026 | The checkpoint of v2 Session 10 = items 10.1 and 10.2 |
@@ -237,11 +239,11 @@ names documents, not what is true in them: where a reference document disagrees 
 
 Recounted from the table, not written to be believed; D3's check derives them again and fails if they differ.
 
-- **documents:** 181
-- **domain:** agents 45 · control-room 4 · decisions 22 · docs 20 · evidence 45 · frontend 21 · i18n 3 · publishing 5 · rules 16
-- **kind:** account 1 · archive 3 · audit 15 · catalogue 2 · design 7 · entry 2 · generated 3 · handover 1 · plan 9 · policy 13 · prompt 70 · reading 14 · run 7 · spec 34
-- **lifecycle:** active 75 · closed 102 · historical 3 · uncertain 1
-- **authority:** canonical 131 · normative 17 · reference 33
+- **documents:** 183
+- **domain:** agents 45 · control-room 4 · decisions 22 · docs 20 · evidence 45 · frontend 23 · i18n 3 · publishing 5 · rules 16
+- **kind:** account 1 · archive 3 · audit 15 · catalogue 2 · design 7 · entry 2 · generated 3 · handover 1 · plan 9 · policy 13 · prompt 71 · reading 14 · run 8 · spec 34
+- **lifecycle:** active 75 · closed 104 · historical 3 · uncertain 1
+- **authority:** canonical 133 · normative 17 · reference 33
 
 ## 5 · What this catalogue does not establish
 

@@ -348,6 +348,13 @@ chiavi `superseded` in it, fr ed es; le due Parti sono più lunghe (97 e 64 paro
 sessioni ancora (W3–W5), cinque in tutto, il massimo della previsione qui sotto; **W3** sulle Parti I, II e III
 (`docs/prompts/w-3-parts-i-iii.md`); la Parte VI aspetta la sessione Traccia M per `data-act`. Il test di comprensione resta senza lettori.
 
+*Nota del 12 dicembre 2026, dopo W3* (§8, «W3.4: the drafts of Parts I, II and III applied», «W3.5: the sessions after W3, and W4's
+prompt»): W3 ha riscritto il primo livello e alcune aperture delle Parti I, II e III (`docs/W3-PARTS-I-III-NOTES-2026-12-12.md`), con sedici
+chiavi `superseded` in it, fr ed es; le tre Parti sono più lunghe (46, 59 e 73 parole) e la Parte III passa da 7 a 8 minuti. **La stima dopo
+W3**: circa due sessioni ancora (W4–W5), cinque in tutto; **W4** sulle Parti VII, IX e X (`docs/prompts/w-4-parts-vii-ix-x.md`); W5 sulla
+Parte VI dopo la sessione Traccia M per `data-act`, sulla Parte XI e sull'Allegato B, testo dell'autore. Il test di comprensione resta senza
+lettori.
+
 **Perché.** I blocchi A–E cambiano come il sito si presenta; nessuno cambia quanto il testo si capisce. Misurato l'8 dicembre 2026
 (`docs/WRITING-STYLE.md` §2): 21,6 parole per frase in media, il 19% delle frasi oltre le 30 parole, 26 oltre le 40; le Parti IV, V e VIII
 sono le più dense (fino al 46% oltre le 30). Il prototipo Ibrido scelto in C mostra il riquadro «In short» della Parte V con lo stesso
