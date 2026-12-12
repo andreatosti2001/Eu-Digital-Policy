@@ -1,0 +1,360 @@
+# W3, the writing of Parts I, II and III — the reading notes of 12 Dec 2026
+
+**Lifecycle:** active · **Authority:** canonical · **Home of:** Parts I, II and III's first layer and section openings as they stood before W3, word for word; the claims each first-layer sentence rests on; the measure of `docs/WRITING-STYLE.md` §2 re-run; the three questions of the comprehension test for each Part; the session's draft · **Catalogue:** `docs/README.md`
+
+**Session:** W3 (`docs/prompts/w-3-parts-i-iii.md`), on `claude/vibrant-newton-gsu1uy`, from `main` `943479f`; its decisions are the §8
+rows of 12 Dec 2026 in `docs/ROADMAP-v2.md` from «The scope of W3, the writing of Parts I, II and III» on. **Nothing here was read from a
+legal text.** What a sentence rests on is read from `data/claims.json`, `data/enforcement.json`, `data/glossary.json`,
+`data/institutions.json` and the `data-claim`, `data-record` and `data-prose` attributes of `index.html` at `943479f`. These notes are the
+«before» of a comprehension test that has not been run (§8, «Block W: the comprehension test's readers»): once W3.4 changes the text, this
+is the one place outside git where the old first layers can be read as a reader read them.
+
+The method is W2's (`docs/W2-PARTS-IV-VIII-NOTES-2026-12-12.md` §1–§5). «Carried» means the element's `data-claim` or `data-record` names
+it; «not registered» means nothing the element carries states that part of the sentence; a claim elsewhere that states it is named as
+**not attached** — a finding for W3.3, not a registration. Types are the claims' `type`; nothing in these tables was checked against a
+legal text. A bullet's length is counted whole, as R2 counts it; a sentence's, as R4 and §4 count it.
+
+## 1 · Part I (the architecture)
+
+The title and the dek have a second home, `data/brief.json` `parts[0]` (`title`, `dek`), identical to the markup at `943479f`.
+
+### 1.1 As a reader reads it
+
+- **Eyebrow** (`part-1.span1`): Part I · 6 min · 1 mechanics · 1 critique
+- **Title** (`part-1.h21`): The architecture: how Europe decided to regulate software
+- **Dek** (`part-1.p1`): Legal basis and what it forces · the GDPR template replicated · four design choices · the structural critique
+- **Chips** (`part-1.span2`, `part-1.span3`, `part-1.span4`): Legal basis: Art. 114 TFEU · 5 recurring slots · 4 design choices
+- **Essential thread · read this first** (`part-1.span5`):
+  - (`part-1.li1`) Almost the entire digital rulebook rests on Article 114 TFEU, the internal-market harmonisation power, rather than on a competence over speech, safety or morality. That choice shapes the form of every instrument.
+  - (`part-1.li2`) Every instrument reuses the same five-slot GDPR template: regulated actor, protected party, risk logic, supervisor, penalty ceiling.
+  - (`part-1.li3`) Four design choices recur across the rulebook: risk-based tiering, turnover-based penalties, extraterritorial reach and co-regulation through codes. Almost every criticism in this brief traces back to one of them.
+  - (`part-1.li4`) The central criticism: a capacity-ambition gap between broad obligations and thin enforcement resources.
+- **First paragraph** (`part-1.p2`): This Part sets out the grammar the individual instruments share. Every act in the EU digital rulebook is built from the same handful of moves, and a reader who recognises them can predict most of the detail. The same holds for criticism: nearly every serious objection to the rulebook targets one of these moves rather than a drafting choice inside a single regulation.
+
+### 1.2 The markup, as in `index.html` at `943479f`
+
+Three excerpts, each a byte-for-byte substring of the file (checked when these notes were written); between the first and the second the
+file has a newline, between the second and the third a newline and `<div class="part-body reveal-group">`.
+
+```html
+<div class="part-head">
+<span aria-hidden="true" class="part-roman">I</span>
+<div class="part-head-text">
+<span class="part-eyebrow" data-i18n="part-1.span1">Part I · 6 min · <span data-count="mech">1</span> mechanics · <span data-count="crit">1</span> critique</span>
+<h2 data-i18n="part-1.h21">The architecture: how Europe decided to regulate software</h2>
+<p class="part-dek" data-i18n="part-1.p1">Legal basis and what it forces · the GDPR template replicated · four design choices · the structural critique</p>
+<div class="statrow"><span class="chip" data-i18n="part-1.span2">Legal basis: Art. 114 TFEU</span><span class="chip" data-i18n="part-1.span3">5 recurring slots</span><span class="chip" data-i18n="part-1.span4">4 design choices</span></div>
+</div>
+```
+
+```html
+<aside class="thread"><span class="thread-label" data-i18n="part-1.span5">Essential thread · read this first</span><ul><li data-i18n="part-1.li1" data-claim="clm-art-114-shapes-everything" data-prose="prose:synthesis">Almost the entire digital rulebook rests on Article 114 TFEU, the internal-market harmonisation power, rather than on a competence over speech, safety or morality. That choice shapes the form of every instrument.</li><li data-i18n="part-1.li2" data-claim="clm-gdpr-template-replicated">Every instrument reuses the same five-slot GDPR template: regulated actor, protected party, risk logic, supervisor, penalty ceiling.</li><li data-i18n="part-1.li3" data-prose="prose:synthesis">Four design choices recur across the rulebook: risk-based tiering, turnover-based penalties, extraterritorial reach and co-regulation through codes. Almost every criticism in this brief traces back to one of them.</li><li data-i18n="part-1.li4" data-claim="clm-capacity-ambition-gap" data-prose="prose:critique">The central criticism: a capacity-ambition gap between broad obligations and thin enforcement resources.</li></ul></aside>
+```
+
+```html
+<p data-i18n="part-1.p2" data-prose="prose:synthesis">This Part sets out the grammar the individual instruments share. Every act in the EU digital rulebook is built from the same handful of moves, and a reader who recognises them can predict most of the detail. The same holds for criticism: nearly every serious objection to the rulebook targets one of these moves rather than a drafting choice inside a single regulation.</p>
+```
+
+### 1.3 The section openings, as they stand
+
+Part I's three `h3` sections and the paragraph that opens each, kept whole, because a rewritten opening replaces its whole `data-i18n`
+string. The MECHANICS and CRITIQUE boxes (`part-1.h41`, `part-1.h42`) and «Terms in this Part» (`part-1.span7`) are layer 3.
+
+```html
+<h3 data-i18n="part-1.h31" id="the-internal-market-legal-basis-and-what">The internal-market legal basis and what it forces</h3>
+```
+
+```html
+<p data-i18n="part-1.p3" data-claim="clm-art-114-shapes-everything clm-gdpr-legal-basis-art-16">The EU has no general competence to legislate on speech, safety or morality. What it has is Article 114 TFEU, the power to harmonise national rules that fragment the internal market. Almost the entire digital rulebook is built on that basis. The principal exception is the GDPR itself, which rests on Article 16 TFEU, the Union’s data-protection competence. The legal basis shapes the substance. It explains why the DSA is framed as a Single Market for Digital Services regulation rather than a content law, why the AI Act is structured as product-safety legislation with conformity assessment and CE marking rather than as a fundamental-rights charter, and why almost everything comes as a Regulation (directly applicable, no transposition) rather than a Directive. The DSA’s own selling point is that it replaces twenty-seven national regimes with one framework, which is a single-market claim before it is a safety claim.</p>
+```
+
+```html
+<h3 data-i18n="part-1.h32" id="the-gdpr-template-replicated">The GDPR template, replicated</h3>
+```
+
+```html
+<p data-i18n="part-1.p5" data-claim="clm-gdpr-template-replicated">Scholars have described what followed the GDPR as act-ification and GDPR mimesis: a rapid series of instruments, each reproducing the same institutional shape. Papakonstantinou and De Hert identified the pattern early. A specialised vocabulary, a set of principles, case-specific rights and a supervisory apparatus recur across the DGA, DSA, DMA and AI regulation. In practice every instrument in this brief fills the same five slots:</p>
+```
+
+```html
+<h3 data-i18n="part-1.h33" id="four-design-choices-that-generate-almost">Four design choices that generate almost every criticism</h3>
+```
+
+```html
+<p data-i18n="part-1.p6" data-claim="clm-dsa-vlop-threshold clm-dma-designation clm-ai-act-art-51-presumption clm-flop-threshold" data-prose="prose:synthesis"><b>Risk-based tiering.</b> Rather than uniform rules, obligations scale with size or danger: the DSA's graduated pyramid from intermediary to <button class="gloss" data-term="vlop">VLOP</button>, the AI Act's prohibited / high-risk / transparency-risk / minimal-risk ladder, the DMA's binary designated-or-not switch. Tiering is proportionate in principle and produces cliff edges in practice. The 45-million-user <button class="gloss" data-term="vlop">VLOP</button> threshold, the 10,000-business-user DMA presumption and the 10^25 <button class="gloss" data-term="flop">FLOP</button> systemic-risk presumption are all administrable numbers standing in for unadministrable concepts, and each has already produced litigation or gaming.</p>
+```
+
+### 1.4 What each sentence of Part I's first layer rests on
+
+| Element | Sentence or part of it | Rests on | Note |
+|---|---|---|---|
+| `part-1.h21` title | The architecture: how Europe decided to regulate software | not registered | a heading; `tools/evidence-audit.mjs` counts no heading as a substantive passage |
+| `part-1.p1` dek | Legal basis and what it forces · the GDPR template replicated · four design choices · the structural critique | not registered | a list of the sections and the boxes, not a statement |
+| `part-1.span2` chip | Legal basis: Art. 114 TFEU | not registered | stated by `clm-art-114-shapes-everything` (interpretation), not attached; the claim says «almost the entire» rulebook, and the GDPR rests on Article 16 (`clm-gdpr-legal-basis-art-16`, carried by `part-1.p3`); the chip has neither qualification |
+| `part-1.span3` chip | 5 recurring slots | not registered | the five rows of the comparison table (`data-rows` of `part-1.figcaption1`'s figure), which is generated from `data/instruments.json`; no claim states five |
+| `part-1.span4` chip | 4 design choices | not registered | the four bold labels of `part-1.p6` to `part-1.p9`, the author's synthesis; no claim states four |
+| `part-1.li1` | Almost the entire digital rulebook rests on Article 114 TFEU, the internal-market harmonisation power, rather than on a competence over speech, safety or morality. | `clm-art-114-shapes-everything` (interpretation), `data-prose="prose:synthesis"` | carried; the claim's note: the DSA, DMA, Data Act, NIS2, CER, DORA and CRA cite Article 114 alone, the AI Act Articles 16 and 114, the GDPR Article 16 only — so «almost» is the caveat that keeps the GDPR out |
+| | That choice shapes the form of every instrument. | the same | carried; the claim's «that choice shapes each instrument's form», which its note calls «the author's reading» |
+| `part-1.li2` | Every instrument reuses the same five-slot GDPR template: regulated actor, protected party, risk logic, supervisor, penalty ceiling. | `clm-gdpr-template-replicated` (interpretation) | carried in part: the claim says the instruments **following** the GDPR reproduce its shape, described as «a specialised vocabulary, principles, case-specific rights and a supervisory apparatus»; **the five slots are not in the claim** — they are the rows of the table, the site's own frame (`part-1.p5`: «In practice every instrument in this brief fills the same five slots») |
+| `part-1.li3` | Four design choices recur across the rulebook: risk-based tiering, turnover-based penalties, extraterritorial reach and co-regulation through codes. | **no claim**; `data-prose="prose:synthesis"` | the author's synthesis; each choice is the subject of a body paragraph that carries claims for its instances (`part-1.p6` to `p9`: `clm-dsa-vlop-threshold`, `clm-gdpr-art-83-two-tiers`, `clm-gdpr-art-3-2-reach`, `clm-vagueness-is-delegation` and others), none attached here |
+| | Almost every criticism in this brief traces back to one of them. | **no claim** | the author's synthesis (R10: to the author) |
+| `part-1.li4` | The central criticism: a capacity-ambition gap between broad obligations and thin enforcement resources. | `clm-capacity-ambition-gap` (critique), `data-prose="prose:critique"` | carried; the claim adds where the obligations sit — «a single Commission directorate» or «twenty-seven national authorities of radically unequal resource» — and its note: the staffing figures are not verified, and «a few hundred staff» was replaced in the prose on 22 Oct 2026 |
+| `part-1.p2` | This Part sets out the grammar the individual instruments share. | **not registered**; `data-prose="prose:synthesis"` | a signpost, not a statement about the law |
+| | Every act in the EU digital rulebook is built from the same handful of moves, and a reader who recognises them can predict most of the detail. | **not registered** | the author's synthesis; `clm-gdpr-template-replicated` is the nearest claim and is not attached (R10: to the author) |
+| | The same holds for criticism: nearly every serious objection to the rulebook targets one of these moves rather than a drafting choice inside a single regulation. | **not registered** | the author's synthesis, said again in `part-1.li3` (R10: to the author) |
+
+**What a rewrite inherits from this table.** Part I's first layer is the author's synthesis almost throughout: two of four bullets and
+the whole first paragraph carry no claim, and are classified `prose:synthesis`, which `tools/evidence-audit.mjs` accepts. A draft that
+keeps them keeps them as they are; it cannot attach a claim that states them, because none does. The second bullet's five slots are the
+table's, not its claim's.
+
+## 2 · Part II (GDPR)
+
+The title and the dek have a second home, `data/brief.json` `parts[1]` (`title`, `dek`), identical to the markup at `943479f`.
+
+### 2.1 As a reader reads it
+
+- **Eyebrow** (`part-2.span1`): Part II · 7 min · 0 mechanics · 2 critique
+- **Title** (`part-2.h21`): GDPR: the gravitational centre, and its enforcement gap
+- **Dek** (`part-2.p1`): What it requires · compliance reality · the one-stop-shop problem · announced vs collected · the competitiveness critique
+- **Chips** (`part-2.span2`, `part-2.span3`, `part-2.span4`): €7.1bn reported to Jan 2026 (DLA Piper) · ~57% via Ireland · ~€20m collected of €4bn+ levied (DPC)
+- **Essential thread · read this first** (`part-2.span5`):
+  - (`part-2.li1`) The operative core is compact: Art. 5 principles, Art. 6 lawful bases, Art. 22 automated-decision protection, Art. 35 DPIAs.
+  - (`part-2.li2`) The one-stop-shop (Art. 56) concentrated cross-border enforcement in Ireland: roughly 57% of all fine value, and 8 of the 10 largest fines still standing.
+  - (`part-2.li3`) Announced ≠ collected: the DPC has collected on the order of €20m against more than €4bn levied, and according to Alliance Risk, as reported in the press, roughly 40% of announced fine value is annulled or contested.
+  - (`part-2.li4`) The competitiveness critique holds that the GDPR has been "interpreted into a law of everything". It supplies the intellectual case for the Digital Omnibus (Part VIII).
+- **First paragraph** (`part-2.p2`): Regulation (EU) 2016/679 is the oldest instrument here, and the one every other instrument either builds on, carves an exception from, or has to be reconciled with. Judging whether anything else in the rulebook will work requires understanding how the GDPR has been enforced, and where that enforcement has fallen short.
+
+### 2.2 The markup, as in `index.html` at `943479f`
+
+The same three excerpts as §1.2, each a byte-for-byte substring of the file.
+
+```html
+<div class="part-head">
+<span aria-hidden="true" class="part-roman">II</span>
+<div class="part-head-text">
+<span class="part-eyebrow" data-i18n="part-2.span1">Part II · 7 min · <span data-count="mech">0</span> mechanics · <span data-count="crit">2</span> critique</span>
+<h2 data-i18n="part-2.h21">GDPR: the gravitational centre, and its enforcement gap</h2>
+<p class="part-dek" data-i18n="part-2.p1">What it requires · compliance reality · the one-stop-shop problem · announced vs collected · the competitiveness critique</p>
+<div class="statrow"><span class="chip" data-i18n="part-2.span2">€7.1bn reported to Jan 2026 (DLA Piper)</span><span class="chip" data-i18n="part-2.span3">~57% via Ireland</span><span class="chip" data-i18n="part-2.span4">~€20m collected of €4bn+ levied (DPC)</span></div>
+</div>
+```
+
+```html
+<aside class="thread"><span class="thread-label" data-i18n="part-2.span5">Essential thread · read this first</span><ul><li data-i18n="part-2.li1" data-claim="clm-gdpr-art-5-principles clm-gdpr-art-6-lawful-bases clm-gdpr-data-subject-rights clm-gdpr-chapter-iv-duties">The operative core is compact: Art. 5 principles, Art. 6 lawful bases, Art. 22 automated-decision protection, Art. 35 DPIAs.</li><li data-i18n="part-2.li2" data-claim="clm-one-stop-shop clm-dpc-share-of-fines clm-dpc-top-ten-fines clm-ap-uber-2026 clm-ap-uber-2024">The one-stop-shop (Art. 56) concentrated cross-border enforcement in Ireland: roughly 57% of all fine value, and 8 of the 10 largest fines still standing.</li><li data-i18n="part-2.li3" data-claim="clm-alliance-risk-contested-share clm-dpc-collected clm-announced-vs-collected">Announced ≠ collected: the DPC has collected on the order of €20m against more than €4bn levied, and according to Alliance Risk, as reported in the press, roughly 40% of announced fine value is annulled or contested.</li><li data-i18n="part-2.li4" data-claim="clm-icle-law-of-everything" data-prose="prose:synthesis">The competitiveness critique holds that the GDPR has been "interpreted into a law of everything". It supplies the intellectual case for the Digital Omnibus (Part VIII).</li></ul></aside>
+```
+
+```html
+<p data-i18n="part-2.p2" data-claim="clm-gdpr-gravitational-centre" data-prose="prose:synthesis">Regulation (EU) 2016/679 is the oldest instrument here, and the one every other instrument either builds on, carves an exception from, or has to be reconciled with. Judging whether anything else in the rulebook will work requires understanding how the GDPR has been enforced, and where that enforcement has fallen short.</p>
+```
+
+### 2.3 The section openings, as they stand
+
+Part II's three `h3` sections and the paragraph that opens each, kept whole. The box «The number nobody quotes» (`part-2.h41`) and the
+CRITIQUE box (`part-2.h42`) are layer 3.
+
+```html
+<h3 data-i18n="part-2.h31" id="what-it-actually-requires">What it actually requires</h3>
+```
+
+```html
+<p data-i18n="part-2.p3" data-claim="clm-gdpr-art-5-principles clm-gdpr-art-6-lawful-bases clm-gdpr-art-9-special-categories clm-gdpr-data-subject-rights clm-gdpr-chapter-iv-duties clm-gdpr-chapter-v-transfers clm-gdpr-art-83-two-tiers">The operative core is compact. Article 5 sets six processing principles plus accountability: lawfulness, fairness and transparency; purpose limitation; data minimisation; accuracy; storage limitation; integrity and confidentiality. Article 6 provides the exhaustive list of lawful bases (consent, contract, legal obligation, vital interests, public task, legitimate interests), and Article 9 prohibits processing of special categories absent a narrow derogation. Articles 12–22 create the data-subject rights: information, access, rectification, erasure, restriction, portability, objection, and the Article 22 protection against solely automated decisions with legal or similarly significant effects. Chapter IV sets the compliance duties: Article 25 data protection by design and by default, Article 30 records of processing, Articles 33–34 breach notification, Article 35 data protection impact assessments, Articles 37–39 the DPO. Chapter V governs international transfers. Article 83 sets the two-tier penalty ceilings.</p>
+```
+
+```html
+<h3 data-i18n="part-2.h32" id="the-compliance-reality">The compliance reality</h3>
+```
+
+```html
+<p data-i18n="part-2.p5" data-claim="clm-breach-notifications-per-day clm-four-categories-94pct clm-edpb-cef-2026-transparency">For most organisations GDPR compliance resolves into four durable artefacts: a processing inventory that is actually maintained, a defensible lawful-basis analysis per processing purpose, a rights-request workflow that meets the one-month deadline, and a breach-response process capable of a 72-hour notification decision. The enforcement data shows where organisations fail. Analysis of the CMS Enforcement Tracker corpus finds three violation categories account for roughly 94% of all fine value. Transparency failures under Articles 12–14 are prominent enough that the EDPB made them the subject of a 2026 coordinated enforcement action across twenty-five authorities. Regulators are now processing an average of 443 breach notifications per day, a 22% year-on-year increase. The volume of cases is growing faster than the capacity to handle it.</p>
+```
+
+```html
+<h3 data-i18n="part-2.h33" id="the-enforcement-pathology-one-stop-shop-">Enforcement: the one-stop-shop, and the gap between announced and collected</h3>
+```
+
+```html
+<p data-i18n="part-2.p6" data-claim="clm-gdpr-total-fines clm-one-stop-shop clm-dpc-share-of-fines clm-spain-most-decisions clm-dpc-cumulative-fines clm-dpc-top-ten-fines clm-ap-uber-2026 clm-ap-uber-2024">Article 56 gives the supervisory authority of the controller’s main establishment the lead role in cross-border cases, with Article 60 cooperation and Article 65 EDPB dispute resolution behind it. Because Meta, Google, Apple, Microsoft, TikTok and LinkedIn all placed their European headquarters in Dublin, this made one national regulator the lead authority for most of the global platform economy. The figures are clear. DLA Piper’s January 2026 survey counts EUR 7.1 billion in GDPR fines reported from 25 May 2018 to 10 January 2026. That is fines announced, not fines upheld or collected, and trackers that count differently give other totals. The Irish DPC alone accounts for about EUR 4.04 billion of DLA Piper’s total, roughly 57% of all fine value, and for eight of the ten largest fines still standing; the other two are the Dutch authority’s, both against Uber. Spain, by contrast, leads by number of decisions, with over a thousand.</p>
+```
+
+### 2.4 What each sentence of Part II's first layer rests on
+
+| Element | Sentence or part of it | Rests on | Note |
+|---|---|---|---|
+| `part-2.h21` title | GDPR: the gravitational centre, and its enforcement gap | not registered | a heading |
+| `part-2.p1` dek | What it requires · compliance reality · the one-stop-shop problem · announced vs collected · the competitiveness critique | not registered | a list of the sections and the boxes |
+| `part-2.span2` chip | €7.1bn reported to Jan 2026 (DLA Piper) | not registered | stated by `clm-gdpr-total-fines` (fact: «fines reported», to 10 January 2026), not attached |
+| `part-2.span3` chip | ~57% via Ireland | not registered | stated by `clm-dpc-share-of-fines` (derived: the site's arithmetic, 4.04 / 7.1), not attached; its note: «the figure is only as good as the denominator» |
+| `part-2.span4` chip | ~€20m collected of €4bn+ levied (DPC) | not registered | stated by `clm-dpc-collected` (fact), not attached |
+| `part-2.li1` | The operative core is compact: Art. 5 principles, Art. 6 lawful bases, Art. 22 automated-decision protection, Art. 35 DPIAs. | `clm-gdpr-art-5-principles`, `clm-gdpr-art-6-lawful-bases`, `clm-gdpr-data-subject-rights`, `clm-gdpr-chapter-iv-duties` (law) | carried; «compact» is the author's word. Four article numbers lead their items, where R2 and R7 put an article last, in parentheses |
+| `part-2.li2` | The one-stop-shop (Art. 56) concentrated cross-border enforcement in Ireland: | `clm-one-stop-shop` (law) | carried for the mechanism; that it **concentrated** enforcement in Ireland is the body's inference from where the platforms placed their European headquarters (`part-2.p6`), which no claim states |
+| | roughly 57% of all fine value, | `clm-dpc-share-of-fines` (derived) | carried; the share of DLA Piper's **announced** total (`part-2.p6`: «That is fines announced, not fines upheld or collected»), a caveat the bullet does not carry |
+| | and 8 of the 10 largest fines still standing. | `clm-dpc-top-ten-fines` (fact), `clm-ap-uber-2026`, `clm-ap-uber-2024` (fact) | carried; the ranking is the site's count, every reference partial; with the annulled Amazon fine counted it would be seven of ten |
+| `part-2.li3` | Announced ≠ collected: | `clm-announced-vs-collected` (interpretation) | carried; one of the distinctions R10 names |
+| | the DPC has collected on the order of €20m against more than €4bn levied, | `clm-dpc-collected` (fact) | carried; the claim also gives the reason, «because fines generally do not become payable until confirmed by a court», which the bullet does not |
+| | and according to Alliance Risk, as reported in the press, roughly 40% of announced fine value is annulled or contested. | `clm-alliance-risk-contested-share` (attributed) | carried; **a reference gap is set**: Alliance Risk's own publication has not been located, and on 21 Oct 2026 the figure was kept «only where Alliance Risk is named (the Part II box and the Part II thread)» — this bullet is one of the two |
+| `part-2.li4` | The competitiveness critique holds that the GDPR has been "interpreted into a law of everything". | `clm-icle-law-of-everything` (attributed), `data-prose="prose:synthesis"` | carried; the claim is the International Center for Law & Economics', «borrowing Nadezhda Purtova's phrase»; the bullet names neither, and its quotation marks open at «interpreted», where the claim quotes only «law of everything»; the CRITIQUE box `part-2.h42` names ICLE as the voice of «the competitiveness critique» |
+| | It supplies the intellectual case for the Digital Omnibus (Part VIII). | **not in the statement** | the box says it too («it supplies the intellectual case for the Digital Omnibus»); the claim's note records that ICLE's text is its comments on the Omnibus (13 March 2026); that it **supplies the case** is the author's reading (R10: to the author) |
+| `part-2.p2` | Regulation (EU) 2016/679 is the oldest instrument here, | **not registered** | no claim and no record states it. By the year in their numbers it holds of the sixteen `scope:core` instruments of `data/instruments.json` (2016 is the earliest), not of the data as a whole: the ePrivacy Directive (2002/58/EC, `scope:adjacent`), the e-Commerce Directive (2000/31/EC, `scope:referenced`, which Part III cites as «the 2000 e-Commerce Directive») and eIDAS (`32014R0910`, `scope:referenced`) are older. Which «here» the sentence means is not said (R10: to the author) |
+| | and the one every other instrument either builds on, carves an exception from, or has to be reconciled with. | `clm-gdpr-gravitational-centre` (interpretation), `data-prose="prose:synthesis"` | carried, word for word; its note: «An authorial framing rather than a factual claim» |
+| | Judging whether anything else in the rulebook will work requires understanding how the GDPR has been enforced, and where that enforcement has fallen short. | not registered | the author's framing of the Part; no claim to attach |
+
+**What a rewrite inherits from this table.** One statement of the first paragraph rests on nothing, and holds of the data only if «here»
+means the core instruments: «the oldest instrument here». The third bullet is the Part's one sentence over 30 words (37), and it carries two facts with their caveats —
+the DPC's figures and Alliance Risk's, as reported in the press — of which the second has a reference gap and is placed in the thread by a
+decision of 21 Oct 2026. The fourth bullet's quotation is wider than its claim's. The first and second bullets lead with article numbers.
+
+## 3 · Part III (DSA)
+
+The title and the dek have a second home, `data/brief.json` `parts[2]` (`title`, `dek`), identical to the markup at `943479f`.
+
+### 3.1 As a reader reads it
+
+- **Eyebrow** (`part-3.span1`): Part III · 7 min · 0 mechanics · 2 critique
+- **Title** (`part-3.h21`): DSA: the platform constitution and its enforcement problem
+- **Dek** (`part-3.p1`): The four-tier pyramid · Articles 16, 34-35 and 40 · the enforcement record · four serious objections
+- **Chips** (`part-3.span2`, `part-3.span3`, `part-3.span4`): 45m users = VLOP · €120m first DSA fine (X) · €550m largest so far (AliExpress)
+- **Essential thread · read this first** (`part-3.span5`):
+  - (`part-3.li1`) Obligations stack in four tiers, from all intermediaries up to VLOPs/VLOSEs (45m+ monthly EU users).
+  - (`part-3.li2`) Art. 16(3) notice-and-action creates an asymmetric incentive toward over-removal: knowledge triggers liability, over-removal does not.
+  - (`part-3.li3`) Art. 34–35 systemic-risk assessment is the DSA’s most consequential and most contested provision. Its open texture is deliberate.
+  - (`part-3.li4`) Art. 40 researcher data access is underperforming in practice: a documented playbook of available refusals.
+  - (`part-3.li5`) Enforcement escalated fast in 2025–26: X (€120m), Temu (€200m), AliExpress (€550m, largest DSA fine to date), TikTok/Meta preliminary findings on addictive design.
+- **First paragraph** (`part-3.p2`): Regulation (EU) 2022/2065 replaced the liability core of the 2000 e-Commerce Directive with a graduated due-diligence regime. It is the instrument that most clearly shows what the EU rulebook is trying to do: govern the design of systems rather than adjudicate individual pieces of content. It is also the one under the heaviest political fire.
+
+### 3.2 The markup, as in `index.html` at `943479f`
+
+The same three excerpts as §1.2, each a byte-for-byte substring of the file.
+
+```html
+<div class="part-head">
+<span aria-hidden="true" class="part-roman">III</span>
+<div class="part-head-text">
+<span class="part-eyebrow" data-i18n="part-3.span1">Part III · 7 min · <span data-count="mech">0</span> mechanics · <span data-count="crit">2</span> critique</span>
+<h2 data-i18n="part-3.h21">DSA: the platform constitution and its enforcement problem</h2>
+<p class="part-dek" data-i18n="part-3.p1">The four-tier pyramid · Articles 16, 34-35 and 40 · the enforcement record · four serious objections</p>
+<div class="statrow"><span class="chip" data-i18n="part-3.span2">45m users = VLOP</span><span class="chip" data-i18n="part-3.span3">€120m first DSA fine (X)</span><span class="chip" data-i18n="part-3.span4">€550m largest so far (AliExpress)</span></div>
+</div>
+```
+
+```html
+<aside class="thread"><span class="thread-label" data-i18n="part-3.span5">Essential thread · read this first</span><ul><li data-i18n="part-3.li1" data-claim="clm-dsa-four-tiers clm-dsa-vlop-threshold">Obligations stack in four tiers, from all intermediaries up to VLOPs/VLOSEs (45m+ monthly EU users).</li><li data-i18n="part-3.li2" data-claim="clm-art-16-over-removal-incentive" data-prose="prose:critique">Art. 16(3) notice-and-action creates an asymmetric incentive toward over-removal: knowledge triggers liability, over-removal does not.</li><li data-i18n="part-3.li3" data-claim="clm-art-34-open-concept">Art. 34–35 systemic-risk assessment is the DSA’s most consequential and most contested provision. Its open texture is deliberate.</li><li data-i18n="part-3.li4" data-claim="clm-art-40-underperforming" data-prose="prose:critique">Art. 40 researcher data access is underperforming in practice: a documented playbook of available refusals.</li><li data-i18n="part-3.li5" data-claim="clm-dsa-enforcement-escalation">Enforcement escalated fast in 2025–26: X (€120m), Temu (€200m), AliExpress (€550m, largest DSA fine to date), TikTok/Meta preliminary findings on addictive design.</li></ul></aside>
+```
+
+```html
+<p data-i18n="part-3.p2" data-claim="clm-dsa-replaced-ecd-liability" data-prose="prose:synthesis">Regulation (EU) 2022/2065 replaced the liability core of the 2000 e-Commerce Directive with a graduated due-diligence regime. It is the instrument that most clearly shows what the EU rulebook is trying to do: govern the design of systems rather than adjudicate individual pieces of content. It is also the one under the heaviest political fire.</p>
+```
+
+### 3.3 The section openings, as they stand
+
+Part III's three `h3` sections. The first opens with `part-3.p3`; the second with an `h4` and `part-3.p4` — the section has three `h4`
+subsections, one per provision, and the opening is the first; the third, «The enforcement record, in order», opens with a table whose
+caption (`part-3.figcaption2`) is layer 3, so it has no opening paragraph to draft. The CRITIQUE boxes (`part-3.h44`, `part-3.h45`) are
+layer 3.
+
+```html
+<h3 data-i18n="part-3.h31" id="the-pyramid-who-owes-what">The pyramid: who owes what</h3>
+```
+
+```html
+<p data-i18n="part-3.p3" data-claim="clm-dsa-four-tiers clm-dsa-commission-vlop-only">The DSA stacks obligations cumulatively across four tiers. Every tier inherits the tier below it.</p>
+```
+
+```html
+<h3 data-i18n="part-3.h32" id="the-three-provisions-that-carry-the-regi">The three provisions that carry the regime</h3>
+```
+
+```html
+<h4 data-i18n="part-3.h41">Article 16: notice and action, and the manufacture of knowledge</h4><p data-i18n="part-3.p4" data-claim="clm-art-16-over-removal-incentive" data-prose="prose:critique">Article 16 requires hosting providers to operate electronic notice mechanisms facilitating sufficiently precise and adequately substantiated notices. Its critical paragraph is 16(3): a compliant notice gives rise to actual knowledge or awareness for the purposes of the Article 6 liability exemption where it allows a diligent provider to identify the illegality without a detailed legal examination. This is the hinge on which platform liability now turns. It also creates the structural incentive that critics of the DSA emphasise most. Because knowledge triggers liability exposure and over-removal carries no equivalent penalty, the rational response to a borderline notice is removal. The DSA’s counterweights (statements of reasons, internal appeals, out-of-court settlement) are procedural rather than substantive. Article 14(4) does require providers to act diligently, objectively and proportionately, with due regard to users’ fundamental rights, which gives over-removal a legal cost in principle.</p>
+```
+
+```html
+<h3 data-i18n="part-3.h33" id="the-enforcement-record-in-order">The enforcement record, in order</h3>
+```
+
+
+### 3.4 What each sentence of Part III's first layer rests on
+
+| Element | Sentence or part of it | Rests on | Note |
+|---|---|---|---|
+| `part-3.h21` title | DSA: the platform constitution and its enforcement problem | not registered | a heading |
+| `part-3.p1` dek | The four-tier pyramid · Articles 16, 34-35 and 40 · the enforcement record · four serious objections | not registered | a list of the sections and the boxes. **«four serious objections» is stale**: the CRITIQUE box it names is headed «Three serious objections» (`part-3.h45`) and lists three, since commit `213d522` of 21 Oct 2026 («Phase 1.8: Part III objection 3 removed — no practitioner analysis exists to cite»), which changed the box and not the dek, in either home |
+| `part-3.span2` chip | 45m users = VLOP | not registered | stated by `clm-dsa-vlop-threshold` (law: «45 million average monthly active recipients»), not attached |
+| `part-3.span3` chip | €120m first DSA fine (X) | not registered | stated by `clm-x-fine` (fact: «the Commission describes it as the first non-compliance decision under the DSA»), not attached |
+| `part-3.span4` chip | €550m largest so far (AliExpress) | not registered | stated by `clm-aliexpress-fine` (fact; the ranking recomputed from the DSA enforcement records on every run), not attached |
+| `part-3.li1` | Obligations stack in four tiers, from all intermediaries up to VLOPs/VLOSEs (45m+ monthly EU users). | `clm-dsa-four-tiers`, `clm-dsa-vlop-threshold` (law) | carried. VLOP and VLOSE have glossary entries, and no marker here |
+| `part-3.li2` | Art. 16(3) notice-and-action creates an asymmetric incentive toward over-removal: | `clm-art-16-over-removal-incentive` (critique), `data-prose="prose:critique"` | carried; the article is the bullet's subject |
+| | knowledge triggers liability, over-removal does not. | the same | carried **in a stronger form than the claim**: since 26 Sep 2026 (audit T-15) the claim says over-removal «carries no **equivalent** liability», because Article 14(4)'s duty to act diligently, objectively and proportionately «gives it a legal cost only in principle»; the bullet's «over-removal does not» drops «equivalent». `part-3.p4` carries the qualification |
+| `part-3.li3` | Art. 34–35 systemic-risk assessment is the DSA’s most consequential and most contested provision. | `clm-art-34-open-concept` (critique) | carried for the provision; **«most consequential and most contested» is not in the claim's statement** — the glossary's entry `gl-dsa-art-34` says it with «arguably», and `part-3.p6` says «most consequential and most criticised»; the claim's note: «requires verification — the AlgorithmWatch research has not been identified» (R10: to the author) |
+| | Its open texture is deliberate. | the same | carried: «deliberately open-textured» |
+| `part-3.li4` | Art. 40 researcher data access is underperforming in practice: a documented playbook of available refusals. | `clm-art-40-underperforming` (critique), `data-prose="prose:critique"` | carried; the claim adds «grounded in the purpose limitation»; its note: the decision against X confirms obstruction of researcher access as a ground, the «playbook» characterisation is the author's |
+| `part-3.li5` | Enforcement escalated fast in 2025–26: X (€120m), Temu (€200m), AliExpress (€550m, largest DSA fine to date), TikTok/Meta preliminary findings on addictive design. | `clm-dsa-enforcement-escalation` (interpretation) | carried; the claim says «escalated», not «fast»; AliExpress and its ranking are `clm-aliexpress-fine`'s, not attached here |
+| `part-3.p2` | Regulation (EU) 2022/2065 replaced the liability core of the 2000 e-Commerce Directive with a graduated due-diligence regime. | `clm-dsa-replaced-ecd-liability` (law) | carried: Article 89 deletes Articles 12 to 15 of Directive 2000/31/EC; «a graduated due-diligence regime» is the Part's description of what replaced them |
+| | It is the instrument that most clearly shows what the EU rulebook is trying to do: govern the design of systems rather than adjudicate individual pieces of content. | **not registered**; `data-prose="prose:synthesis"` | no claim states it (R10: to the author) |
+| | It is also the one under the heaviest political fire. | **not registered** | no claim states the ranking; the CRITIQUE box's first objection (`part-3.h45`) records the political fire, not that it is the heaviest (R10: to the author) |
+
+**What a rewrite inherits from this table.** The dek states a count the Part no longer carries (four objections, where the box has
+three). The second bullet is stronger than its claim. Two statements of the first paragraph and half of the third bullet rest on no claim.
+Three bullets open with an article number. The first paragraph opens with the Regulation's number, where R1 asks for a case.
+
+## 4 · The measure of `docs/WRITING-STYLE.md` §2, re-run on 12 Dec 2026
+
+By the method of W1's notes §3 (the `section` elements of class `part` or `annex`; every `<p>` and `<li>`, tags removed, entities
+decoded, white space collapsed; those of more than four words kept; split after a full stop followed by white space and a capital; words
+counted at white space; the dek counted as a sentence), by a scratch script that is not kept.
+
+| At `943479f` | Sentences | Words per sentence | Over 30 words | Over 40 words |
+|---|---:|---:|---:|---:|
+| Part I, all of it | 46 | 18.6 | 5 (11%) | 2 |
+| Part I, the first layer (dek, four bullets, `part-1.p2`) | 10 | 17.3 | 0 | 0 |
+| Part II, all of it | 42 | 20.5 | 7 (17%) | 2 |
+| Part II, the first layer (dek, four bullets, `part-2.p2`) | 8 | 21.9 | 1 (`part-2.li3` 37) | 0 |
+| Part III, all of it | 38 | 18.8 | 5 (13%) | 1 |
+| Part III, the first layer (dek, five bullets, `part-3.p2`) | 10 | 15.7 | 0 | 0 |
+| The whole brief | 401 | 20.8 | 66 (16%) | 23 |
+
+Every figure is the prompt's of 12 Dec 2026, and the whole brief's are those of W2's notes §8. Part IV measures 24.6 on this run where W2's
+notes say 24.7; the other figures agree, and nothing in W3 rests on it. **Reading time** (`node tools/reading-time.mjs`): Part I 1284
+words, 6 minutes; Part II 1495, 7; Part III 1699, 7; every stored copy matches the derivation. The first layers are 173, 175 and 157 words.
+
+The sentences over 30 words, by element. **Part I**: `part-1.p3` 57 · `part-1.p4` 33 · `part-1.p6` 34, 31 · `part-1.p8` 43. **Part II**:
+`part-2.li3` 37 · `part-2.p3` 31, 34 · `part-2.p4` 35 · `part-2.p5` 42 · `part-2.p6` 40 · `part-2.p7` 46. **Part III**: `part-3.p4` 39 ·
+`part-3.p5` 39, 37 · `part-3.p6` 53 · `part-3.p8` 34. The CRITIQUE and MECHANICS boxes are `div` elements and are not counted, as in W1
+and W2; Part III's tier table and enforcement table are `td` cells, and are not counted either.
+
+**Against the rules, before any draft:**
+
+- **R4 · sentence length.** Part I and Part III's first layers have no sentence over 30; Part II's has one (`part-2.li3`, 37). Layers 1 and
+  2 average 18.6, 20.5 and 18.8, where R4 asks 20 or fewer: Part II is half a word over. Five sentences are over 40, where R4 allows none:
+  `part-1.p3` (57) and `part-1.p8` (43), `part-2.p5` (42) and `part-2.p7` (46), `part-3.p6` (53). Of the five, only `part-2.p5`'s opens its
+  section; the other four are inside paragraphs that no opening draft reaches.
+- **R2 · bullets under 30 words, an article only last and in parentheses.** By length: `part-1.li1` 32 and `part-2.li3` 37 are over;
+  `part-1.li3` is 29. By article: `part-1.li1` names Article 114 inside the sentence; `part-2.li1` leads four items with «Art. 5», «Art.
+  6», «Art. 22», «Art. 35»; `part-2.li2` puts «(Art. 56)» in the middle; `part-3.li2`, `li3` and `li4` open with the article.
+- **R1 · a case first.** None of the three first paragraphs opens with a case: Part I opens with a signpost («This Part sets out the
+  grammar…»), Parts II and III with a Regulation's number. The mechanical check of R1 (no article, acronym or category in the first
+  sentence) passes Part I's and fails Parts II's and III's, which open on «Regulation (EU)».
+- **R7 · rules in words, articles in brackets.** In layer 1: the three Part III bullets above and Part III's dek («Articles 16, 34-35 and
+  40»). In the openings of layer 2: `part-2.p6` («Article 56 gives…») and `part-3.p4` («Article 16 requires…»). `part-2.p3`'s opening
+  sentence («The operative core is compact.») names no article; its second does.
+- **R5 · lists of more than four as lists.** `part-2.p3`'s Article 6 parenthesis holds five commas (the six lawful bases); it is inside
+  the paragraph, not its opening sentence.
+
+**The terms layer 1 uses, against the glossary (R3).** `data/glossary.json` has an entry, and so a marker (`data-term`), for **VLOP** and
+**VLOSE** (`part-3.li1`), **DPIA** (`part-2.li1`), the **one-stop-shop** (`part-2.li2`) and **DSA Art. 34** (`part-3.li3`, the systemic
+risk assessment obligation); none of them carries a marker in layer 1. It has none for: TFEU, Article 114, internal-market harmonisation,
+GDPR, regulated actor, protected party, risk logic, penalty ceiling, risk-based tiering, turnover-based penalties, extraterritorial reach,
+co-regulation, capacity-ambition gap (Part I); lawful bases, DPC, Alliance Risk, Digital Omnibus (Part II); intermediaries,
+notice-and-action, over-removal, open texture, preliminary findings, e-Commerce Directive, due-diligence regime (Part III). Under R3 as
+amended, such a term is explained from a claim that defines it or stays unexplained and is reported. Several of Part I's are defined by
+the body paragraph that opens with them (`part-1.p6` to `part-1.p9`), from claims that state instances: tiering by «obligations scale with
+size or danger», penalties by «percentage-of-global-revenue ceilings» (`clm-gdpr-art-83-two-tiers`), reach by «conduct directed at the
+Union irrespective of the provider's establishment» (`clm-data-act-art-1-3-f-cloud`, `clm-ai-act-art-2-1-c-output`,
+`clm-gdpr-art-3-2-reach`), co-regulation by «the operative detail arriving later through Commission guidelines, delegated acts, codes of
+practice and harmonised standards» (`clm-vagueness-is-delegation`). The DPC's full name is in `data/institutions.json` («Data Protection
+Commission (Ireland)»).
+
+**What the measure says W3 has to do.** Less than in W1 and W2: no Part's first layer is long by R4 except one bullet, and two of three
+Parts average under 20. The work is R1 in all three first paragraphs, R2 and R7 in seven bullets and one dek, R4 in one bullet and one
+section opening, R3 throughout, and the stale count in Part III's dek. **No Part has nothing to correct**, so none is reported to the
+author as needing no rewrite; how little each draft changes is §6's to show.
