@@ -1,6 +1,6 @@
 # W1, the writing pilot on Part V — the reading notes of 11 Dec 2026
 
-**Lifecycle:** active · **Authority:** canonical · **Home of:** Part V's first layer and section openings as they stood before W1, word for word; the claims each first-layer sentence rests on; the measure of `docs/WRITING-STYLE.md` §2 re-run; the three questions of the comprehension test; the session's draft · **Catalogue:** `docs/README.md`
+**Lifecycle:** closed · **Authority:** canonical · **Home of:** Part V's first layer and section openings as they stood before W1, word for word; the claims each first-layer sentence rests on; the measure of `docs/WRITING-STYLE.md` §2 re-run; the three questions of the comprehension test; the session's draft · **Closed by:** «Final checkpoint of W1, the writing pilot on Part V» · **Catalogue:** `docs/README.md`
 
 **Session:** W1 (`docs/prompts/w-1-part-v-pilot.md`), on `claude/eager-dijkstra-4r5qss`, from `main` `48cd44b`; its decisions are the §8
 rows of 11 Dec 2026 in `docs/ROADMAP-v2.md` from «The scope of W1, the writing pilot on Part V» on. **Nothing here was read from a legal
