@@ -342,6 +342,12 @@ Il piano non dichiara una dipendenza esplicita di E dalle altre parti.
 sulle Parti IV e VIII (`docs/prompts/w-2-parts-iv-viii.md`). Il test di comprensione resta senza lettori (§6, domanda 12). Il testo qui
 sotto è quello dell'8 dicembre.
 
+*Nota del 12 dicembre 2026, dopo W2* (§8, «W2.4: the drafts of Parts IV and VIII applied», «W2.5: the sessions after W2, and W3's
+prompt»): W2 ha riscritto il primo livello e le aperture delle Parti IV e VIII (`docs/W2-PARTS-IV-VIII-NOTES-2026-12-12.md`), con dodici
+chiavi `superseded` in it, fr ed es; le due Parti sono più lunghe (97 e 64 parole), con frasi più corte. **La stima dopo W2**: circa tre
+sessioni ancora (W3–W5), cinque in tutto, il massimo della previsione qui sotto; **W3** sulle Parti I, II e III
+(`docs/prompts/w-3-parts-i-iii.md`); la Parte VI aspetta la sessione Traccia M per `data-act`. Il test di comprensione resta senza lettori.
+
 **Perché.** I blocchi A–E cambiano come il sito si presenta; nessuno cambia quanto il testo si capisce. Misurato l'8 dicembre 2026
 (`docs/WRITING-STYLE.md` §2): 21,6 parole per frase in media, il 19% delle frasi oltre le 30 parole, 26 oltre le 40; le Parti IV, V e VIII
 sono le più dense (fino al 46% oltre le 30). Il prototipo Ibrido scelto in C mostra il riquadro «In short» della Parte V con lo stesso
