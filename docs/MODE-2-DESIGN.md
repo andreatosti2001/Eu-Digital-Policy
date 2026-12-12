@@ -452,6 +452,11 @@ node agent/maintenance/review/review.mjs promotion --shadow /tmp/shadow
   create pull requests; a ruleset on `maintenance/*` is yours to choose. Each live run then opens draft pull requests; decide each
   proposal in the decision ledger by its `proposal_id` (granted or denied), or close the pull request and record
   `--outcome refused` for its `A1|<change id>` key. A merge with the edge edited is a correction, counted apart.
+  *(12 Dec 2026, the Shadow → Propose integration, §8 «Track M: the Shadow → Propose integration»: `propose` now runs after `shadow`
+  and builds only what traces to the Shadow record of the same workflow run; each draft carries a «Shadow traceability» section — the
+  Shadow run, the assessment hash, the key, the class, mode 2's verdict with its reason and flags, the halt and the anomalies, and the
+  statement that it is not an approval. A case mode 2 may not publish — an M-1 `repeals`, a run that halted — is still proposed to you,
+  with the restriction written in it. `docs/REGULATORY-MAINTENANCE-WORKFLOW.md` §2a.)*
 
 **3 · The check.** A stage may be switched on only when `promotion` prints `MET` for it: enough real cases, each compared, **none
 refused**. `MET` is the criteria, not a switch.

@@ -47,6 +47,59 @@ does not publish**: `node agent/release/cli.mjs workflows` still finds `pages.ym
 
 `mode` defaults to `mock`, unlike the Scout's `live`: a dispatch made by mistake asks nobody anything.
 
+## 2a · Shadow → Propose: one execution, one record (12 Dec 2026)
+
+*(§8, «Track M: the Shadow → Propose integration»; the code is `agent/maintenance/schedule/handoff.mjs`, which is the authority.)*
+
+**Before.** `propose` needed `acquire` and `assess` only, never read the `shadow` job's output, and ran `assess` again in its temporary
+clone with a date of its own (`date -u +%F`). Nothing joined a draft pull request to the Shadow record of its run except the shared
+`change_id` hash, and Shadow's verdict never reached the pull request: on 12 Dec 2026, #172 and #174 were opened for two `repeals` edges
+Shadow had recorded as **not eligible** (M-1), and their bodies did not say so.
+
+**Now: acquire → assess → shadow → propose.** `propose` `needs: [acquire, assess, shadow]` and runs only when `shadow` succeeded; a
+failed or skipped `shadow` skips it — never a fallback. Switched on, it downloads this run's `regulatory-assessment` and
+`regulatory-shadow` (no `run-id`, no token: GitHub serves the current run's artifacts only) and refuses **before cloning anything** if:
+
+| Refused | Because |
+|---|---|
+| `shadow-handoff.json`, `shadow.json` or `assessment.json` is missing | no proposal without its Shadow record |
+| the handoff names another `run_id`, repository or commit (`GITHUB_RUN_ID`, `GITHUB_REPOSITORY`, `GITHUB_SHA`) | outputs of different runs are never mixed |
+| `shadow.json` does not hash to the handoff's `shadow_sha256`, or its `shadow_run_id` does not hash to its content | the record was altered |
+| `assessment.json` does not hash to Shadow's `assessment_sha256` | not the assessment Shadow classified |
+| `--as-of` or `--simulated` differ from the assessment's | the date and the mode are the assessment's, not re-derived |
+| a Shadow key appears twice | one detection, one entry |
+
+Then, for each operation the plan composes in the clone — recomputed only because the preview commit needs the planner's full operation,
+which `assessment.json` does not carry — the operation must match the assessment's `composed[]` entry and the Shadow entry `A1|<change_id>`
+on `change_id`, `proposal_id` and the edge (`id`, `from`, `to`, `kind`, `at`); otherwise it is `untraced` (`no_change_id`,
+`not_in_assessment`, `assessment_mismatch`, `no_shadow_record`, `shadow_mismatch`) and nothing is built for it. A second operation with
+the same `proposal_id` is a `duplicate`; a Shadow A1 entry whose proposal the plan did not reproduce is `not_reproduced`. All three are
+listed in `propose.json`, which is uploaded even on a refusal. `preview-pr.mjs` reads the same three files again, recomputes each bundle's
+trace and compares it field for field before it pushes: a bundle with no trace, one that does not recompute, or a second bundle of the
+same proposal or branch opens nothing. The cross-run guard «a branch that exists is skipped» is unchanged.
+
+**The contract.** `shadow-handoff.json` (`shadow-handoff-v1`), written by `shadow.mjs` beside `shadow.json` on every run — also when the
+ledger already held the assessment, `appended: false`, and `shadow.json` is then that line: `shadow_run_id`, `shadow_sha256`,
+`assessment_sha256`, `workflow` {`repository`, `run_id`, `run_attempt`, `sha`}. It classifies nothing: `shadow.json` (`shadow-run-v1`,
+unchanged) stays the one home of every class, eligibility, anomaly and halt, and the ledger line carries no run identity. Each bundle in
+`propose.json` carries its **trace** (`shadow-trace-v1`): the workflow run, `shadow_run_id`, `shadow_sha256`, `assessment_sha256`,
+`as_of`, `change_id`, `shadow_key`, `classification`, `flags`, `proposal_id`, `edge_id`, `automatic_publication` {`eligible`,
+`would_publish`, `reason`, `why_not`, `run_halted`}, `anomalies`, `human_review`, `authorises_publication: false` and the statement that
+it is not an approval — every field copied from `shadow.json` or the handoff, nothing judged anew.
+
+**Two eligibilities, kept apart.** Shadow's `eligible` / `would_publish` answer whether *mode 2* could publish a case with no person
+before it (`docs/AI-SAFE-BOUNDARIES.md` §0a), and a halt (mechanism 5) makes `would_publish` false for the whole run. A preview is a
+**draft for a person** and the surface A1 is compared with (`docs/MODE-2-DESIGN.md` §7, §14.1): every traced A1 operation is proposed
+whatever its automatic-publication verdict, and the verdict, Shadow's reason, its flags (M-1, …), the halt and every anomaly are written
+into the pull request. Nothing here authorises publication; no threshold, criterion or gate was changed.
+
+**Tracing a draft pull request back.** Its section «Shadow traceability» names the workflow run, the Shadow run and the assessment hash, and
+ends with the trace as JSON. To check it independently: download the run's `regulatory-shadow`, `regulatory-assessment` and
+`regulatory-previews` artifacts and run
+`node agent/maintenance/schedule/handoff.mjs verify --previews DIR --shadow DIR --assessment FILE --run-id ID`; the Shadow run is also the
+line of `shadow/ledger` whose `shadow_run_id` the trace names (live runs). The trace carries only what that ledger line already publishes
+under the row «Track M automation S9b: point 4, for the shadow ledger»: no byte of a stored text.
+
 ## 3 · What is switched off, and what alone would switch it on
 
 | Part | State | What switches it on — and nothing else does |
@@ -85,7 +138,7 @@ exactly `false` · M7 the only push is `record`'s, to `refs/heads/evidence/cella
 command · M8 `propose` reads the owner's variable, every later step is conditioned on it, and it holds no write · M9 no `secrets.`, no
 Ed25519 or private-key path, `github.token` in `record` only · M10 every checkout `persist-credentials: false` · M11 the fork guard on
 `acquire`, one concurrency group never cancelled · M12 only `acquire` retrieves, and its live host is `publications.europa.eu`.
-**Measured on 6 Dec 2026: all thirteen pass on the committed file**, and each fails on a planted variant (§8). *(7 Dec 2026, S10.2: M5 admits `propose` with `contents` and `pull-requests`; M7 its one write through `preview-pr.mjs`, `maintenance/*` only, never forced, the branch checked; M8 that step on the switch **and** a `live` run; M9 the token once there; M12 the module's hosts github.com and api.github.com, read from its constants and its code. Each with planted variants of the workflow and of the module.)*
+**Measured on 6 Dec 2026: all thirteen pass on the committed file**, and each fails on a planted variant (§8). *(7 Dec 2026, S10.2: M5 admits `propose` with `contents` and `pull-requests`; M7 its one write through `preview-pr.mjs`, `maintenance/*` only, never forced, the branch checked; M8 that step on the switch **and** a `live` run; M9 the token once there; M12 the module's hosts github.com and api.github.com, read from its constants and its code. Each with planted variants of the workflow and of the module.)* *(12 Dec 2026, the Shadow → Propose integration: **M14** — `propose` needs `shadow` and its success, downloads this run's `regulatory-shadow` and `regulatory-assessment` with no `run-id` or token, passes both to `propose.mjs` (no `--as-of` of its own) and to `preview-pr.mjs`, and `shadow` uploads `shadow-handoff.json`; fifteen checks; M14 fails on each of six planted variants.)*
 
 `agent/release/workflows.mjs` was not changed: its W2 reads the new file in full, W1 still finds one publisher.
 
@@ -122,7 +175,7 @@ declaring `Proposal:` and no `Approval:`, refused by C7 («no Approval trailer»
 
 ## 8 · The suite
 
-`node --test agent/maintenance/schedule/selftest.mjs` — 13 tests, no network, about 15 s. *(6 Dec 2026, Track M automation S6: 18 tests,
+`node --test agent/maintenance/schedule/selftest.mjs` — 13 tests, no network, about 15 s. *(12 Dec 2026, the Shadow → Propose integration: 45 tests, about 75 s — seven added for §2a's contract: a valid artifact traced end to end; a missing artifact or file; another run, repository or commit; an assessment that is not Shadow's; an operation with no Shadow record; a halt, an anomaly and an M-1 restriction disclosed while the draft is still built; duplicates; the handoff on a run not appended — and M14 with six planted variants. 38 before.)* *(6 Dec 2026, Track M automation S6: 18 tests,
 about 22 s — five added for the faults carried end to end, the evidence branch moved between `acquire` and `record`, and replay;
 `docs/MAINTENANCE-FIRST-RUN-2026-12-06.md` §3–§4.)* *(7 Dec 2026, Track M automation S7: 25 tests, about 22 s — one for F-1, six for the
 shadow mode of mode 2, `agent/maintenance/schedule/shadow.mjs`, which no job of the workflow runs; `docs/MODE-2-DESIGN.md`.)* The guard accepts a first commit and an appended

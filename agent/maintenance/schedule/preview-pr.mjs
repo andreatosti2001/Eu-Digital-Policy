@@ -5,7 +5,7 @@
    automation S10: the preview pull request, the permission»;
    docs/MODE-2-DESIGN.md §7, link 1)
 
-     node agent/maintenance/schedule/preview-pr.mjs --previews DIR --repo OWNER/NAME
+     node agent/maintenance/schedule/preview-pr.mjs --previews DIR --repo OWNER/NAME --shadow DIR --assessment FILE
 
    Reads what `propose` wrote in DIR (propose.json and one git bundle per
    preview) and, for each preview:
@@ -37,12 +37,22 @@
 
    OFF UNLESS THE OWNER SWITCHES `propose` ON (REGULATORY_MAINTENANCE_PROPOSE
    = `on`), and only on a `live` run: the workflow's step says both.
+
+   *(12 Dec 2026, the Shadow → Propose integration; §8, «Track M: the
+   Shadow → Propose integration».)* `--shadow DIR --assessment FILE` are
+   required: before anything is pushed, the Shadow artifact of this run is
+   read again (agent/maintenance/schedule/handoff.mjs) and each bundle's
+   trace recomputed from it and compared. A bundle with no trace, or one
+   that does not recompute, is refused — no branch, no pull request — and
+   so is a second bundle of the same proposal or branch. Each pull request
+   carries its trace: a person's section and the same as JSON.
    ============================================================ */
 
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { loadShadowHandoff, verifyTrace, traceSection, workflowIdentity } from './handoff.mjs';
 
 /** The only branches this module pushes. */
 export const PREVIEW_PREFIX = 'maintenance/';
@@ -64,7 +74,8 @@ export function branchProblem(branch) {
   return null;
 }
 
-/** The pull request a preview opens: a draft, against main, saying what it is and how a person decides it. */
+/** The pull request a preview opens: a draft, against main, saying what it is, which Shadow record it traces to (b.trace,
+ *  handoff.mjs), and how a person decides it. */
 export function pullRequestOf(b) {
   const key = b.change_id ? `A1|${b.change_id}` : null;
   const body = [
@@ -80,6 +91,7 @@ export function pullRequestOf(b) {
     '',
     '**This commit is refused by the release gate (C7: no `Approval:` trailer): merged, it would not deploy.**',
     '',
+    ...(b.trace ? [traceSection(b.trace), ''] : []),
     '### How a person decides it',
     '',
     `- **Grant or deny** the proposal in the decision ledger (\`agent/implement/decisions/\`, by \`${b.proposal_id}\`); a granted proposal is applied on a decided branch, as \`agent/maintenance/preview.mjs\` describes.`,
@@ -112,13 +124,24 @@ export async function githubRequest(method, path, payload, token) {
  *   `remote`: where to push (https://github.com/<slug> by default; a local path in the suite).
  *   `request`: (method, path, payload, token) → the API's answer (githubRequest by default).
  */
-export async function publishPreviews({ previewsDir, slug, token = null, remote = null, from = process.cwd(), request = githubRequest }) {
+export async function publishPreviews({ previewsDir, slug, token = null, remote = null, from = process.cwd(), request = githubRequest, shadowDir = null, assessmentFile = null, identity = {} }) {
   if (!SLUG.test(String(slug ?? ''))) throw new Error(`refused: «${slug}» is not OWNER/NAME`);
   const manifest = join(previewsDir, 'propose.json');
   if (!existsSync(manifest)) throw new Error(`no propose.json in ${previewsDir}`);
   const proposed = JSON.parse(readFileSync(manifest, 'utf8'));
   const result = { switched_on: proposed.switched_on === true, published: [], skipped: [], refused: [] };
   if (!result.switched_on) { writeFileSync(join(previewsDir, PUBLISHED_FILE), `${JSON.stringify(result, null, 2)}\n`); return result; }
+  /* this run's Shadow record, read again: a preview that does not trace to it is never pushed (handoff.mjs) */
+  const loaded = loadShadowHandoff({ shadowDir, assessmentFile, expect: identity });
+  if (!loaded.ok) {
+    result.shadow = { ok: false, errors: loaded.errors };
+    for (const b of proposed.bundles ?? []) result.refused.push({ branch: b.branch ?? null, why: `the Shadow artifact does not verify: ${loaded.errors.join('; ')}` });
+    writeFileSync(join(previewsDir, PUBLISHED_FILE), `${JSON.stringify(result, null, 2)}\n`);
+    return result;
+  }
+  result.shadow = { ok: true, shadow_run_id: loaded.shadow.shadow_run_id };
+  const seenProposals = new Set();
+  const seenBranches = new Set();
 
   const target = remote ?? `https://${GITHUB_HOST}/${slug}`;
   const auth = token ? ['-c', `http.https://${GITHUB_HOST}/.extraheader=AUTHORIZATION: basic ${Buffer.from(`x-access-token:${token}`).toString('base64')}`] : [];
@@ -137,13 +160,18 @@ export async function publishPreviews({ previewsDir, slug, token = null, remote 
     for (const b of proposed.bundles ?? []) {
       const why = branchProblem(b.branch);
       if (why) { result.refused.push({ branch: b.branch ?? null, why }); continue; }
+      const traced = verifyTrace({ loaded, trace: b.trace, bundle: b });
+      if (!traced.ok) { result.refused.push({ branch: b.branch, proposal_id: b.proposal_id ?? null, why: `not traceable to this run's Shadow record: ${traced.why}` }); continue; }
+      if (seenProposals.has(b.proposal_id) || seenBranches.has(b.branch)) { result.refused.push({ branch: b.branch, proposal_id: b.proposal_id, why: 'a second preview of the same proposal or branch in one run: proposed once' }); continue; }
+      seenProposals.add(b.proposal_id);
+      seenBranches.add(b.branch);
       const exists = git(['ls-remote', '--heads', target, `refs/heads/${b.branch}`]);
       if (exists) { result.skipped.push({ branch: b.branch, proposal_id: b.proposal_id, why: 'the branch already exists: a proposal is opened once' }); continue; }
       try { git(['cat-file', '-e', `${b.base}^{commit}`]); } catch { result.refused.push({ branch: b.branch, why: `the base ${b.base} is not in ${from}: the preview was not built from this checkout` }); continue; }
       git(['fetch', '-q', join(previewsDir, b.bundle), `refs/heads/${b.branch}:refs/heads/${b.branch}`]);
       git(['push', '-q', target, `refs/heads/${b.branch}:refs/heads/${b.branch}`]);
       const pr = await request('POST', `/repos/${slug}/pulls`, pullRequestOf(b), token);
-      result.published.push({ branch: b.branch, proposal_id: b.proposal_id, change_id: b.change_id ?? null, commit: b.commit, pull_request: pr?.number ?? null, url: pr?.html_url ?? null });
+      result.published.push({ branch: b.branch, proposal_id: b.proposal_id, change_id: b.change_id ?? null, commit: b.commit, shadow_run_id: b.trace.shadow_run_id, shadow_key: b.trace.shadow_key, pull_request: pr?.number ?? null, url: pr?.html_url ?? null });
     }
   } finally {
     rmSync(work, { recursive: true, force: true });
@@ -157,9 +185,9 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const val = (f) => { const i = argv.indexOf(f); return i >= 0 ? argv[i + 1] ?? null : null; };
   const previewsDir = val('--previews');
   const slug = val('--repo');
-  if (!previewsDir || !slug) { process.stderr.write('usage: node agent/maintenance/schedule/preview-pr.mjs --previews DIR --repo OWNER/NAME   (token in PUSH_TOKEN)\n'); process.exit(2); }
+  if (!previewsDir || !slug || !val('--shadow') || !val('--assessment')) { process.stderr.write('usage: node agent/maintenance/schedule/preview-pr.mjs --previews DIR --repo OWNER/NAME --shadow DIR --assessment FILE   (token in PUSH_TOKEN)\n'); process.exit(2); }
   try {
-    const r = await publishPreviews({ previewsDir, slug, token: process.env.PUSH_TOKEN || null });
+    const r = await publishPreviews({ previewsDir, slug, token: process.env.PUSH_TOKEN || null, shadowDir: val('--shadow'), assessmentFile: val('--assessment'), identity: workflowIdentity() });
     if (!r.switched_on) { process.stdout.write('propose was switched off: nothing to push, no pull request opened.\n'); process.exit(0); }
     process.stdout.write(`${r.published.length} preview(s) pushed and opened as draft pull requests; ${r.skipped.length} skipped (branch exists); ${r.refused.length} refused.\n`);
     for (const p of r.published) process.stdout.write(`  ${p.branch} → #${p.pull_request} ${p.url ?? ''}\n`);

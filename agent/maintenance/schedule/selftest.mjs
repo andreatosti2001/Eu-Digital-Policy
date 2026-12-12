@@ -84,7 +84,8 @@ import { renderMonitor } from '../monitor.mjs';
 import { guardEvidence, evidenceViolations, kindOf, EVIDENCE_BRANCH } from './evidence-guard.mjs';
 import { recordRun } from './record.mjs';
 import { assess, summaryOf, writeAssessment, ASSESS_FILES } from './assess.mjs';
-import { propose, isOn, OFF_MESSAGE, PROPOSE_VARIABLE } from './propose.mjs';
+import { propose, isOn, OFF_MESSAGE, PROPOSE_VARIABLE, ShadowRefusal } from './propose.mjs';
+import { HANDOFF_FILE, HANDOFF_SCHEMA, TRACE_SCHEMA, NOT_AN_APPROVAL, handoffOf, loadShadowHandoff, traceOf, verifyTrace, verifyPreviews, traceSection } from './handoff.mjs';
 import { auditMaintenance, auditMaintenanceWorkflow, MAINTENANCE_WORKFLOW, JOBS } from './workflow.mjs';
 import { shadowRun, recordShadow, readLedger, promotionOf, SHADOW_POLICY, PROMOTION_CRITERIA, SHADOW_FILES, LEDGER_FILE, CLASSES } from './shadow.mjs';
 import { loadCorpus } from '../../integrate/canonical.mjs';
@@ -258,10 +259,10 @@ function plantedTree(text) {
 }
 const failing = (r) => r.checks.filter((c) => !c.ok).map((c) => c.id);
 
-test('the real workflow: it does not publish, pages.yml stays the only publisher, and every check M0–M13 holds', () => {
+test('the real workflow: it does not publish, pages.yml stays the only publisher, and every check M0–M14 holds', () => {
   const r = auditMaintenanceWorkflow();
   assert.deepEqual(failing(r), [], JSON.stringify(r.checks.filter((c) => !c.ok)));
-  assert.equal(r.checks.length, 14); /* M13 added by S9b, 7 Dec 2026 */
+  assert.equal(r.checks.length, 15); /* M13 added by S9b, 7 Dec 2026; M14 by the Shadow → Propose integration, 12 Dec 2026 */
   const release = auditWorkflows({ root: REPO });
   assert.equal(release.ok, true, 'the release reader still passes every publisher check');
   assert.deepEqual(release.workflows.filter((w) => w.publishes).map((w) => w.path), ['.github/workflows/pages.yml']);
@@ -277,7 +278,7 @@ test('each check fails on a planted variant of the workflow', () => {
     'M6-record-disabled': REAL_WF.replace('    if: false\n', '    if: vars.EVIDENCE == \'on\'\n'),
     'M7-push-own-branch': REAL_WF.replace('HEAD:refs/heads/evidence/cellar', 'HEAD:refs/heads/main'),
     'M13-shadow-live-only': REAL_WF.replace("      - name: Push to shadow/ledger, and nowhere else\n        if: env.MAINT_MODE == 'live'\n", '      - name: Push to shadow/ledger, and nowhere else\n'),
-    'M8-propose-owner-switch': REAL_WF.replace("      - name: Build each preview in a temporary clone, and bundle it\n        if: steps.switch.outputs.on == 'true'\n", '      - name: Build each preview in a temporary clone, and bundle it\n'),
+    'M8-propose-owner-switch': REAL_WF.replace("      - name: Build each preview traced to this run's shadow record, in a temporary clone, and bundle it\n        if: steps.switch.outputs.on == 'true'\n", "      - name: Build each preview traced to this run's shadow record, in a temporary clone, and bundle it\n"),
     'M9-no-secret-no-key': REAL_WF.replace('PUSH_TOKEN: ${{ github.token }}', 'PUSH_TOKEN: ${{ secrets.REVIEWER_ED25519 }}'),
     'M10-no-persisted-credential': REAL_WF.replace('persist-credentials: false', 'persist-credentials: true'),
     'M11-fork-guard-concurrency': REAL_WF.replace('cancel-in-progress: false', 'cancel-in-progress: true'),
@@ -318,12 +319,22 @@ test('each check fails on a planted variant of the workflow', () => {
   const beforeAssess = REAL_WF.replace('    name: Shadow of mode 2 (records, publishes nothing)\n    needs: [acquire, assess]', '    name: Shadow of mode 2 (records, publishes nothing)\n    needs: [acquire]');
   assert.ok(failing(plantedTree(beforeAssess)).includes('M13-shadow-live-only'), 'shadow runs after assess');
   assert.deepEqual(auditMaintenance('name: broken\n').map((c) => [c.id, c.ok]), [['M0-readable', false]], 'an unreadable file fails closed');
+  /* M14 (12 Dec 2026; §8, «Track M: the Shadow → Propose integration»): propose after shadow, on this run's artifacts */
+  const M14 = 'M14-propose-after-shadow';
+  const m14 = (from, to, why) => { const t = REAL_WF.replace(from, to); assert.notEqual(t, REAL_WF, `the anchor for «${why}» moved`); assert.ok(failing(plantedTree(t)).includes(M14), why); };
+  m14('    needs: [acquire, assess, shadow]\n', '    needs: [acquire, assess]\n', 'propose not waiting for shadow');
+  m14(" && needs.shadow.result == 'success' }}", ' }}', 'propose running when shadow failed');
+  m14('--out "$RUNNER_TEMP/previews" --shadow "$RUNNER_TEMP/shadow" --assessment "$RUNNER_TEMP/assessment/assessment.json" $SIM', '--out "$RUNNER_TEMP/previews" --as-of "$(date -u +%F)" $SIM', 'propose assessing on its own, with a date of its own');
+  m14('--repo "$GITHUB_REPOSITORY" --shadow "$RUNNER_TEMP/shadow" --assessment "$RUNNER_TEMP/assessment/assessment.json"', '--repo "$GITHUB_REPOSITORY"', 'the pull request opened without the trace re-checked');
+  m14('          name: regulatory-shadow\n          path: ${{ runner.temp }}/shadow\n', '          name: regulatory-shadow\n          path: ${{ runner.temp }}/shadow\n          run-id: 123\n', 'another run\'s shadow artifact');
+  m14('            ${{ runner.temp }}/ledger/shadow-handoff.json\n', '', 'the handoff not uploaded');
   /* S10.2 (7 Dec 2026; §8, «Track M automation S10: the preview pull request, the permission»): propose's write */
   const PV_STEP = "      - name: Push each preview to maintenance/*, and open its draft pull request (live only)\n        if: steps.switch.outputs.on == 'true' && env.MAINT_MODE == 'live'\n";
   assert.ok(REAL_WF.includes(PV_STEP), 'the preview step\'s anchor moved');
   assert.ok(failing(plantedTree(REAL_WF.replace(PV_STEP, PV_STEP.replace(" && env.MAINT_MODE == 'live'", '')))).includes('M8-propose-owner-switch'), 'a mock run pushes nothing');
   assert.ok(failing(plantedTree(REAL_WF.replace(PV_STEP, PV_STEP.replace("steps.switch.outputs.on == 'true' && ", '')))).includes('M8-propose-owner-switch'), 'nothing without the owner\'s switch');
-  const proposeToken = REAL_WF.replace("      - name: Store the previews\n        if: steps.switch.outputs.on == 'true'\n", "      - name: Store the previews\n        if: steps.switch.outputs.on == 'true'\n        env:\n          T: ${{ github.token }}\n");
+  const STORE_STEP = "      - name: Store the previews\n        if: ${{ !cancelled() && steps.switch.outputs.on == 'true' }}\n";
+  const proposeToken = REAL_WF.replace(STORE_STEP, `${STORE_STEP}        env:\n          T: \${{ github.token }}\n`);
   assert.notEqual(proposeToken, REAL_WF);
   assert.ok(failing(plantedTree(proposeToken)).includes('M9-no-secret-no-key'), 'the token once in propose, in the push step');
   const inShadow = REAL_WF.replace('      - name: Enforce the write boundary\n        run: |\n          if [ -n "$(git status --porcelain)" ]; then\n            echo "::error title=Write boundary::The shadow run changed the tracked tree."', '      - name: planted\n        run: node agent/maintenance/schedule/preview-pr.mjs --previews x --repo a/b\n\n      - name: Enforce the write boundary\n        run: |\n          if [ -n "$(git status --porcelain)" ]; then\n            echo "::error title=Write boundary::The shadow run changed the tracked tree."');
@@ -410,6 +421,72 @@ test('assess: a relation the corpus does not record is detected, checked, compos
   await assert.rejects(assess({ tracer: newTracer(6), records: new MemoryRecordStore({ allowSimulated: true }), store, dataDir: dir }), /explicit --as-of/);
 });
 
+/* ---------------------------------------------------------- the Shadow → Propose contract (12 Dec 2026)
+   §8, «Track M: the Shadow → Propose integration»; agent/maintenance/schedule/handoff.mjs. The identity is a fixture's: no
+   workflow run has these numbers. */
+const TRACE_ID = Object.freeze({ repository: 'owner/repo', run_id: '1000001', run_attempt: '1', sha: null });
+
+/** A source repository: a temporary clone of this one with the scenario commit S4's suite makes. */
+function scenarioRepo() {
+  const from = join(tmp('sched-from-'), 'repo');
+  cloneRepository({ into: from });
+  const ins = JSON.parse(readFileSync(join(from, 'data', 'instruments.json'), 'utf8'));
+  ins.instruments.push(instrument('sim-a', A), instrument('sim-x', X));
+  writeFileSync(join(from, 'data', 'instruments.json'), JSON.stringify(ins, null, 2));
+  const rawSrc = readFileSync(join(from, 'data', 'sources.json'), 'utf8');
+  const src = JSON.parse(rawSrc);
+  src.sources.push(source('src-sim-a', A), source('src-sim-x', X));
+  writeFileSync(join(from, 'data', 'sources.json'), JSON.stringify(src, null, 2) + (rawSrc.endsWith('\n') ? '\n' : ''));
+  execFileSync(process.execPath, ['tools/_footer.mjs'], { cwd: from, stdio: 'ignore' });
+  git(from, ['checkout', '-q', '-b', 'scenario']);
+  commitAll(from, 'scenario: two placeholder acts of the year 0000 (a fixture)');
+  return { from, base: git(from, ['rev-parse', 'HEAD']) };
+}
+
+/** The `assess` and `shadow` jobs of one workflow run, on `from`'s data: the shadow CLI as the workflow runs it, with the
+ *  run's identity in its environment, as GitHub sets it. Returns the shadow job's artifact directory and the assessment. */
+async function shadowArtifact({ from, storeRoot, identity, seed = 30 }) {
+  const store = new SnapshotStore({ root: storeRoot });
+  const dataDir = join(from, 'data');
+  const { report } = await assess({ tracer: newTracer(seed), records: new MemoryRecordStore({ allowSimulated: true }), store, dataDir, asOf: '2000-01-01', simulated: true });
+  const aDir = tmp('trace-assess-');
+  writeAssessment({ out: aDir, report, monitor: '# monitor\n' });
+  const shadowDir = join(tmp('trace-shadow-'), 'ledger');
+  const env = { ...process.env, GITHUB_REPOSITORY: identity.repository, GITHUB_RUN_ID: identity.run_id, GITHUB_RUN_ATTEMPT: identity.run_attempt, GITHUB_SHA: identity.sha };
+  execFileSync(process.execPath, [join(HERE, 'shadow.mjs'), '--assessment', join(aDir, 'assessment.json'), '--root', storeRoot, '--dir', shadowDir, '--data', dataDir, '--reviews', tmp('trace-reviews-'), '--simulated'], { cwd: REPO, env, stdio: 'pipe' });
+  return { shadowDir, assessmentFile: join(aDir, 'assessment.json') };
+}
+
+/** A copy of a Shadow artifact, its shadow.json changed by `mutate` and RESEALED — the id and the handoff's hash made to
+ *  hold again — so that what is tested is propose's reading of the content, not the integrity check. */
+function resealed(shadowDir, mutate) {
+  const dir = join(tmp('trace-reseal-'), 'ledger');
+  mkdirSync(dir, { recursive: true });
+  const rec = JSON.parse(readFileSync(join(shadowDir, 'shadow.json'), 'utf8'));
+  const { shadow_run_id, ...rest } = rec;
+  mutate(rest);
+  const out = { shadow_run_id: `shd-${sha(JSON.stringify(rest)).slice(0, 16)}`, ...rest };
+  const bytes = Buffer.from(`${JSON.stringify(out, null, 2)}\n`);
+  writeFileSync(join(dir, 'shadow.json'), bytes);
+  const h = JSON.parse(readFileSync(join(shadowDir, HANDOFF_FILE), 'utf8'));
+  writeFileSync(join(dir, HANDOFF_FILE), JSON.stringify({ ...h, shadow_run_id: out.shadow_run_id, shadow_sha256: sha(bytes) }, null, 2));
+  return dir;
+}
+const copyDir = (from) => { const d = join(tmp('trace-copy-'), 'ledger'); mkdirSync(d, { recursive: true }); for (const f of readdirSync(from)) writeFileSync(join(d, f), readFileSync(join(from, f))); return d; };
+
+let traceFixture = null;
+/** One scenario repository, one store, one Shadow artifact, shared by the contract's tests (each copies what it alters). */
+async function traceWorld() {
+  if (!traceFixture) traceFixture = (async () => {
+    const { from, base } = scenarioRepo();
+    const { root: storeRoot } = await amendsWorld();
+    const identity = { ...TRACE_ID, sha: base };
+    return { from, base, storeRoot, identity, ...(await shadowArtifact({ from, storeRoot, identity })) };
+  })();
+  return traceFixture;
+}
+const proposeWith = (w, over = {}) => propose({ switchValue: 'on', storeRoot: w.storeRoot, out: tmp('trace-out-'), from: w.from, ref: w.base, tracer: newTracer(11), records: new MemoryRecordStore({ allowSimulated: true }), shadowDir: w.shadowDir, assessmentFile: w.assessmentFile, identity: w.identity, ...over });
+
 test('propose switched on: the preview built in a temporary clone and bundled, refused by C7, and nothing pushed by propose — then S10.2: preview-pr.mjs pushes it to maintenance/* and opens one draft pull request, once', async () => {
   /* the source repository: a temporary clone of this one, with the scenario commit S4's suite makes */
   const from = join(tmp('sched-from-'), 'repo');
@@ -428,8 +505,11 @@ test('propose switched on: the preview built in a temporary clone and bundled, r
   const refsBefore = refsOf(from);
 
   const { root: storeRoot } = await amendsWorld();
+  /* 12 Dec 2026 (§8, «Track M: the Shadow → Propose integration»): the Shadow run of the same workflow run, first */
+  const identity = { ...TRACE_ID, sha: base };
+  const sa = await shadowArtifact({ from, storeRoot, identity });
   const out = tmp('sched-previews-');
-  const r = await propose({ switchValue: 'on', storeRoot, out, asOf: '2000-01-01', simulated: true, from, ref: base, tracer: newTracer(9), records: new MemoryRecordStore({ allowSimulated: true }) });
+  const r = await propose({ switchValue: 'on', storeRoot, out, asOf: '2000-01-01', simulated: true, from, ref: base, tracer: newTracer(9), records: new MemoryRecordStore({ allowSimulated: true }), shadowDir: sa.shadowDir, assessmentFile: sa.assessmentFile, identity });
   assert.equal(r.switched_on, true);
   assert.equal(r.bundles.length, 1);
   const [b] = r.bundles;
@@ -465,7 +545,8 @@ test('propose switched on: the preview built in a temporary clone and bundled, r
   assert.equal(git(remote, ['rev-parse', 'refs/heads/main']), base);
   const calls = [];
   const request = async (method, path, payload, token) => { calls.push({ method, path, payload, token }); return { number: 1, html_url: 'https://example.invalid/pull/1' }; };
-  const first = await publishPreviews({ previewsDir: out, slug: 'owner/repo', remote, from, request });
+  const traced = { shadowDir: sa.shadowDir, assessmentFile: sa.assessmentFile, identity };
+  const first = await publishPreviews({ previewsDir: out, slug: 'owner/repo', remote, from, request, ...traced });
   assert.deepEqual([first.published.length, first.skipped.length, first.refused.length], [1, 0, 0]);
   assert.deepEqual(git(remote, ['for-each-ref', '--format=%(refname) %(objectname)']).split('\n'), [`refs/heads/main ${base}`, `refs/heads/${b.branch} ${b.commit}`], 'one branch added, the preview commit; main where it was, never pushed');
   assert.equal(calls.length, 1);
@@ -473,23 +554,229 @@ test('propose switched on: the preview built in a temporary clone and bundled, r
   assert.match(calls[0].payload.body, new RegExp(`Proposal: \`${b.proposal_id}\``));
   assert.match(calls[0].payload.body, new RegExp(`A1\\|${b.change_id}`), 'the shadow key, for a person who closes it unmerged');
   assert.match(calls[0].payload.body, /refused by the release gate \(C7/);
+  assert.match(calls[0].payload.body, /### Shadow traceability/, 'the pull request carries its trace');
+  assert.ok(calls[0].payload.body.includes(NOT_AN_APPROVAL), 'and says it is not an approval');
   assert.deepEqual(JSON.parse(readFileSync(join(out, PUBLISHED_FILE), 'utf8')).published.map((x) => x.pull_request), [1]);
   /* the next weekly run: the branch exists, nothing pushed, no second pull request */
-  const again = await publishPreviews({ previewsDir: out, slug: 'owner/repo', remote, from, request });
+  const again = await publishPreviews({ previewsDir: out, slug: 'owner/repo', remote, from, request, ...traced });
   assert.deepEqual([again.published.length, again.skipped.length, calls.length], [0, 1, 1], 'a proposal is opened once');
   /* refusals: a branch that is not maintenance/*, a slug that is not OWNER/NAME; switched off, nothing */
   for (const bad of ['main', 'maintenance/main', 'evidence/cellar', 'maintenance/../main', 'maintenance/a b', undefined]) assert.ok(branchProblem(bad), String(bad));
   const forged = tmp('sched-pr-forged-');
   writeFileSync(join(forged, 'propose.json'), JSON.stringify({ switched_on: true, bundles: [{ ...b, branch: 'main' }] }));
-  const r2 = await publishPreviews({ previewsDir: forged, slug: 'owner/repo', remote, from, request });
+  const r2 = await publishPreviews({ previewsDir: forged, slug: 'owner/repo', remote, from, request, ...traced });
   assert.deepEqual([r2.published.length, r2.refused.length, calls.length], [0, 1, 1]);
-  await assert.rejects(publishPreviews({ previewsDir: out, slug: 'not a slug', remote, from, request }), /OWNER\/NAME/);
+  await assert.rejects(publishPreviews({ previewsDir: out, slug: 'not a slug', remote, from, request, ...traced }), /OWNER\/NAME/);
   const off = tmp('sched-pr-off-');
   await propose({ switchValue: undefined, out: off });
-  const r3 = await publishPreviews({ previewsDir: off, slug: 'owner/repo', remote, from, request });
+  const r3 = await publishPreviews({ previewsDir: off, slug: 'owner/repo', remote, from, request, ...traced });
   assert.deepEqual([r3.switched_on, r3.published.length, calls.length], [false, 0, 1], 'propose off: nothing pushed, no request');
   assert.equal(pullRequestOf(b).maintainer_can_modify, false);
   assert.deepEqual(refsOf(from).filter((r) => !refsBefore.includes(r)), [`refs/heads/${b.branch}`], 'the source repository gained only the branch fetched by hand above: publishPreviews pushes to its remote alone');
+});
+
+/* 12 Dec 2026 (§8, «Track M: the Shadow → Propose integration»; agent/maintenance/schedule/handoff.mjs): every preview traces
+   to the Shadow record of the same workflow run, or is not built. The numbered cases are the integration's ten. */
+test('Shadow → Propose · (1, 10) a valid Shadow artifact: the preview is built with its trace — run, assessment hash, change, class, both eligibilities, proposal — and every identifier agrees with the assessment, the Shadow entry and the ledger', async () => {
+  const w = await traceWorld();
+  const h = JSON.parse(readFileSync(join(w.shadowDir, HANDOFF_FILE), 'utf8'));
+  const shadow = JSON.parse(readFileSync(join(w.shadowDir, 'shadow.json'), 'utf8'));
+  const assessment = JSON.parse(readFileSync(w.assessmentFile, 'utf8'));
+  assert.equal(h.schema, HANDOFF_SCHEMA);
+  assert.deepEqual(h.workflow, { repository: 'owner/repo', run_id: '1000001', run_attempt: '1', sha: w.base }, 'the shadow CLI read the run from the environment');
+  assert.equal(h.assessment_sha256, sha(readFileSync(w.assessmentFile)));
+  assert.equal(h.shadow_sha256, sha(readFileSync(join(w.shadowDir, 'shadow.json'))));
+  assert.equal(shadow.schema, 'shadow-run-v1', 'the Shadow schema is unchanged');
+  assert.equal(readLedger(w.shadowDir).ok, true, 'the ledger still chains');
+  assert.ok(!('workflow' in shadow), 'no run identity entered the ledger line: the handoff holds it');
+
+  const r = await proposeWith(w);
+  assert.equal(r.bundles.length, 1);
+  assert.deepEqual([r.untraced, r.duplicates, r.not_reproduced], [[], [], []]);
+  assert.equal(r.shadow.shadow_run_id, shadow.shadow_run_id);
+  assert.equal(r.as_of, assessment.as_of, 'the as-of date is the assessment\'s');
+  const [b] = r.bundles;
+  const t = b.trace;
+  const entry = shadow.entries.find((e) => e.key === `A1|${b.change_id}`);
+  const comp = assessment.composed.find((c) => c.change_id === b.change_id);
+  assert.equal(t.schema, TRACE_SCHEMA);
+  assert.deepEqual([t.shadow_run_id, t.assessment_sha256, t.workflow.run_id, t.workflow.sha], [shadow.shadow_run_id, h.assessment_sha256, '1000001', w.base]);
+  assert.deepEqual([t.change_id, t.shadow_key, t.classification, t.edge_id], [b.change_id, `A1|${b.change_id}`, 'A1', comp.edge_id]);
+  /* (10) one proposal_id across the four homes it is read from: the bundle, the trace, the Shadow entry, the assessment */
+  assert.deepEqual([b.proposal_id, t.proposal_id, entry.proposal_id, comp.proposal_id].filter((x) => x === b.proposal_id).length, 4);
+  assert.match(b.proposal_id, /^prop-edge-/, 'the id scheme the decision ledger joins on is unchanged');
+  assert.deepEqual(t.automatic_publication, { eligible: entry.eligible, would_publish: entry.would_publish, reason: entry.why, why_not: entry.why_not, run_halted: false });
+  assert.equal(t.automatic_publication.would_publish, false, 'one run is fewer than the author\'s N: mode 2 would not publish it');
+  assert.equal(t.human_review.proposed, true, 'and a person still gets the draft');
+  assert.equal(t.authorises_publication, false);
+  assert.equal(t.statement, NOT_AN_APPROVAL);
+  /* the artifact verifies on its own, from the three files, by the CLI a person runs */
+  const outDir = tmp('trace-verify-');
+  writeFileSync(join(outDir, 'propose.json'), JSON.stringify(r));
+  assert.equal(verifyPreviews({ previewsDir: outDir, shadowDir: w.shadowDir, assessmentFile: w.assessmentFile, expect: w.identity }).ok, true);
+  const said = execFileSync(process.execPath, [join(HERE, 'handoff.mjs'), 'verify', '--previews', outDir, '--shadow', w.shadowDir, '--assessment', w.assessmentFile, '--run-id', '1000001'], { cwd: REPO, encoding: 'utf8' });
+  assert.match(said, /every preview \(1\) traces to its Shadow record/);
+  /* the trace read in the pull request: a person's lines and the same as JSON */
+  const sec = traceSection(t);
+  for (const needle of [t.shadow_run_id, t.assessment_sha256, t.change_id, '**A1**', t.proposal_id, NOT_AN_APPROVAL, '```json']) assert.ok(sec.includes(needle), needle);
+  assert.deepEqual(JSON.parse(sec.split('```json\n')[1].split('\n```')[0]), t, 'the JSON block is the trace');
+});
+
+test('Shadow → Propose · (2) no Shadow artifact, or any one of its files missing: no clone, no preview, propose.json says why — and preview-pr opens nothing', async () => {
+  const w = await traceWorld();
+  const cases = {
+    'no --shadow': { shadowDir: null },
+    'an empty directory': { shadowDir: tmp('trace-empty-') },
+    'no assessment': { assessmentFile: join(tmp('trace-noa-'), 'assessment.json') },
+  };
+  const noShadowJson = copyDir(w.shadowDir); unlinkSync(join(noShadowJson, 'shadow.json')); cases['no shadow.json'] = { shadowDir: noShadowJson };
+  const noHandoff = copyDir(w.shadowDir); unlinkSync(join(noHandoff, HANDOFF_FILE)); cases['no handoff'] = { shadowDir: noHandoff };
+  for (const [name, over] of Object.entries(cases)) {
+    const out = tmp('trace-refused-');
+    await assert.rejects(proposeWith(w, { ...over, out }), (e) => e instanceof ShadowRefusal, name);
+    assert.deepEqual(readdirSync(out), ['propose.json'], `${name}: nothing but the refusal`);
+    const said = JSON.parse(readFileSync(join(out, 'propose.json'), 'utf8'));
+    assert.deepEqual([said.switched_on, said.shadow.ok, said.bundles.length], [true, false, 0], name);
+  }
+  /* preview-pr on a propose.json whose bundle is real, with the Shadow artifact gone: nothing pushed, no request */
+  const r = await proposeWith(w);
+  const outDir = tmp('trace-pr-');
+  writeFileSync(join(outDir, 'propose.json'), JSON.stringify(r));
+  const { publishPreviews } = await import('./preview-pr.mjs');
+  const calls = [];
+  const p = await publishPreviews({ previewsDir: outDir, slug: 'owner/repo', remote: tmp('trace-noremote-'), from: w.from, request: async (...a) => { calls.push(a); return {}; }, shadowDir: tmp('trace-gone-'), assessmentFile: w.assessmentFile, identity: w.identity });
+  assert.deepEqual([p.published.length, p.refused.length, calls.length, p.shadow.ok], [0, 1, 0, false]);
+});
+
+test('Shadow → Propose · (3, 4) another workflow run, repository or commit, an assessment that is not the one Shadow classified, an altered record: refused before anything is built', async () => {
+  const w = await traceWorld();
+  for (const [name, identity, re] of [
+    ['run id', { ...w.identity, run_id: '1000002' }, /run_id 1000001, this run is 1000002/],
+    ['repository', { ...w.identity, repository: 'someone/else' }, /repository owner\/repo, this run is someone\/else/],
+    ['commit', { ...w.identity, sha: 'f'.repeat(40) }, /sha /],
+  ]) await assert.rejects(proposeWith(w, { identity }), (e) => e instanceof ShadowRefusal && re.test(e.message), name);
+  /* (4) one byte added to the assessment */
+  const aDir = tmp('trace-a-');
+  writeFileSync(join(aDir, 'assessment.json'), `${readFileSync(w.assessmentFile, 'utf8')} `);
+  await assert.rejects(proposeWith(w, { assessmentFile: join(aDir, 'assessment.json') }), /not the same assessment/);
+  /* a shadow.json edited without resealing: its bytes and its id no longer hold */
+  const edited = copyDir(w.shadowDir);
+  const rec = JSON.parse(readFileSync(join(edited, 'shadow.json'), 'utf8'));
+  const a1 = rec.entries.find((e) => e.class === 'A1');
+  a1.eligible = !a1.eligible;
+  writeFileSync(join(edited, 'shadow.json'), JSON.stringify(rec, null, 2));
+  const l = loadShadowHandoff({ shadowDir: edited, assessmentFile: w.assessmentFile, expect: w.identity });
+  assert.equal(l.ok, false);
+  assert.ok(l.errors.some((e) => /does not hash to the handoff/.test(e)) && l.errors.some((e) => /altered/.test(e)), l.errors.join('; '));
+  /* an as-of date of its own, or a simulated flag that is not the assessment's */
+  await assert.rejects(proposeWith(w, { asOf: '2000-01-02' }), /propose uses the date Shadow assessed/);
+  await assert.rejects(proposeWith(w, { simulated: false }), /simulated false/);
+});
+
+test('Shadow → Propose · (5) an operation with no matching Shadow record is refused, named, and never bundled; a Shadow proposal the plan does not reproduce is named, never built', async () => {
+  const w = await traceWorld();
+  const loaded = loadShadowHandoff({ shadowDir: w.shadowDir, assessmentFile: w.assessmentFile, expect: w.identity });
+  assert.equal(loaded.ok, true);
+  const comp = loaded.assessment.composed[0];
+  const op = { change_id: comp.change_id, edge_id: comp.edge_id, proposal_id: comp.proposal_id };
+  assert.equal(traceOf({ loaded, op }).ok, true);
+  assert.equal(traceOf({ loaded, op: { ...op, change_id: 'rchg-000000000000' } }).code, 'not_in_assessment');
+  assert.equal(traceOf({ loaded, op: { ...op, change_id: null } }).code, 'no_change_id');
+  assert.equal(traceOf({ loaded, op: { ...op, proposal_id: 'prop-edge-000000000000' } }).code, 'assessment_mismatch');
+  /* the A1 entry removed from the record, resealed: the plan composes the operation, Shadow does not hold it */
+  const noEntry = resealed(w.shadowDir, (r) => { r.entries = r.entries.filter((e) => e.key !== `A1|${comp.change_id}`); });
+  const out5 = tmp('trace-untraced-');
+  const r = await proposeWith(w, { shadowDir: noEntry, out: out5 });
+  assert.deepEqual([r.bundles.length, r.untraced.length, r.untraced[0].code], [0, 1, 'no_shadow_record']);
+  assert.deepEqual(readdirSync(out5), ['propose.json'], 'no bundle written for it');
+  /* the entry's proposal changed: a mismatch, refused */
+  const other = resealed(w.shadowDir, (r2) => { r2.entries.find((e) => e.key === `A1|${comp.change_id}`).proposal_id = 'prop-edge-000000000000'; });
+  const lo = loadShadowHandoff({ shadowDir: other, assessmentFile: w.assessmentFile, expect: w.identity });
+  assert.equal(traceOf({ loaded: lo, op }).code, 'shadow_mismatch');
+  /* a Shadow A1 entry with a proposal no operation reproduces: named as not_reproduced */
+  const extra = resealed(w.shadowDir, (r3) => { r3.entries.push({ ...r3.entries.find((e) => e.key === `A1|${comp.change_id}`), key: 'A1|rchg-ffffffffffff', change_id: 'rchg-ffffffffffff', proposal_id: 'prop-edge-ffffffffffff' }); });
+  const r4 = await proposeWith(w, { shadowDir: extra });
+  assert.deepEqual([r4.bundles.length, r4.not_reproduced.map((n) => n.key)], [1, ['A1|rchg-ffffffffffff']]);
+});
+
+test('Shadow → Propose · (6, 7, 8) a halted run with an anomaly, an entry not eligible for mode 2 (M-1): the human-review preview is still built, and the halt, the anomaly and the restriction are disclosed in its pull request; nothing authorises publication', async () => {
+  const w = await traceWorld();
+  const { pullRequestOf } = await import('./preview-pr.mjs');
+  const halted = resealed(w.shadowDir, (r) => {
+    r.halted = true;
+    r.anomalies = [{ kind: 'retrieval_gap', celex: X, why: 'A retrieval failed (a fixture): what the source holds for it now is not known.' }];
+    for (const e of r.entries) { e.would_publish = false; e.why_not = 'The run halted on an anomaly (mechanism 5): nothing would be published.'; }
+    const e = r.entries.find((x) => x.class === 'A1');
+    e.eligible = false; e.flags = ['M-1']; e.why = `${e.why} M-1 (a fixture): held for a person.`;
+  });
+  const r = await proposeWith(w, { shadowDir: halted });
+  assert.equal(r.bundles.length, 1, '(7) not eligible for automatic publication, still proposed for a person');
+  assert.equal(r.shadow.halted, true);
+  const t = r.bundles[0].trace;
+  assert.deepEqual([t.automatic_publication.eligible, t.automatic_publication.would_publish, t.automatic_publication.run_halted, t.flags], [false, false, true, ['M-1']]);
+  assert.equal(t.authorises_publication, false, '(8) a halt: no automatic publication, and the preview never authorises one');
+  assert.deepEqual(t.anomalies.map((a) => a.kind), ['retrieval_gap']);
+  const body = pullRequestOf(r.bundles[0]).body;
+  assert.match(body, /\*\*not eligible\*\*/);
+  assert.match(body, /the Shadow run HALTED/);
+  assert.match(body, /Anomaly: retrieval_gap \(30000R0199\)/, '(6) the anomaly is in the pull request');
+  assert.match(body, /flags \*\*M-1\*\*/);
+  assert.match(body, /M-1 \(a fixture\): held for a person/, 'the restriction\'s reason, as Shadow wrote it');
+  assert.match(body, /Why not published: The run halted/);
+  assert.ok(body.includes(NOT_AN_APPROVAL));
+  assert.equal(pullRequestOf(r.bundles[0]).draft, true);
+  /* a real halt, computed by shadowRun on the author's mechanism 5 with a threshold of 0: would_publish false everywhere */
+  const dataDir = join(w.from, 'data');
+  const report = JSON.parse(readFileSync(w.assessmentFile, 'utf8'));
+  const run = shadowRun({ report, store: new SnapshotStore({ root: w.storeRoot }), corpus: loadCorpus({ dir: dataDir }), policy: { ...SHADOW_POLICY, halt_new: 0 }, simulated: true });
+  assert.equal(run.halted, true);
+  assert.ok(run.entries.every((e) => e.would_publish === false), 'a global halt blocks every automatic publication');
+});
+
+test('Shadow → Propose · (9) duplicates: a Shadow record with a key twice is refused; a second bundle of the same proposal opens no second pull request; a stored trace that was altered is refused', async () => {
+  const w = await traceWorld();
+  const dup = resealed(w.shadowDir, (r) => { r.entries.push({ ...r.entries.find((e) => e.class === 'A1') }); });
+  const l = loadShadowHandoff({ shadowDir: dup, assessmentFile: w.assessmentFile, expect: w.identity });
+  assert.equal(l.ok, false);
+  assert.match(l.errors.join(' '), /more than once/);
+  const r = await proposeWith(w);
+  const [b] = r.bundles;
+  const loaded = loadShadowHandoff({ shadowDir: w.shadowDir, assessmentFile: w.assessmentFile, expect: w.identity });
+  assert.equal(verifyTrace({ loaded, trace: b.trace, bundle: b }).ok, true);
+  assert.match(verifyTrace({ loaded, trace: { ...b.trace, automatic_publication: { ...b.trace.automatic_publication, eligible: !b.trace.automatic_publication.eligible } }, bundle: b }).why, /differs/);
+  assert.match(verifyTrace({ loaded, trace: undefined, bundle: b }).why, /no shadow-trace-v1 trace/);
+  assert.match(verifyTrace({ loaded, trace: b.trace, bundle: { ...b, proposal_id: 'prop-edge-000000000000' } }).why, /its trace names/);
+  /* preview-pr: the same bundle twice, and one with no trace; one pull request, two refusals */
+  const dir = tmp('trace-dup-');
+  const remote = tmp('trace-remote-');
+  git(remote, ['init', '-q', '--bare']);
+  git(remote, ['fetch', '-q', '--update-shallow', w.from, `${w.base}:refs/heads/main`]);
+  const built = (await proposeWith(w, { out: dir })).bundles[0];
+  writeFileSync(join(dir, 'propose.json'), JSON.stringify({ ...r, bundles: [built, built, { ...built, trace: undefined, branch: 'maintenance/rel-other' }] }));
+  const calls = [];
+  const { publishPreviews } = await import('./preview-pr.mjs');
+  const p = await publishPreviews({ previewsDir: dir, slug: 'owner/repo', remote, from: w.from, request: async (...a) => { calls.push(a); return { number: 7 }; }, shadowDir: w.shadowDir, assessmentFile: w.assessmentFile, identity: w.identity });
+  assert.deepEqual([p.published.length, p.refused.length, calls.length], [1, 2, 1]);
+  assert.match(p.refused.map((x) => x.why).join(' | '), /proposed once/);
+  assert.match(p.refused.map((x) => x.why).join(' | '), /not traceable/);
+  assert.equal(p.published[0].shadow_key, `A1|${built.change_id}`);
+});
+
+test('Shadow → Propose · the shadow CLI writes the handoff on every run — appended, and again when the same assessment is not appended twice — and a handoff of a run with no identity compares nothing it was not given', async () => {
+  const w = await traceWorld();
+  const dir = copyDir(w.shadowDir);
+  const env = { ...process.env, GITHUB_REPOSITORY: 'owner/repo', GITHUB_RUN_ID: '1000003', GITHUB_RUN_ATTEMPT: '2', GITHUB_SHA: w.base };
+  const said = execFileSync(process.execPath, [join(HERE, 'shadow.mjs'), '--assessment', w.assessmentFile, '--root', w.storeRoot, '--dir', dir, '--data', join(w.from, 'data'), '--reviews', tmp('trace-rv-'), '--simulated'], { cwd: REPO, env, encoding: 'utf8' });
+  assert.match(said, /not appended: the same assessment/);
+  assert.match(said, /handoff for propose: .*\(run 1000003, shd-/);
+  const h = JSON.parse(readFileSync(join(dir, HANDOFF_FILE), 'utf8'));
+  assert.deepEqual([h.appended, h.workflow.run_id, h.workflow.run_attempt], [false, '1000003', '2']);
+  const l = loadShadowHandoff({ shadowDir: dir, assessmentFile: w.assessmentFile, expect: { ...w.identity, run_id: '1000003' } });
+  assert.equal(l.ok, true, l.errors.join('; '));
+  assert.equal(l.shadow.shadow_run_id, JSON.parse(readFileSync(join(w.shadowDir, 'shadow.json'), 'utf8')).shadow_run_id, 'shadow.json is the record of this assessment');
+  assert.equal(readLedger(dir).runs.length, 1);
+  const bare = handoffOf({ shadowBytes: readFileSync(join(dir, 'shadow.json')), assessmentSha256: h.assessment_sha256, identity: {}, appended: true });
+  assert.deepEqual(bare.workflow, { repository: null, run_id: null, run_attempt: null, sha: null });
 });
 
 /* 9 Dec 2026 (docs/ROADMAP-v2.md §8, «The maintenance suites in `.github/workflows/qa.yml`, on the scheduled run's
