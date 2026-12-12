@@ -1745,6 +1745,10 @@ test('A8 · an edition is offered to search engines exactly when its review is c
   try {
     /* a complete Italian review, recorded in the scratch copy as a person would. (Until 24 Nov 2026 part-4.p2 and part-4.p4 were
        withdrawn as superseded (F-18) and this copy gave them a placeholder so the review could be complete; they are translated now.) */
+    /* W1 (§8, 12 Dec 2026, «W1.4: the test A8 and the eight withdrawn Italian keys»): eight Italian strings of Part V are withdrawn
+       as `superseded`, so the real Italian edition cannot be reviewed complete until they are translated. This test is about the rule,
+       so the scratch copy gives those keys a placeholder text before the review is recorded, as it did for F-18. */
+    edit(dir, 'i18n/it.json', (x) => { const o = JSON.parse(x); for (const k of ['part-5.p1', 'part-5.li1', 'part-5.li2', 'part-5.li4', 'part-5.p2', 'part-5.p3', 'part-5.p7', 'part-5.p9']) o[k] = 'placeholder'; return JSON.stringify(o); });
     const st = E.reviewState('it', { root: dir, englishTitle: home.title, englishDescription: home.description });
     const ledger = { locale: 'it', entries: Object.fromEntries(st.keys.map((k) => [k.key, { fingerprint: k.fp, reviewed_by: 'A Reviewer', reviewed_on: '2026-10-22' }])) };
     writeFileSync(E.ledgerPath('it', dir), JSON.stringify(ledger));
