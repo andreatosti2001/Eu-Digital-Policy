@@ -403,3 +403,131 @@ whoever runs the test checks it against `tools/evidence-audit.mjs`'s ranking blo
 
 **The test is not run** (§8, «Block W: the comprehension test's readers»: not decided). The «before» groups read §1.1, §2.1 and §3.1 of
 these notes, without the body of the Part.
+
+## 6 · The draft (W3.3), shown to the author
+
+Written by the session on 12 Dec 2026 from the claims of §1.4, §2.4 and §3.4, held to R1–R10 of `docs/WRITING-STYLE.md` as amended (§8,
+«W1.5: the verdict on R1–R10»), **only where §4 found something to correct**. **It is not in `index.html` or `data/brief.json`**, and no
+`EditorialProposal` carries it; what reaches the page is only what the author edits and approves, in a row of §8 (W3.4). Three edits are
+marked **optional**: each corrects R3 or R2 only, and each costs a translation key in three locales like any other.
+
+**Not rewritten**: the three titles, eyebrows and chips; the deks of Parts I and II; `part-1.li2`, `part-1.li4`, `part-2.li4`, `part-3.li5`
+(its text; its registration changes, below); the openings of Part I's three sections (`part-1.p3` opens with its point and no article as
+subject, `part-1.p5` with an attributed term that its own sentence explains, `part-1.p6` with the first of the four choices its heading
+announces), of Part II's first section (`part-2.p3`, whose opening sentence names no article) and of Part III's first (`part-3.p3`, «The DSA
+stacks obligations cumulatively across four tiers.»); everything after the opening of each section, and the boxes.
+
+### 6.1 Part I, the text
+
+| Key | The draft | Rests on (carried by the element) |
+|---|---|---|
+| `part-1.li1` | Almost the entire rulebook rests on the EU’s power to harmonise the internal market, not on powers over speech, safety or morality. That shapes every instrument (Art. 114 TFEU). | `clm-art-114-shapes-everything`, as now; «Article 114 TFEU, the internal-market harmonisation power» becomes the power in words and the article last; «almost» kept; 32 → 29 words |
+| `part-1.li3` | Four design choices recur: tiered obligations, turnover-based fines, reach beyond the EU, and detail left to codes. Almost every criticism in this brief traces back to one of them. | no claim, `data-prose="prose:synthesis"`, as now; the four labels in words from the paragraphs that open with them (`part-1.p6` «obligations scale with size or danger», `part-1.p7` «percentage-of-global-revenue ceilings», `part-1.p8` «irrespective of the provider's establishment», `part-1.p9` «codes of practice»); the second sentence word for word (§6.4) |
+| `part-1.p2` | A company outside the EU that sells cloud software to customers in the Union must comply with the EU’s Data Act. A provider abroad is caught by the AI Act when its AI system’s output is used in the Union. Reaching firms wherever they are established is one of a handful of moves that recur across the rulebook. Every act in it is built from the same moves, and a reader who recognises them can predict most of the detail. This Part sets out that grammar. The same holds for criticism: nearly every serious objection to the rulebook targets one of these moves rather than a drafting choice inside a single regulation. | `data-claim` gains `clm-data-act-art-1-3-f-cloud` («irrespective of their place of establishment, that provide such services to customers in the Union»; its note: the prose's «non-EEA SaaS providers with EU customers» is an instance of it) and `clm-ai-act-art-2-1-c-output` («established or located in a third country where the output produced by the AI system is used in the Union»); `data-prose="prose:synthesis"` kept; the last sentence unchanged; «grammar» and «the same handful of moves» kept |
+
+### 6.2 Part II, the text
+
+| Key | The draft | Rests on (carried by the element) |
+|---|---|---|
+| `part-2.li1` | The GDPR’s core is compact: six principles, six grounds that make processing lawful, protection from solely automated decisions, and impact assessments before high-risk processing (Arts 5, 6, 22, 35). | the same four claims as now: «six principles» (`clm-gdpr-art-5-principles`), «lawful only where at least one of six bases applies» (`clm-gdpr-art-6-lawful-bases`), Article 22 (`clm-gdpr-data-subject-rights`), Article 35 (`clm-gdpr-chapter-iv-duties`); «before high-risk processing» is the glossary's definition of a DPIA (`gl-dpia`, «mandatory before high-risk processing begins», R3); the articles last |
+| `part-2.li2` **optional** | The `[one-stop-shop]` concentrated cross-border enforcement in Ireland: roughly 57% of all fine value, and 8 of the 10 largest fines still standing (Art. 56). | the same five claims as now; `[one-stop-shop]` is a glossary marker, `<button class="gloss" data-term="one-stop-shop">` (R3); «(Art. 56)» moves to the end (R2) |
+| `part-2.li3` | Announced ≠ collected: Ireland’s regulator has collected on the order of €20m of more than €4bn levied. According to Alliance Risk, as reported in the press, roughly 40% of announced fine value is annulled or contested. | the same three claims as now; «the DPC» becomes «Ireland’s regulator» (`data/institutions.json`: «Data Protection Commission (Ireland)»), so no unexplained acronym is left in the thread; one sentence of 37 words becomes two of 17 and 19; **R2 is still not met** — the bullet is 36 words (§6.4) |
+| `part-2.p2` | Ireland’s data-protection regulator has levied more than EUR 4 billion in fines and collected on the order of EUR 20 million. Fines generally do not become payable until a court confirms them. The law behind those fines is the General Data Protection Regulation (GDPR, Regulation (EU) 2016/679). Every other instrument in the rulebook either builds on it, carves an exception from it, or has to be reconciled with it. Judging whether anything else in the rulebook will work requires understanding how the GDPR has been enforced, and where that enforcement has fallen short. | `data-claim` gains `clm-dpc-collected` (the two figures and «because fines generally do not become payable until confirmed by a court», in its statement) and `clm-dpc-cumulative-fines` (the DPC's total is «GDPR fine value») beside `clm-gdpr-gravitational-centre`; `data-prose="prose:synthesis"` kept; **«the oldest instrument here» dropped** (§6.4); the last sentence unchanged |
+| `part-2.p5`, opening | For most organisations, GDPR compliance comes down to four durable artefacts. They are a processing inventory that is actually maintained, a defensible lawful-basis analysis for each processing purpose, a rights-request workflow that meets the one-month deadline, and a breach-response process capable of a 72-hour notification decision. *(the rest unchanged, from «The enforcement data shows»)* | the same three claims as now, none of which states the four artefacts (§6.4); one sentence of 42 words becomes two of 11 and 35 (R4: none over 40); the list stays in its sentence, where a `<ul>` would cost a key per item (R5 as amended) |
+| `part-2.p6`, opening | Under the one-stop-shop (Article 56), the supervisory authority of the controller’s main establishment takes the lead in cross-border cases, with cooperation (Article 60) and dispute resolution by the EDPB (Article 65) behind it. *(the rest unchanged, from «Because Meta, Google»)* | the same eight claims as now; `clm-one-stop-shop`'s statement with the articles in brackets (R7); replaces «Article 56 gives the supervisory authority of the controller’s main establishment the lead role in cross-border cases, with Article 60 cooperation and Article 65 EDPB dispute resolution behind it.» |
+
+### 6.3 Part III, the text
+
+| Key | The draft | Rests on (carried by the element) |
+|---|---|---|
+| `part-3.p1` dek | The four-tier pyramid · notice-and-action, systemic risk and researcher access · the enforcement record · three serious objections | not registered, as now (a dek); «Articles 16, 34-35 and 40» becomes the three provisions in words, from the three `h4` headings (`part-3.h41` to `h43`, R7); **«four serious objections» becomes «three»**, as the box it names has been headed since 21 Oct 2026 (`part-3.h45`, §3.4); the dek in both homes |
+| `part-3.li1` **optional** | Obligations stack in four tiers, from all intermediaries up to `[VLOPs]`/`[VLOSEs]` (45m+ monthly EU users). | the same two claims as now; `[VLOPs]` and `[VLOSEs]` are glossary markers, `data-term="vlop"` and `"vlose"` (R3); the words unchanged |
+| `part-3.li2` | A compliant notice of illegal content exposes a hosting provider to liability; removing too much carries no equivalent liability. The incentive is to over-remove (Art. 16(3)). | `clm-art-16-over-removal-incentive`, as now, `data-prose="prose:critique"` kept; **«over-removal does not» becomes «carries no equivalent liability», the claim's words since audit T-15** (§6.4); «of illegal content» from `part-3.p4`, which carries the same claim («identify the illegality»); the article last |
+| `part-3.li3` | The largest platforms and search engines must assess and reduce the `[systemic risks]` they create: a deliberately open duty, the DSA’s most consequential and most contested provision (Arts 34–35). | `clm-art-34-open-concept`, as now, with `clm-dsa-art-34-risk-assessment` («very large online platforms and search engines … identify, analyse and assess systemic risks») and `clm-dsa-art-35-mitigation` («mitigation measures») added; `[systemic risks]` is a glossary marker, `data-term="dsa-art-34"` (R3); «most consequential and most contested» kept word for word (§6.4); the articles last |
+| `part-3.li4` | Researcher access to platform data is underperforming in practice: a documented playbook of available refusals (Art. 40). | `clm-art-40-underperforming`, as now; the article last |
+| `part-3.li5` | *text unchanged* | `clm-aliexpress-fine` added to `data-claim` beside `clm-dsa-enforcement-escalation` (§8, «W3.2»): a registration only; the key keeps its translations |
+| `part-3.p2` | In December 2025 the Commission fined X EUR 120 million for deceptive design in its paid blue checkmark, a non-functional ad repository and obstruction of researchers’ access to data. It called this the first non-compliance decision under the Digital Services Act (DSA, Regulation (EU) 2022/2065); X has appealed. The DSA replaced the liability core of the 2000 e-Commerce Directive with a graduated due-diligence regime. It is the instrument that most clearly shows what the EU rulebook is trying to do: govern the design of systems rather than adjudicate individual pieces of content. It is also the one under the heaviest political fire. | `data-claim` gains `clm-x-fine` (amount, date, the three grounds, «the Commission describes it as the first non-compliance decision under the DSA») beside `clm-dsa-replaced-ecd-liability`; `data-record` gains `enf-x-ec-2025` (`appeal:pending`, T-114/26, T-120/26, T-121/26, the Court's register read on 27 Sep 2026); `data-prose="prose:synthesis"` kept; the last three sentences unchanged but for «The DSA» for «Regulation (EU) 2022/2065» (§6.4) |
+| `part-3.p4`, opening | Hosting providers must operate electronic notice mechanisms that facilitate sufficiently precise and adequately substantiated notices (Article 16). The critical paragraph is 16(3): *(the rest unchanged, from «a compliant notice gives rise to actual knowledge»)* | `clm-art-16-over-removal-incentive`, as now; replaces «Article 16 requires hosting providers to operate electronic notice mechanisms facilitating sufficiently precise and adequately substantiated notices. Its critical paragraph is 16(3):» (R7) |
+
+### 6.4 What the draft takes out, and what it keeps (R10)
+
+- **For the author to decide — statements no claim and no record states:**
+  - **Part I, kept:** the second sentence of `part-1.li3` («Almost every criticism in this brief traces back to one of them») and the
+    synthesis of `part-1.p2` («a handful of moves», «a reader who recognises them can predict most of the detail», the criticism sentence),
+    word for word or nearly, because they are the Part's argument (R9).
+  - **Part II, dropped:** «the oldest instrument here» (`part-2.p2`), a ranking no claim states, which holds of the core instruments but not
+    of the data as a whole (§2.4). Restoring it restores it as it was.
+  - **Part II, kept:** the four artefacts of `part-2.p5`, with «the one-month deadline» and «a 72-hour notification decision» — two
+    time limits that no claim in the paragraph states; the draft splits the sentence and changes no word of the list but «per» → «for each».
+    They are a finding for the evidence work, not for a rewrite.
+  - **Part III, kept:** «most consequential and most contested» (`part-3.li3`), which no claim states and the glossary says with
+    «arguably»; «It is the instrument that most clearly shows what the EU rulebook is trying to do» and «the heaviest political fire»
+    (`part-3.p2`). If the author prefers the glossary's hedge, `part-3.li3` reads «…a deliberately open duty, arguably the DSA’s most
+    consequential and most contested provision (Arts 34–35)» (30 words, one over R2).
+- **Corrected towards the claim or the record:** `part-3.li2` said «over-removal does not» trigger liability; its claim, qualified on 26 Sep
+  2026, says «no equivalent liability», and the draft says so. `part-3.p1` said «four serious objections»; the box has three. 
+- **Added to the first layer, from claims or records that were not attached:** the DPC's reason for the gap — fines are not payable until a
+  court confirms them (`part-2.p2`, `clm-dpc-collected`'s statement); X's fine, its three grounds and its appeal (`part-3.p2`, `clm-x-fine`,
+  `enf-x-ec-2025`); the Data Act's and the AI Act's reach (`part-1.p2`); what Articles 34 and 35 require (`part-3.li3`).
+- **Kept, each caveat of the passages rewritten:** «almost» the entire rulebook (`part-1.li1`); «Almost every criticism» (`part-1.li3`);
+  «on the order of», «more than», «According to Alliance Risk, as reported in the press» and «annulled **or contested**» (`part-2.li3`), with
+  Alliance Risk still in the thread, where the decision of 21 Oct 2026 placed it; «generally» (`part-2.p2`); «For most organisations»
+  (`part-2.p5`); «no equivalent liability» (`part-3.li2`); «deliberately» (`part-3.li3`); «It called this the first» — the Commission's
+  description, not the site's — and «X has appealed» (`part-3.p2`); «in practice» (`part-3.li4`). `prose:critique` and `prose:synthesis`
+  stay on every element that had one.
+- **Made less specific:** `part-1.li3`'s «detail left to codes» for «co-regulation through codes»: the draft drops «co-regulation», the
+  idea that industry writes part of the rules; `part-1.p9` keeps it. `part-1.p2`'s «cloud software» is an instance of the Data Act's «data
+  processing services», as the claim's note calls the body's «SaaS». `part-1.li1` drops «digital» from «the entire digital rulebook»
+  («the rulebook» throughout the brief).
+- **Not met, and why:** `part-2.li3` stays over R2's 30 words (36): it carries two facts, each with its caveat, and the Alliance Risk
+  figure is in the thread by the decision of 21 Oct 2026. Moving that figure to the box alone would bring the bullet to 17 words, and is
+  the author's to decide, not a rewrite's.
+- **No scale was given to any number** (R6): no claim of the three Parts compares EUR 4 billion, EUR 120 million or 45 million users with
+  anything.
+- **Found, not changed:** `part-1.li2`'s five slots are the table's, not its claim's (§1.4); `part-2.li2` gives the 57% without the
+  «announced» caveat `part-2.p6` attaches to it; `part-2.li4`'s quotation marks open at «interpreted», where the claim quotes «law of
+  everything», and the bullet names neither ICLE nor Purtova (the box names ICLE); `part-2.p3`'s Article 6 parenthesis holds five commas
+  (R5); `part-1.p3` (57), `part-1.p8` (43), `part-2.p7` (46) and `part-3.p6` (53) are over 40 words, inside paragraphs no opening reaches.
+
+### 6.5 The rules, checked against the draft
+
+| Rule | Part I | Part II | Part III |
+|---|---|---|---|
+| R1 · a case first | yes: a company outside the EU selling cloud software; the first sentence names no article and no category, its abbreviation «EU», and «the EU’s Data Act» as the law it falls under | yes: Ireland's regulator, its fines and what it collected; the first sentence names no article, no acronym («EUR» is the currency) and no category | yes: X's fine; the first sentence names no article and no category, and no abbreviation but the currency |
+| R2 · bullets under 30 words, article last | yes: 29 · 17 · 29 · 13; «(Art. 114 TFEU)» last | **in part**: 29 · 24 · **36** · 26; every article last | yes: 15 · 26 · 29 · 17 · 22; every article last |
+| R3 · a term explained, or a marker placed | **in part**: Article 114 rendered as «the EU’s power to harmonise the internal market»; the four choices in words; **not explained** (no glossary entry, no defining claim): TFEU, internal market, GDPR, regulated actor, protected party, risk logic, penalty ceiling, capacity-ambition gap, Data Act, AI Act | **in part**: GDPR spelled out in the first paragraph; DPIA from the glossary's definition; the DPC as «Ireland’s regulator»; a marker on one-stop-shop (optional); **not explained**: lawful (bases), Alliance Risk, Digital Omnibus, GDPR in the thread | **in part**: markers on VLOPs and VLOSEs (optional) and on systemic risks; notice-and-action, open texture and Arts 34–35 in words; DSA spelled out in the first paragraph; **not explained**: intermediaries, preliminary findings, e-Commerce Directive, due-diligence regime, DSA in the thread |
+| R4 · layer 1 none over 30; layers 1–2 average ≤ 20, none over 40 | **in part**: layer 1 none over 30; the Part averages 18.4; `part-1.p3` (57) and `part-1.p8` (43) not drafted | **in part**: layer 1 none over 30; the Part averages 19.6, under 20 for the first time; `part-2.p7` (46) not drafted | **in part**: layer 1 none over 30; the Part averages 19.6; `part-3.p6` (53) not drafted |
+| R5 · lists of more than four as lists | yes | **no**: `part-2.p5`'s four artefacts stay in their sentence (four items, R5 as amended); `part-2.p3`'s parenthesis not drafted | yes |
+| R6 · no invented scale | yes | yes | yes |
+| R7 · rules in words, articles in brackets | yes | yes, in layer 1 and the openings drafted; `part-2.p3`'s second sentence and the rest of the paragraph still open with articles (not drafted) | yes, in the dek, the bullets and `part-3.p4`'s opening; `part-3.p5` and `p7` still open with articles (not drafted) |
+| R8 · method after substance | not applicable | not applicable | not applicable |
+| R9 · the voice | the author's to judge: «grammar», «a handful of moves», «a capacity-ambition gap» kept | the author's to judge: «Announced ≠ collected», «the gravitational centre» (title) kept | the author's to judge: «the heaviest political fire», «a documented playbook of available refusals» kept |
+| R10 · nothing a claim asserts changes | yes, by §6.4 | yes, by §6.4, with one unregistered statement dropped | yes, by §6.4, with one bullet brought back to its claim |
+
+### 6.6 The measure of §4, on the draft
+
+On a copy of the repository with the draft applied, outside it (a scratch worktree; not kept), the optional edits included (they change
+no sentence's length but `part-2.li2`'s, by nothing):
+
+| | Sentences | Words per sentence | Over 30 words | Over 40 words | Words · minutes |
+|---|---:|---:|---:|---:|---:|
+| Part I, before | 46 | 18.6 | 5 (11%) | 2 | 1284 · 6 |
+| Part I, the draft | 49 | 18.4 | 5 (10%) | 2 | 1330 · 6 |
+| Part I's first layer, before → the draft | 10 → 13 | 17.3 → 16.8 | 0 → 0 | 0 → 0 | 173 → 219 words |
+| Part II, before | 42 | 20.5 | 7 (17%) | 2 | 1495 · 7 |
+| Part II, the draft | 47 | 19.6 | 7 (15%) | 1 | 1554 · 7 |
+| Part II's first layer, before → the draft | 8 → 12 | 21.9 → 18.8 | 1 → 0 | 0 → 0 | 175 → 226 words |
+| Part III, before | 38 | 18.8 | 5 (13%) | 1 | 1699 · 7 |
+| Part III, the draft | 40 | 19.6 | 5 (13%) | 1 | 1772 · **8** |
+| Part III's first layer, before → the draft | 10 → 12 | 15.7 → 19.1 | 0 → 0 | 0 → 0 | 157 → 229 words |
+| The whole brief | 401 → 411 | 20.8 → 20.7 | 66 → 66 | 23 → 22 | |
+
+**All three Parts are longer**: Part I by 46 words, Part II by 59, Part III by 73, because each first paragraph now opens with a case
+before the structure. **Part III's reading time goes from 7 to 8 minutes** (1772 words at 230 a minute is 7.7): `node tools/reading-time.mjs
+--write` sets every copy, including the numeral in the eyebrow `part-3.span1` in it, fr and es, which is not a translation and is not
+declared superseded, but whose recorded Italian review reads as stale until the author records it again. Part III's first layer is
+longer per sentence than before (15.7 → 19.1), because its bullets now say in words what an article number said. Part II's average
+falls under R4's 20. On that copy, with the reading times written and the footer regenerated: `tools/evidence-audit.mjs --as-of 2026-12-12`
+0 errors, 11 warnings, the only line changed being the prose coverage (one passage, `part-1.p2`, registered where it was classified: 147
+registered, 22 classified, 0 unclassified); `validate` 0 errors; `design-qa`, `i18n-audit`, `seo-audit` 0 · 0. **Nothing here says the draft
+is clearer** (§8, «Block W: the comprehension test's readers»).
