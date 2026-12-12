@@ -1679,6 +1679,10 @@ test('A7 · a translation approval names exact text, goes stale by itself, and o
   try {
     cpSync(join(ROOT, 'i18n'), join(dir, 'i18n'), { recursive: true });
     writeFileSync(join(dir, 'index.html'), readFileSync(join(ROOT, 'index.html'), 'utf8'));
+    /* W3 (§8, 12 Dec 2026, «W3.4: the tests A7 and A8 and the sixteen withdrawn Italian keys of Parts I, II and III»): the sample
+       string part-1.p2 is withdrawn as `superseded` until it is translated again, so the scratch copy gives it a placeholder text,
+       as A8 does for the keys it lists; the rule tested here is unchanged. */
+    { const p0 = join(dir, 'i18n', 'it.json'); const o = JSON.parse(readFileSync(p0, 'utf8')); if (!('part-1.p2' in o)) o['part-1.p2'] = 'placeholder'; writeFileSync(p0, JSON.stringify(o)); }
     /* the scratch copy starts with an empty ledger: the real one holds a person's approvals (Italian, 24 Nov 2026) */
     writeFileSync(E.ledgerPath('it', dir), JSON.stringify({ locale: 'it', entries: {} }));
     const head = { root: dir, englishTitle: 'T', englishDescription: 'D' };
@@ -1749,9 +1753,13 @@ test('A8 · an edition is offered to search engines exactly when its review is c
        as `superseded`, so the real Italian edition cannot be reviewed complete until they are translated. This test is about the rule,
        so the scratch copy gives those keys a placeholder text before the review is recorded, as it did for F-18.
        W2 (§8, 12 Dec 2026, «W2.4: the test A8 and the twelve withdrawn Italian keys of Parts IV and VIII»): twelve strings of Parts IV
-       and VIII are withdrawn the same way and join the list. */
+       and VIII are withdrawn the same way and join the list.
+       W3 (§8, 12 Dec 2026, «W3.4: the tests A7 and A8 and the sixteen withdrawn Italian keys of Parts I, II and III»): sixteen strings
+       of Parts I, II and III are withdrawn the same way and join the list. */
     edit(dir, 'i18n/it.json', (x) => { const o = JSON.parse(x); for (const k of ['part-5.p1', 'part-5.li1', 'part-5.li2', 'part-5.li4', 'part-5.p2', 'part-5.p3', 'part-5.p7', 'part-5.p9',
-      'part-4.p1', 'part-4.li1', 'part-4.li2', 'part-4.li3', 'part-4.p2', 'part-4.p3', 'part-4.p9', 'part-8.p1', 'part-8.li1', 'part-8.li2', 'part-8.p2', 'part-8.p4']) o[k] = 'placeholder'; return JSON.stringify(o); });
+      'part-4.p1', 'part-4.li1', 'part-4.li2', 'part-4.li3', 'part-4.p2', 'part-4.p3', 'part-4.p9', 'part-8.p1', 'part-8.li1', 'part-8.li2', 'part-8.p2', 'part-8.p4',
+      'part-1.li1', 'part-1.li3', 'part-1.p2', 'part-2.li1', 'part-2.li2', 'part-2.li3', 'part-2.p2', 'part-2.p5', 'part-2.p6',
+      'part-3.p1', 'part-3.li1', 'part-3.li2', 'part-3.li3', 'part-3.li4', 'part-3.p2', 'part-3.p4']) o[k] = 'placeholder'; return JSON.stringify(o); });
     const st = E.reviewState('it', { root: dir, englishTitle: home.title, englishDescription: home.description });
     const ledger = { locale: 'it', entries: Object.fromEntries(st.keys.map((k) => [k.key, { fingerprint: k.fp, reviewed_by: 'A Reviewer', reviewed_on: '2026-10-22' }])) };
     writeFileSync(E.ledgerPath('it', dir), JSON.stringify(ledger));
