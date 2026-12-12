@@ -16,6 +16,10 @@
    else: shadow.json (this run), shadow.md (the same, for a person) and
    one line appended to shadow-ledger.jsonl, the append-only register
    of shadow runs, each line chained to the one before by its SHA-256.
+   *(12 Dec 2026, the Shadow → Propose integration: the CLI also writes
+   shadow-handoff.json — the workflow run, the record's id and the two
+   hashes, nothing classified — which `propose` checks before it builds
+   anything; agent/maintenance/schedule/handoff.mjs.)*
 
    For every detection of the assessment it writes the class (A0, A1,
    A2 — or none: outside every class), the reason, and one of:
@@ -451,8 +455,19 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     if (!rev.ok) throw new Error(`the review ledger does not verify: ${rev.errors.join('; ')}`);
     const run = shadowRun({ report, store: new SnapshotStore({ root }), corpus, previous: ledger.runs.at(-1) ?? null, simulated, assessment_sha256: sha256(bytes), reviews: rev.byKey });
     const { appended, run: rec, why } = recordShadow({ dir, run });
+    /* the Shadow → Propose contract (12 Dec 2026; agent/maintenance/schedule/handoff.mjs): shadow.json is always the record
+       of THIS assessment — when the ledger already held it, that line — and shadow-handoff.json names the workflow run,
+       the record and both hashes, so `propose` reads this run's record and no other. Imported at run time, as review.mjs. */
+    if (!appended) {
+      writeFileSync(join(dir, 'shadow.json'), `${JSON.stringify(rec, null, 2)}\n`);
+      writeFileSync(join(dir, 'shadow.md'), shadowSummary(rec));
+    }
+    const { HANDOFF_FILE, handoffOf, workflowIdentity } = await import('./handoff.mjs');
+    const handoff = handoffOf({ shadowBytes: readFileSync(join(dir, 'shadow.json')), assessmentSha256: sha256(bytes), identity: workflowIdentity(), appended });
+    writeFileSync(join(dir, HANDOFF_FILE), `${JSON.stringify(handoff, null, 2)}\n`);
     process.stdout.write(shadowSummary(rec));
     process.stdout.write(appended ? `\nappended to ${join(dir, LEDGER_FILE)}\n` : `\nnot appended: ${why}\n`);
+    process.stdout.write(`handoff for propose: ${join(dir, HANDOFF_FILE)} (run ${handoff.workflow.run_id ?? 'none'}, ${rec.shadow_run_id})\n`);
     for (const [stage, p] of Object.entries(promotionOf(readLedger(dir).runs, PROMOTION_CRITERIA, rev.byKey))) {
       process.stdout.write(`promotion ${stage}: ${p.met ? 'criteria met — still a person\'s decision (S9/S10)' : `not met — ${p.unmet.join('; ')}`}\n`);
     }

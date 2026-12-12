@@ -47,6 +47,13 @@
          push each conditioned on `env.MAINT_MODE == 'live'`, so a mock
          run commits nothing
 
+     M14 propose after shadow (12 Dec 2026, §8, «Track M: the Shadow →
+         Propose integration»): `propose` needs `shadow` and runs only
+         when it succeeded; it downloads this run's regulatory-shadow
+         and regulatory-assessment — no run-id, no token: never another
+         run's — and passes both to propose.mjs and preview-pr.mjs; the
+         as-of date is not re-derived; shadow uploads its handoff
+
    S10.2 amended M7, M8, M9 and M12 for `propose`: its one write is
    agent/maintenance/schedule/preview-pr.mjs, run in one step conditioned
    on the owner's switch AND `env.MAINT_MODE == 'live'`, holding the token
@@ -191,6 +198,17 @@ export function auditMaintenance(text, { publishers = null, previewSource = null
   const liveOnly = ordered && live(sh.steps[iCommit]) && live(sh.steps[iPush]);
   out.push(check('M13-shadow-live-only', sh && afterAssess && ordered && liveOnly,
     sh ? `after assess: ${afterAssess}; shadow.mjs → guard → push in that order: ${ordered}; commit and push on live only: ${liveOnly}` : 'no shadow job'));
+
+  /* M14 (12 Dec 2026): acquire → assess → shadow → propose, on this run's artifacts only */
+  const pIf = (p?.ifs ?? []).filter((i) => i.where === 'job').map((i) => i.expr).join(' ');
+  const afterShadow = Boolean(p?.needs?.includes('shadow')) && /needs\.shadow\.result\s*==\s*'success'/.test(pIf);
+  const proposeStep = p?.steps.find((s) => /agent\/maintenance\/schedule\/propose\.mjs\b/.test(s.run ?? ''));
+  const traced = (st) => Boolean(st) && /--shadow\s+"\$RUNNER_TEMP\/shadow"/.test(st.run) && /--assessment\s+"\$RUNNER_TEMP\/assessment\/assessment\.json"/.test(st.run);
+  const bothTraced = traced(proposeStep) && traced(proposeRuns[0]) && !/--as-of/.test(proposeStep?.run ?? '');
+  const downloads = /name:\s*regulatory-shadow\b/.test(pText) && /name:\s*regulatory-assessment\b/.test(pText) && !/run-id:|github-token:/.test(pText);
+  const handoffUploaded = /ledger\/shadow-handoff\.json/.test(sh?.text ?? '');
+  out.push(check('M14-propose-after-shadow', p && afterShadow && bothTraced && downloads && handoffUploaded,
+    p ? `needs shadow and its success: ${afterShadow}; propose.mjs and preview-pr.mjs given this run's shadow and assessment, no --as-of of its own: ${bothTraced}; this run's artifacts only (no run-id, no token): ${downloads}; shadow uploads its handoff: ${handoffUploaded}` : 'no propose job'));
   return out;
 }
 

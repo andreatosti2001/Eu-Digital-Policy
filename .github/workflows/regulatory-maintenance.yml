@@ -31,6 +31,10 @@
 #     §8, «Track M automation S10: the preview pull request, the
 #     permission», 7 Dec 2026, which replaced S5's «propose dry»). The
 #     preview commit carries no Approval: the release gate refuses it.
+#     Since 12 Dec 2026 it runs after `shadow`, only when shadow
+#     succeeded, and builds only what traces to this run's Shadow record
+#     (agent/maintenance/schedule/handoff.mjs; §8, «Track M: the
+#     Shadow → Propose integration»).
 #
 # THE JOB SPLIT IS A PERMISSION BOUNDARY, as in source-scout.yml.
 # `acquire` is the only job that makes a request beyond github.com, and
@@ -372,6 +376,7 @@ jobs:
             ${{ runner.temp }}/ledger/shadow.json
             ${{ runner.temp }}/ledger/shadow.md
             ${{ runner.temp }}/ledger/shadow-ledger.jsonl
+            ${{ runner.temp }}/ledger/shadow-handoff.json
           if-no-files-found: warn
           retention-days: 90
 
@@ -443,10 +448,22 @@ jobs:
   # sets the variable; on a live run it then pushes maintenance/<edge id>
   # (never forced, never main, skipped if the branch exists) and opens
   # one draft pull request per preview. It never merges or approves.
+  #
+  # 12 Dec 2026 (§8, «Track M: the Shadow → Propose integration»):
+  # acquire → assess → shadow → propose. propose waits for shadow and
+  # runs only when it succeeded; it reads THIS run's shadow artifact
+  # (regulatory-shadow, with shadow-handoff.json) and the assessment
+  # shadow classified, and refuses to build or open anything that does
+  # not trace to that Shadow record — never a fallback to an assessment
+  # of its own (agent/maintenance/schedule/handoff.mjs). Every download
+  # below names no run-id: GitHub serves this run's artifacts only, and
+  # the handoff's run id, repository and commit are compared as well.
+  # Shadow's automatic-publication verdict, and a halt, are disclosed in
+  # each draft pull request; they do not withhold a draft from a person.
   propose:
     name: Propose (off unless the owner switches it on)
-    needs: [acquire, assess]
-    if: ${{ !cancelled() && needs.assess.result == 'success' }}
+    needs: [acquire, assess, shadow]
+    if: ${{ !cancelled() && needs.assess.result == 'success' && needs.shadow.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -487,21 +504,39 @@ jobs:
           name: regulatory-store
           path: ${{ runner.temp }}/store
 
-      - name: Build each preview in a temporary clone, and bundle it
+      - name: Download the assessment shadow classified
+        if: steps.switch.outputs.on == 'true'
+        uses: actions/download-artifact@v8
+        with:
+          name: regulatory-assessment
+          path: ${{ runner.temp }}/assessment
+
+      - name: Download this run's shadow record
+        if: steps.switch.outputs.on == 'true'
+        uses: actions/download-artifact@v8
+        with:
+          name: regulatory-shadow
+          path: ${{ runner.temp }}/shadow
+
+      # The as-of date is the assessment's, read by propose.mjs; the
+      # handoff is checked against GITHUB_RUN_ID, GITHUB_REPOSITORY and
+      # GITHUB_SHA before anything is cloned.
+      - name: Build each preview traced to this run's shadow record, in a temporary clone, and bundle it
         if: steps.switch.outputs.on == 'true'
         run: |
           SIM=""
           if [ "$MAINT_MODE" != "live" ]; then SIM="--simulated"; fi
-          node agent/maintenance/schedule/propose.mjs --switch "$PROPOSE_SWITCH" --root "$RUNNER_TEMP/store" --out "$RUNNER_TEMP/previews" --as-of "$(date -u +%F)" $SIM
+          node agent/maintenance/schedule/propose.mjs --switch "$PROPOSE_SWITCH" --root "$RUNNER_TEMP/store" --out "$RUNNER_TEMP/previews" --shadow "$RUNNER_TEMP/shadow" --assessment "$RUNNER_TEMP/assessment/assessment.json" $SIM
 
       - name: Push each preview to maintenance/*, and open its draft pull request (live only)
         if: steps.switch.outputs.on == 'true' && env.MAINT_MODE == 'live'
         env:
           PUSH_TOKEN: ${{ github.token }}
-        run: node agent/maintenance/schedule/preview-pr.mjs --previews "$RUNNER_TEMP/previews" --repo "$GITHUB_REPOSITORY"
+        run: node agent/maintenance/schedule/preview-pr.mjs --previews "$RUNNER_TEMP/previews" --repo "$GITHUB_REPOSITORY" --shadow "$RUNNER_TEMP/shadow" --assessment "$RUNNER_TEMP/assessment/assessment.json"
 
+      # !cancelled(): a refusal (propose.json saying why) is kept as well.
       - name: Store the previews
-        if: steps.switch.outputs.on == 'true'
+        if: ${{ !cancelled() && steps.switch.outputs.on == 'true' }}
         uses: actions/upload-artifact@v7
         with:
           name: regulatory-previews
