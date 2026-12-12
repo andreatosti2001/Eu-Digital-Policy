@@ -358,3 +358,48 @@ Commission (Ireland)»).
 Parts average under 20. The work is R1 in all three first paragraphs, R2 and R7 in seven bullets and one dek, R4 in one bullet and one
 section opening, R3 throughout, and the stale count in Part III's dek. **No Part has nothing to correct**, so none is reported to the
 author as needing no rewrite; how little each draft changes is §6's to show.
+
+## 5 · The three questions of the comprehension test (W3.2)
+
+Written by the session from the first layers of §1.1, §2.1 and §3.1 and approved by the author on 12 Dec 2026 (§8, «W3.2: the three
+questions of the comprehension test for Parts I, II and III»). Asked of both groups, the same words, with no time limit and no help
+(`docs/WRITING-STYLE.md` §4, step 2). Each answer rests on one claim the Part's first layer carries; the scoring rule says what counts as
+right, so that the person who runs the test does not decide it after reading the answers.
+
+**Part I (the architecture)**
+
+| | Question | The answer | Rests on | Right if the reader |
+|---|---|---|---|---|
+| Q1 · what it does | On what power does almost all of the EU's digital rulebook rest, and on what kind of power does it not rest? | The EU's power to harmonise national rules for the internal market (Article 114 TFEU), not a power over speech, safety or morality. | `clm-art-114-shapes-everything` (interpretation) | says the internal (single) market, or harmonising national rules; the article number is not required |
+| Q2 · what they share | What do the rulebook's instruments have in common, according to this Part? | They reproduce the GDPR's institutional shape: the same template. | `clm-gdpr-template-replicated` (interpretation) | says they copy the GDPR's structure, template or shape |
+| Q3 · a consequence | What is the central criticism of the rulebook, according to this Part? | A gap between broad obligations and thin enforcement resources (the capacity-ambition gap). | `clm-capacity-ambition-gap` (critique) | says the obligations are broad and the resources to enforce them thin |
+
+Part I's first layer names no group the architecture affects, so its Q2 asks what the instruments share instead of «whom it affects»
+(`docs/WRITING-STYLE.md` §4, step 1). Q2's answer rests on the claim's «institutional shape», not on the five slots of `part-1.li2`, which
+the claim does not state (§1.4).
+
+**Part II (GDPR)**
+
+| | Question | The answer | Rests on | Right if the reader |
+|---|---|---|---|---|
+| Q1 · what it does | Name two things at the core of what the GDPR requires or protects. | Any two of: principles for processing; lawful bases; protection against solely automated decisions; impact assessments. | `clm-gdpr-art-5-principles`, `clm-gdpr-art-6-lawful-bases`, `clm-gdpr-data-subject-rights`, `clm-gdpr-chapter-iv-duties` (law) | names two of the four; article numbers are not required |
+| Q2 · where enforcement sits | Through which country's regulator does most of the value of GDPR fines pass? | Ireland's: roughly 57% of all fine value. | `clm-dpc-share-of-fines` (derived) | says Ireland |
+| Q3 · a consequence | Have the large GDPR fines announced so far mostly been paid? | No: Ireland's DPC has collected on the order of EUR 20 million of more than EUR 4 billion levied. | `clm-dpc-collected` (fact) | says no, or that only a small fraction has been collected |
+
+Q2's answer is the site's arithmetic over an announced total (`clm-dpc-share-of-fines`: «only as good as the denominator»); the question
+asks about the share, not about the figure.
+
+**Part III (DSA)**
+
+| | Question | The answer | Rests on | Right if the reader |
+|---|---|---|---|---|
+| Q1 · what it does, and to whom | How does the DSA decide which obligations a service has? | In tiers that stack: every intermediary has the basic ones, each tier above adds more, up to the very large platforms and search engines (45 million or more monthly EU users). | `clm-dsa-four-tiers`, `clm-dsa-vlop-threshold` (law) | says obligations grow by tier, type or size of service, with the largest owing most; numbers are not required |
+| Q2 · a critique | Why, according to critics, does the DSA push platforms to remove too much? | A compliant notice exposes them to liability, while over-removal carries no equivalent liability. | `clm-art-16-over-removal-incentive` (critique) | says a notice creates liability and removing too much does not, or that removal is the safe choice |
+| Q3 · a consequence | Which company has received the largest fine under the DSA so far? | AliExpress, EUR 550 million (July 2026). | `clm-aliexpress-fine` (fact; the ranking recomputed from the DSA enforcement records) | says AliExpress; the amount is not required |
+
+Q3's claim states what `part-3.li5` says («AliExpress (€550m, largest DSA fine to date)») and was not attached to it (§3.4); on the
+author's approval it is attached in W3.4 as a registration only, with the text and its key unchanged. Q3's answer is a live ranking:
+whoever runs the test checks it against `tools/evidence-audit.mjs`'s ranking block first.
+
+**The test is not run** (§8, «Block W: the comprehension test's readers»: not decided). The «before» groups read §1.1, §2.1 and §3.1 of
+these notes, without the body of the Part.
