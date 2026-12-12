@@ -197,6 +197,7 @@ Columns, fixed for a tool (D3, `tools/docs-check.mjs`): **document**; **domain**
 | `docs/W1-PART-V-NOTES-2026-12-11.md` | frontend | run | closed | canonical | W1's reading notes: Part V's first layer before W1, word for word, its claims, the measure, the test's three questions, the draft and the verdict | Final checkpoint of W1, the writing pilot on Part V |
 | `docs/W2-PARTS-IV-VIII-NOTES-2026-12-12.md` | frontend | run | closed | canonical | W2's reading notes: Parts IV and VIII's first layer before W2, word for word, their claims, the measure, the test's three questions per Part, the draft and the measure after | Final checkpoint of W2, the writing of Parts IV and VIII |
 | `docs/W3-PARTS-I-III-NOTES-2026-12-12.md` | frontend | run | closed | canonical | W3's reading notes: Parts I, II and III's first layer before W3, word for word, their claims, the measure, the test's three questions per Part, the draft and the measure after | Final checkpoint of W3, the writing of Parts I, II and III |
+| `docs/W4-PARTS-VII-IX-X-NOTES-2026-12-12.md` | frontend | run | active | canonical | W4's reading notes: Parts VII, IX and X's first layer before W4, word for word, their claims, the measure, the test's three questions per Part, the draft and the measure after | The scope of W4, the writing of Parts VII, IX and X |
 | `docs/V2-CLOSURE.md` | decisions | audit | closed | canonical | the v2 measured against the brief, 28 Oct 2026 | The checkpoint of v2 Session 11 = the closing gate of v2 |
 | `docs/V2-DATA-DESIGN.md` | evidence | design | active | canonical | the v2 data design (map, triggers, labels, registers) | §1, §2 and §4 built, §3 (status labels) open for the status-labels session; measured, with a dated note, by «After D2: the lifecycle of `docs/V2-DATA-DESIGN.md`, measured» |
 | `docs/v2-design/session-10-before-after.md` | evidence | run | closed | canonical | v2 Session 10, 10.2: every note before and after, 28 Oct 2026 | The checkpoint of v2 Session 10 = items 10.1 and 10.2 |
@@ -239,11 +240,11 @@ names documents, not what is true in them: where a reference document disagrees 
 
 Recounted from the table, not written to be believed; D3's check derives them again and fails if they differ.
 
-- **documents:** 183
-- **domain:** agents 45 · control-room 4 · decisions 22 · docs 20 · evidence 45 · frontend 23 · i18n 3 · publishing 5 · rules 16
-- **kind:** account 1 · archive 3 · audit 15 · catalogue 2 · design 7 · entry 2 · generated 3 · handover 1 · plan 9 · policy 13 · prompt 71 · reading 14 · run 8 · spec 34
-- **lifecycle:** active 75 · closed 104 · historical 3 · uncertain 1
-- **authority:** canonical 133 · normative 17 · reference 33
+- **documents:** 184
+- **domain:** agents 45 · control-room 4 · decisions 22 · docs 20 · evidence 45 · frontend 24 · i18n 3 · publishing 5 · rules 16
+- **kind:** account 1 · archive 3 · audit 15 · catalogue 2 · design 7 · entry 2 · generated 3 · handover 1 · plan 9 · policy 13 · prompt 71 · reading 14 · run 9 · spec 34
+- **lifecycle:** active 76 · closed 104 · historical 3 · uncertain 1
+- **authority:** canonical 134 · normative 17 · reference 33
 
 ## 5 · What this catalogue does not establish
 
