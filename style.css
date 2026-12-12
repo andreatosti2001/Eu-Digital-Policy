@@ -254,6 +254,7 @@ body{
 .thread ul{margin:0;padding-left:18px}
 .thread li{font-family:var(--body);font-size:14.5px;color:var(--paper);opacity:.95;margin-bottom:8px;line-height:1.55}
 .thread li::marker{color:var(--live)}
+.thread .gloss{color:inherit}
 .recap{max-width:var(--measure);margin:36px 0 0;padding-top:16px;border-top:1px dashed var(--line)}
 .recap-label{font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--paper-faint);display:block;margin-bottom:9px}
 .recap-terms{display:flex;flex-wrap:wrap;gap:8px 10px}
