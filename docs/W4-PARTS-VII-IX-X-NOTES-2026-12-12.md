@@ -404,7 +404,7 @@ reader of the current text who names the Commission is right, and so is one who 
 |---|---|---|---|---|
 | Q1 · the diagnosis | According to the Draghi report, what largely explains the EU–US productivity gap? | The tech sector. | `clm-draghi-diagnosis` (attributed) | says technology or the tech sector |
 | Q2 · where Europe stands | In which areas does Europe still hold a credible position? | Autonomous robotics (about 22% of worldwide activity) and AI services (about 17%). | `clm-draghi-statistics` (fact) | names robotics; AI services alone also counts; numbers are not required |
-| Q3 · its status | Is the Cloud and AI Development Act, which this Part discusses, already law? | No: it is a proposal. | `clm-cloud-ai-act-dual-basis` (law: «The proposed Cloud and AI Development Act»); the record `cloud-ai-development-act`, `status:proposal`, «NOT LAW» | says no, or that it is a proposal or not yet adopted |
+| Q3 · its status | Is the Cloud and AI Development Act already law? | No: it is a proposal. | `clm-cloud-ai-act-dual-basis` (law: «The proposed Cloud and AI Development Act»); the record `cloud-ai-development-act`, `status:proposal`, «NOT LAW» | says no, or that it is a proposal or not yet adopted |
 
 **Two of Part X's answers rest on what the current first layer does not carry.** Q2: the current `part-10.li2` says «vertically-integrated
 AI» where the claim says AI services (§3.4), so robotics alone counts as right. Q3: the current first layer never says the act is a
