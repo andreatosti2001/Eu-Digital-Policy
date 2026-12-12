@@ -363,7 +363,53 @@ its one sentence over 30 gone. `tools/evidence-audit.mjs --as-of 2026-12-12` on 
 warnings, its report byte-identical to the baseline's. **Nothing here says the draft is clearer** (§8, «Block W: the comprehension test's
 readers»).
 
-## 8 · What these notes do not establish
+## 8 · After W2.4: applied and measured (W2.5)
+
+**Applied on 12 Dec 2026** as drafted (§8, «W2.4: the drafts of Parts IV and VIII applied»): §7.1 and §7.2 word for word in `index.html`,
+«the rulebook's cleanest conceptual break» and the Article 102 sentence kept, «the most significant development in this field since the
+GDPR» dropped; the deks in `data/brief.json`; `part-4.p1`, `li1`, `li2`, `li3`, `p2`, `p3`, `p9` and `part-8.p1`, `li1`, `li2`, `p2`, `p4`
+withdrawn from `i18n/{it,fr,es}.json` (eleven from es, where `part-4.p2` was already `superseded` since F-18) and declared `superseded`, so
+the three editions show the English for those strings, marked; the editions regenerated; the reading times unchanged (7 and 4 minutes).
+The test A8 of `tools/selftest.mjs` gives the twelve Italian keys a placeholder in its scratch copy, beside Part V's eight (§8, «W2.4: the
+test A8 and the twelve withdrawn Italian keys of Parts IV and VIII»).
+
+**Measured on the page as applied**, by the method of §5 — the figures of §7.5:
+
+| | Sentences | Words per sentence | Over 30 words | Over 40 words | Words · minutes |
+|---|---:|---:|---:|---:|---:|
+| Part IV, before → after | 44 → 49 | 25.4 → 24.7 | 13 (30%) → 12 (24%) | 6 → 5 | 1558 → 1655 · 7 |
+| Part VIII, before → after | 24 → 29 | 28.3 → 25.5 | 11 (46%) → 9 (31%) | 5 → 3 | 887 → 951 · 4 |
+| The whole brief, before → after | 391 → 401 | 20.9 → 20.8 | 69 (18%) → 66 (16%) | 26 → 23 | |
+
+**Every Part, after W2** (the same method; the CRITIQUE and MECHANICS boxes, tables and captions are not counted, so Parts VI and VII,
+whose substance is mostly in boxes and tables, show few sentences):
+
+| Part | Sentences | Words per sentence | Over 30 | Over 40 | Rewritten |
+|---|---:|---:|---:|---:|---|
+| I · the architecture | 46 | 18.6 | 5 (11%) | 2 | no |
+| II · GDPR | 42 | 20.5 | 7 (17%) | 2 | no |
+| III · DSA | 38 | 18.8 | 5 (13%) | 1 | no |
+| IV · DMA | 49 | 24.7 | 12 (24%) | 5 | W2 |
+| V · AI Act | 58 | 21.4 | 13 (22%) | 2 | W1 |
+| VI · Data Act | 15 | 18.8 | 1 (7%) | 1 | no |
+| VII · the cyber layer | 11 | 20.9 | 1 (9%) | 1 | no |
+| VIII · Digital Omnibus | 29 | 25.5 | 9 (31%) | 3 | W2 |
+| IX · synthesis | 21 | 18.4 | 2 (10%) | 1 | no |
+| X · innovation | 27 | 16.7 | 1 (4%) | 1 | no |
+| XI · assessment | 23 | 21.1 | 4 (17%) | 1 | no |
+| Annex B · method | 42 | 21.1 | 6 (14%) | 3 | no |
+
+**The three Parts rewritten are still the three densest**, because W1 and W2 rewrote the first layer and the section openings and left
+the bodies; their remaining long sentences are in paragraphs no session drafted (`part-4.p4`, `part-4.p8`, `part-8.p3`, `part-8.p4`, and
+Part V's `part-5.p3` to `p9`). R4's average of 20 for layers 1 and 2 is met by none of the three.
+
+**What W2 does not establish.** That the new first layers are easier to understand: no reader has read either version, and §6's
+questions wait for readers. That the rules suit every Part: three Parts have now been tried, the three densest. That the rewritten Parts
+are shorter: Part IV is 97 words longer and Part VIII 64, with shorter sentences. That any statement of Parts IV or VIII is true: nothing
+was re-read from a legal text, and the claims say what was checked and when — two of the states the first layers now carry
+(Parliament's stage, dated 28 October 2026; Apple's appeal, read on 27 September 2026) are live and are re-verified by Track M, not here.
+
+## 9 · What these notes do not establish
 
 That any sentence of §1 or §3 is true: the claims say what was checked and when, and nothing was re-read here. That the first layers are
 hard to understand: §5 measures length, and the comprehension test is the measure, not yet taken. That §1.1 and §3.1 are exactly what a
