@@ -1,6 +1,6 @@
 # W2, the writing of Parts IV and VIII — the reading notes of 12 Dec 2026
 
-**Lifecycle:** active · **Authority:** canonical · **Home of:** Parts IV and VIII's first layer and section openings as they stood before W2, word for word; the claims each first-layer sentence rests on; the measure of `docs/WRITING-STYLE.md` §2 re-run; the three questions of the comprehension test for each Part; the session's draft · **Catalogue:** `docs/README.md`
+**Lifecycle:** closed · **Authority:** canonical · **Home of:** Parts IV and VIII's first layer and section openings as they stood before W2, word for word; the claims each first-layer sentence rests on; the measure of `docs/WRITING-STYLE.md` §2 re-run; the three questions of the comprehension test for each Part; the session's draft, and the measure after · **Closed by:** «Final checkpoint of W2, the writing of Parts IV and VIII» · **Catalogue:** `docs/README.md`
 
 **Session:** W2 (`docs/prompts/w-2-parts-iv-viii.md`), on `claude/relaxed-bell-k6bcby`, from `main` `da692df`; its decisions are the §8
 rows of 12 Dec 2026 in `docs/ROADMAP-v2.md` from «The scope of W2, the writing of Parts IV and VIII» on. **Nothing here was read from a
