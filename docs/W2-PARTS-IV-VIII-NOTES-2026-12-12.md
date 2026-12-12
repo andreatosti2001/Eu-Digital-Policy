@@ -260,7 +260,110 @@ Part VIII's first layer names no group the Omnibus affects, so its Q2 asks what 
 **The test is not run** (§8, «Block W: the comprehension test's readers»: not decided). The «before» groups read §1.1 and §3.1 of these
 notes, without the body of the Part.
 
-## 7 · What these notes do not establish
+## 7 · The draft (W2.3), shown to the author
+
+Written by the session on 12 Dec 2026 from the claims of §2 and §4, held to R1–R10 of `docs/WRITING-STYLE.md` as amended (§8, «W1.5:
+the verdict on R1–R10»). **It is not in `index.html` or `data/brief.json`**, and no `EditorialProposal` carries it; what reaches the page is
+only what the author edits and approves, in a row of §8 (W2.4). **Not rewritten**: both titles, eyebrows and chips; Part IV's fourth
+bullet (`part-4.li4`, under 30 words, no article as subject) and the opening of «What enforcement has actually established»
+(`part-4.p5`, which already opens with the case: a date, two firms, two fines); Part VIII's third bullet (`part-8.li3`, the author's
+synthesis, kept word for word under R9) and the opening of «The two tracks» (`part-8.p3`, «The package split immediately.»); everything
+after the opening of each section, and the CRITIQUE boxes.
+
+### 7.1 Part IV, the text
+
+| Key | The draft | Rests on (carried by the element) |
+|---|---|---|
+| `part-4.p1` dek | Rules set in advance for designated gatekeepers, what the Apple and Meta decisions established, the 2026 review, and the case against | not registered, as now (a dek); «in advance» is `clm-dma-ex-ante`'s «ex ante» |
+| `part-4.li1` | The Digital Markets Act works in advance: a firm designated as a `[gatekeeper]` must comply with its obligations within six months, with no need to show an anticompetitive effect. | `clm-dma-ex-ante`, as now; «six months» is the claim's, corrected on 17 Nov 2026 (F-18), which the bullet did not carry; `[gatekeeper]` is a glossary marker, `<button class="gloss" data-term="gatekeeper">` (R3) |
+| `part-4.li2` | The April 2025 decision against Apple set the standard: gatekeepers must actively enable businesses to steer users to offers outside the platform, not merely refrain from obstruction. | `clm-apple-proactive-enablement`, as now, and `clm-dma-art-5-prohibitions` (5(4): businesses free to communicate and promote offers to end users) added; «Apple/Meta decisions» becomes «the decision against Apple», as the claim says |
+| `part-4.li3` | In July 2026 the General Court upheld Apple's designation, but left untested its duty to give other firms' products access to the features its own services have (Art. 6(7)). | `clm-gc-apple-designation-upheld`, as now (its note: the Art. 6(7) plea failed on admissibility, para 47), and `clm-dma-art-6-obligations` added for what Article 6(7) requires |
+| `part-4.li4` | *unchanged* | `clm-dma-review-enforce-not-expand` |
+| `part-4.p2` | In April 2025 the Commission fined Apple EUR 500 million because it did not let businesses tell users, free of charge, about offers outside the platform. Apple has appealed. The law behind the fine, the Digital Markets Act (DMA, Regulation (EU) 2022/1925), is the rulebook's cleanest conceptual break. Traditional competition law under Article 102 TFEU is ex post: prove dominance, prove abuse, prove effects, litigate for a decade. The DMA discards all of that. Once a firm is designated a gatekeeper, it must comply with a list of prohibitions and obligations within six months of a service being listed in the decision. There is no requirement to demonstrate anticompetitive effect in the individual case. | `data-claim` gains `clm-apple-dma-fine` and `clm-dma-art-5-prohibitions` beside `clm-dma-ex-ante` and `clm-dma-commission-exclusive`; `data-record` gains `enf-apple-ec-2025` (`appeal:pending`, T-438/25); «the rulebook's cleanest conceptual break» and the Article 102 sentence unregistered, as now (§7.3) |
+| `part-4.p3`, opening | A firm is presumed to be a gatekeeper when it passes numerical thresholds (Article 3). It must provide a core platform service and have substantial EU turnover or market capitalisation, … *(the rest unchanged, from «at least 45 million monthly active end users»)* | the same two claims as now; replaces «Article 3 designates gatekeepers by quantitative presumption: an undertaking providing a core platform service with substantial EU turnover or market capitalisation,» — the list of thresholds and «sustained over three financial years» keep their order, so the sentence can be read as the claim can |
+| `part-4.p9`, opening | In its 2026 review, the Commission chose to enforce the DMA as it stands rather than widen it. The law required the review by 3 May 2026 (Article 53). *(the rest unchanged, from «The Commission’s report»)* | `clm-dma-review-enforce-not-expand`, as now; replaces «Article 53 required a review by 3 May 2026.» |
+
+### 7.2 Part VIII, the text
+
+| Key | The draft | Rests on (carried by the element) |
+|---|---|---|
+| `part-8.p1` dek | Two tracks with different fates, the regulators' pushback, the Council's path to a mandate, and what the Omnibus reveals | not registered, as now (a dek); «the Council stall» becomes «the Council's path to a mandate» (`clm-data-omnibus-council-mandate`, carried by `part-8.p4`) |
+| `part-8.li1` | The Digital Omnibus, the Commission's package of changes to the AI Act, the GDPR and other digital laws, is an official concession that the rulebook itself needs structural repair. | `clm-omnibus-is-a-concession`, as now, with `clm-ai-omnibus-in-force` («amending the AI Act») and `clm-omnibus-four-gdpr-reforms` added for what the package changes; «November 2025» moves to `part-8.p2` |
+| `part-8.li2` | The AI Omnibus is in force. The Data Omnibus, with the GDPR changes, is still a proposal: the Council has agreed its negotiating mandate, Parliament has no position. | `clm-ai-omnibus-in-force`, `clm-data-omnibus-council-mandate`, `clm-data-omnibus-parliament-stage`, as now; `clm-omnibus-four-gdpr-reforms` («None is law») added; `clm-data-omnibus-stalled` removed, because the bullet no longer says «after successive Presidency texts had failed to win one» (it stays carried by `part-8.p4`) |
+| `part-8.li3` | *unchanged* | no claim, `data-prose="prose:synthesis"` (§7.3) |
+| `part-8.p2` | On 19 November 2025 the Commission proposed, among other changes, to move cookie consent into the EU's data-protection law and to give AI model training an explicit legal basis there. Neither change is law: the Council agreed its negotiating mandate on 21 October 2026, and as at 28 October 2026 Parliament had no position. Both belong to the Digital Omnibus, whose importance lies less in its content than in what it concedes. What it concedes is that the rulebook the Union spent six years building is so burdensome and internally inconsistent that it needs structural repair before it has finished arriving. | `data-claim` gains `clm-omnibus-four-gdpr-reforms` (Art. 88a, Art. 88c, «None is law»), `clm-data-omnibus-council-mandate` and `clm-data-omnibus-parliament-stage` beside `clm-omnibus-is-a-concession`; `data-record` gains `tl-data-omnibus-2025-11-19-proposal`; `data-prose="prose:synthesis"` kept; «the most significant development in this field since the GDPR» dropped (§7.3) |
+| `part-8.p4`, opening | The EU’s data-protection bodies, the `[EDPB]` and the `[EDPS]`, supported simplification in general but objected to the core of the Data Omnibus. They adopted Joint Opinion 1/2026 on the AI Omnibus and Joint Opinion 2/2026 on the Data Omnibus. In the second they were unambiguous. In their view, the personal-data definition change goes far beyond a targeted modification and would significantly narrow the concept. They also held that the Article 41a implementing-act power should not be entrusted to the Commission, and that Article 88c is unnecessary, because existing EDPB opinion already confirmed that legitimate interest can serve as a basis for AI development. *(the rest unchanged, from «The Council’s response has moved in both directions.»)* | the same eight claims as now; `[EDPB]` and `[EDPS]` are glossary markers; replaces the first two sentences, of 19 and 68 words |
+
+### 7.3 What the draft takes out, and what it keeps (R10)
+
+- **For the author to decide — statements no claim and no record states:**
+  - **Part IV, kept:** «the rulebook's cleanest conceptual break» and «Traditional competition law under Article 102 TFEU is ex post: prove
+    dominance, prove abuse, prove effects, litigate for a decade» (`part-4.p2`). The draft keeps both, word for word, because they carry
+    the Part's argument (R9) and the second is what explains «ex ante» by contrast; dropping them drops them as they are.
+  - **Part VIII, dropped:** «It is the most significant development in this field since the GDPR» (`part-8.p2`), a ranking no claim
+    states — the same kind of statement as Part V's «the world's first», which the author dropped (§8, «W1.4: the draft of Part V
+    applied»). Restoring it restores it as it was.
+  - **Part VIII, kept:** the third bullet (`part-8.li3`), the author's synthesis with no claim, said again in the CRITIQUE box.
+- **Corrected towards the claim:** `part-4.li2` said «the Apple/Meta April 2025 decisions»; its claim is about the Apple decision, and
+  the draft says so. The approved test question Q3 still says «decisions» (§6).
+- **Kept, each caveat of the passages rewritten:** the six months after listing and «no requirement to demonstrate anticompetitive effect
+  in the individual case» (`part-4.li1`, `part-4.p2`); Apple's appeal, now said in the first layer (`enf-apple-ec-2025`, pending), where it
+  was said only in `part-4.p5`; the gatekeeper test is a *presumption* (`part-4.p3`); the General Court's judgment left Article 6(7)'s
+  substance *untested* (`part-4.li3`); the review's choice is set against the demand it refused (`part-4.p9`, `part-4.li4` unchanged);
+  the Omnibus as a *concession* stays the Part's reading, said of the Omnibus and not of the Commission (`part-8.li1`, `part-8.p2`);
+  «still a proposal», «Neither change is law» and the Council's mandate as a negotiating mandate, not adoption (`part-8.li2`, `part-8.p2`);
+  Parliament's stage carries its date, «as at 28 October 2026», in `part-8.p2`, where the bullet had none; the regulators' three positions
+  stay theirs («In their view», «They also held»).
+- **Taken out of the first layer, kept in the body:** that compliance «cannot be averaged across business terms» (`part-4.li2`; in
+  `part-4.p6`); the date of the Council's mandate and «after successive Presidency texts had failed to win one» (`part-8.li2`; in
+  `part-8.p4`); «in Coreper» (in `part-8.p4`).
+- **Made less specific:** `part-8.p2` says «an explicit legal basis» for AI model training where `clm-omnibus-four-gdpr-reforms` says «an
+  explicit legitimate-interest basis»; `part-8.p3`, unchanged, keeps the precise words. If the author prefers the precise term in the first
+  layer, it is «an explicit legitimate-interest basis there».
+- **No scale was given to any number** (R6): no claim of either Part compares EUR 500 million, 45 million users or the six months with
+  anything.
+- **Found, not changed:** the chip «7 gatekeepers designated» (`part-4.span2`) has no date, its claim is dated 14 October 2026, and the
+  record of the AWS and Azure designation (`tl-dma-2026-11-01-designation`) is still `scheduled` on 12 Dec 2026; `part-8.p3`'s «It
+  remains before the Council» stands beside a Council that has agreed its mandate and a Parliament that has not voted. Both are Track M's
+  or the author's, not a rewrite's.
+
+### 7.4 The rules, checked against the draft
+
+| Rule | Part IV | Part VIII |
+|---|---|---|
+| R1 · a case first | yes: the Apple fine; the first sentence names no article, no acronym and no category of the law (its one abbreviation is the currency, «EUR») | yes: cookie consent and AI training; the first sentence names no article and no category, and no abbreviation but «EU» and «AI» (as Part V's, which names «AI») |
+| R2 · bullets under 30 words, article last | yes: 29 · 27 · 29 · 19; the one article, «(Art. 6(7))», is last | yes: 29 · 28 · 21 |
+| R3 · a term explained, or a marker placed | **in part**: a marker on «gatekeeper»; «ex ante» rendered as «in advance» from `clm-dma-ex-ante`'s own definition; «DMA» spelled out; **not explained** (no glossary entry, no defining claim): General Court, designation, Article 102 TFEU, ex post | **in part**: markers on EDPB and EDPS (layer 2); the GDPR rendered as «the EU's data-protection law» where it opens the paragraph; **not explained**: Digital Omnibus beyond «package of changes», AI Omnibus, Data Omnibus, GDPR in the bullets, negotiating mandate |
+| R4 · layer 1 none over 30; layers 1–2 average ≤ 20, none over 40 | **in part**: layer 1 none over 30; the Part averages 24.7; `part-4.p4` (83, 50, 42) and `part-4.p8` (54, 82) not drafted | **in part**: layer 1 none over 30 (`part-8.p2`'s first sentence is 30); the Part averages 25.5; `part-8.p3` (66) and `part-8.p4` (46, 42) not drafted |
+| R5 · lists of more than four as lists | **no**: `part-4.p3`'s ten core platform service categories stay in their parenthesis — a `<ul>` would cost a key per item, each `pending_translation` in three locales (R5 as amended) | yes: no parenthesis of the draft holds more than four commas; `part-8.p4`'s three positions became three sentences |
+| R6 · no invented scale | yes | yes |
+| R7 · rules in words, articles in brackets | yes, in layer 1 and the openings drafted: «Article 3» and «Article 53» are no longer subjects; `part-4.p4` and `part-4.p6` still open sentences with articles (not drafted) | yes |
+| R8 · method after substance | not applicable | not applicable |
+| R9 · the voice | the author's to judge: «cleanest conceptual break», «litigate for a decade», «The DMA discards all of that.» kept | the author's to judge: the concession, «before it has finished arriving» and the third bullet kept |
+| R10 · nothing a claim asserts changes | yes, by §7.3, with the two unregistered statements kept and one dropped, each for the author | yes, by §7.3 |
+
+### 7.5 The measure of §5, on the draft
+
+On a copy of the repository with the draft applied, outside it (the session's scratch directory; not kept):
+
+| | Sentences | Words per sentence | Over 30 words | Over 40 words | Words · minutes |
+|---|---:|---:|---:|---:|---:|
+| Part IV, before | 44 | 25.4 | 13 (30%) | 6 | 1558 · 7 |
+| Part IV, the draft | 49 | 24.7 | 12 (24%) | 5 | 1655 · 7 |
+| Part IV's first layer, before | 9 | 19.3 | 1 | 0 | 174 words |
+| Part IV's first layer, the draft | 12 | 19.9 | 0 | 0 | 239 words |
+| Part VIII, before | 24 | 28.3 | 11 (46%) | 5 | 887 · 4 |
+| Part VIII, the draft | 29 | 25.5 | 9 (31%) | 3 | 951 · 4 |
+| Part VIII's first layer, before | 7 | 21.7 | 2 | 1 | 152 words |
+| Part VIII's first layer, the draft | 9 | 22.0 | 0 | 0 | 198 words |
+
+**Both Parts are longer**: Part IV by 97 words, Part VIII by 64, because each first paragraph now opens with a case before the structure,
+and Part IV's first layer now states the appeal and the six months. Part IV's first layer averages about what it did (19.3 → 19.9), with
+its one sentence over 30 gone. `tools/evidence-audit.mjs --as-of 2026-12-12` on that copy: 0 errors, 11
+warnings, its report byte-identical to the baseline's. **Nothing here says the draft is clearer** (§8, «Block W: the comprehension test's
+readers»).
+
+## 8 · What these notes do not establish
 
 That any sentence of §1 or §3 is true: the claims say what was checked and when, and nothing was re-read here. That the first layers are
 hard to understand: §5 measures length, and the comprehension test is the measure, not yet taken. That §1.1 and §3.1 are exactly what a
