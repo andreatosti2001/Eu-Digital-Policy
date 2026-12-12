@@ -336,6 +336,12 @@ Il piano non dichiara una dipendenza esplicita di E dalle altre parti.
 
 *Proposta della sessione W0, non adottata. Il testo dell'autore in A–E resta com'era.*
 
+*Nota del 12 dicembre 2026, dopo W1* (§8, le righe «W1.5» del 12 dicembre): **W è una traccia propria dall'11 dicembre** e
+`docs/WRITING-STYLE.md` **vincola ogni riscrittura successiva**, con R3, R5 e R10 modificate dopo il pilota sulla Parte V
+(`docs/W1-PART-V-NOTES-2026-12-11.md`); le riscritture le redige una sessione e le corregge e approva l'autore; **W continua con W2**
+sulle Parti IV e VIII (`docs/prompts/w-2-parts-iv-viii.md`). Il test di comprensione resta senza lettori (§6, domanda 12). Il testo qui
+sotto è quello dell'8 dicembre.
+
 **Perché.** I blocchi A–E cambiano come il sito si presenta; nessuno cambia quanto il testo si capisce. Misurato l'8 dicembre 2026
 (`docs/WRITING-STYLE.md` §2): 21,6 parole per frase in media, il 19% delle frasi oltre le 30 parole, 26 oltre le 40; le Parti IV, V e VIII
 sono le più dense (fino al 46% oltre le 30). Il prototipo Ibrido scelto in C mostra il riquadro «In short» della Parte V con lo stesso
@@ -539,6 +545,8 @@ dall'assenza di regressioni e dalla possibilità del lettore di capire che cosa 
    **Risposta dell'11 dicembre 2026** (§8, «Block W: who drafts the rewrites»): **per W1 la sessione redige e l'autore
    corregge**, in un documento fuori dai file pubblicati; il contratto non cambia. La via per le riscritture successive si decide alla
    chiusura di W1.
+   **Risposta del 12 dicembre 2026** (§8, «W1.5: who drafts the rewrites after W1»): **la via di W1 vale per tutto il blocco W**; il
+   contratto non cambia.
 12. *(Aggiunta dell'8 dicembre 2026, blocco W.)* **Chi sono i lettori del test di comprensione, e chi li trova?** Il test chiede da tre a
    cinque persone per gruppo, che non siano giuristi e non abbiano letto il brief; una sessione non può trovarle.
    **Risposta dell'11 dicembre 2026** (§8, «Block W: the comprehension test's readers»): **non ancora decisa.** W1 procede senza

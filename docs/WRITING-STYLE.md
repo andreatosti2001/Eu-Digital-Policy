@@ -1,8 +1,11 @@
 # WRITING STYLE — how the brief is written for its primary reader
 
-**Lifecycle:** active · **Authority:** canonical · **Home of:** the style sheet for the brief's prose and the comprehension test, proposed in W0 and awaiting the author's approval · **Catalogue:** `docs/README.md`
+**Lifecycle:** active · **Authority:** normative · **Home of:** the style sheet for the brief's prose and the comprehension test, binding since W1 · **Catalogue:** `docs/README.md`
 
-**Status: a proposal.** Written on 8 Dec 2026 by the content-readability session W0 (`docs/ROADMAP-v2.md` §8, «The scope of the
+**Status: binding** (12 Dec 2026, §8, «W1.5: `docs/WRITING-STYLE.md` binding»): every later rewrite of the brief's prose is held to
+it, with R3, R5 and R10 amended by «W1.5: the verdict on R1–R10» after the pilot on Part V (`docs/W1-PART-V-NOTES-2026-12-11.md`).
+Rewrites are drafted by a session and edited and approved by the author (§8, «W1.5: who drafts the rewrites after W1»). The comprehension
+test of §4 is still the measure, and still has no readers. *The status before, kept:* **Status: a proposal.** Written on 8 Dec 2026 by the content-readability session W0 (`docs/ROADMAP-v2.md` §8, «The scope of the
 content-readability session W0»), on `claude/content-readability-w0`. **Nothing here binds a session until a row of §8 adopts it.**
 It is the style sheet that block W of `docs/POST-V2.md` (the addition of 8 Dec 2026) proposes to apply; that block says when and in
 what order. No prose of the brief was rewritten to write it: editing the argument is the author's work (`docs/AI-SAFE-BOUNDARIES.md` §2).
@@ -68,13 +71,20 @@ alone; nothing in them needs the body to be understood.
 
 **R3 · Explain a term the first time layer 1 uses it,** in the sentence, in a dozen words or fewer: «transposition — each Member State
 writing the directive into its own law». The glossary stays, for layers 2 and 3. *Check:* every acronym and term of art in layer 1 is
-explained where it first appears or is not used there.
+explained where it first appears or is not used there. *Amended 12 Dec 2026* (§8, «W1.5: the verdict on R1–R10»): **the explanation
+comes from the glossary's definition** (`data/glossary.json`), shortened without changing it, **or a glossary marker is placed** on the term
+(`<button class="gloss" data-term="…">`); the marker is part of the text the author approves. A term with neither a glossary entry nor a
+claim that defines it stays unexplained, and is reported to the author: the pilot found seven (FLOP, systemic risk, AI Omnibus,
+conformity assessment, notified bodies, CE marking, post-market monitoring).
 
 **R4 · Sentence length.** Layer 1: no sentence over 30 words. Layers 1 and 2 together: an average of 20 words or fewer per Part, and no
 sentence over 40 words. Layer 3 is not held to a number. *Check:* the measure of §2, re-run on the rewritten Part.
 
 **R5 · One idea per paragraph; a list is a list.** A parenthesis enumerating more than four items (Annex III's areas, Article 5's
-prohibitions) becomes a list or moves to layer 3. *Check:* no parenthesis in layers 1–2 holds more than four commas.
+prohibitions) becomes a list or moves to layer 3. *Check:* no parenthesis in layers 1–2 holds more than four commas. *Amended 12 Dec 2026* (§8, «W1.5: the verdict on R1–R10»): **a list
+may stay in one sentence where a `<ul>` would cost a translation key per item** (each `pending_translation` in three locales); the
+rewrite then says so, and the list's sentence is not counted against R4. Part V's prohibitions (`part-5.p3`) and Annex III's areas
+(`part-5.p4`) stayed in their sentences on this ground.
 
 **R6 · A number comes with its scale, from a source.** «10^25 FLOP» means nothing to the primary reader. Give its scale **only from a
 comparison a source the Part already cites makes** — a model the Commission names as above or below it, for instance — and otherwise
@@ -97,7 +107,10 @@ loses the brief's judgement has failed even if every sentence is short. *Check:*
 positions are given»; the distinctions the site exists for (entry into force ≠ application; announced ≠ collected; unknown ≠ zero; no
 matching rule ≠ no obligation); a «NOT LAW» label; the non-affiliation and no-legal-advice text (§0.8). A rewrite that would change one of
 these is not a rewrite but an analytical change, and goes to the author as one. *Check:* in a proposal, `changes_what_a_claim_asserts` is
-`false` and `caveats_preserved` lists every caveat of the passage (`agent/schemas/contracts/editorial-proposal.mjs`).
+`false` and `caveats_preserved` lists every caveat of the passage (`agent/schemas/contracts/editorial-proposal.mjs`). *Amended 12 Dec
+2026* (§8, «W1.5: the verdict on R1–R10»): **a first-layer statement that no claim and no record states goes to the author**, named in
+the draft, and is never kept or dropped silently; the pilot found one («as the world's first comprehensive horizontal AI law», Part V,
+dropped on the author's word). In a draft, as in a proposal, every caveat of the passage is listed and found again (W1's notes, §6.2).
 
 ## 4 · The comprehension test
 
@@ -133,3 +146,8 @@ That the rules are right for this brief: the pilot (block W, W1) and its compreh
 may change any of them. That a shorter sentence is clearer. That five readers represent the primary reader. That any rewrite is
 approved: each is the author's. That the thresholds in R2 and R4 (30, 20, 40 words) are anything but round numbers chosen against the
 baseline of §2.
+
+*Added 12 Dec 2026, after W1* (§8, «W1.5: the verdict on R1–R10»): the pilot established what the rules cost on one Part and how the
+measure of §2 moved (Part V: 24.6 → 21.4 words a sentence, 34% → 22% over 30, **91 words longer**); it did not establish that the new
+text is clearer, because no reader read it. A rewrite that follows R1 and R10 can lengthen a Part: shorter sentences are not a shorter
+text.

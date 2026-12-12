@@ -223,6 +223,25 @@ On a copy of `index.html` with the draft applied, outside the repository (the se
 the tiers its first sentence opens with. `tools/evidence-audit.mjs --as-of 2026-12-11` on that copy: 0 errors, no passage unclassified.
 **Nothing here says the draft is clearer** (§8, «Block W: the comprehension test's readers»).
 
+## 7 · After W1.4: applied, measured, and the author's verdict (W1.5)
+
+**Applied on 12 Dec 2026** as drafted (§8, «W1.4: the draft of Part V applied»): §6.1 word for word in `index.html`, «the world's first»
+dropped; the dek in `data/brief.json`; `part-5.p1`, `li1`, `li2`, `li4`, `p2`, `p3`, `p7` and `p9` withdrawn from `i18n/{it,fr,es}.json` and
+declared `superseded`, so the three editions show the English for those strings, marked; the editions regenerated. The test A8 of
+`tools/selftest.mjs` gives those Italian keys a placeholder in its scratch copy, as it did for F-18 (§8, «W1.4: the test A8 …»).
+
+**Measured on the page as applied**, by the method of §3: Part V 58 sentences, 21.4 words per sentence, 13 over 30 (22%), 2 over 40; 1688
+words, 7 minutes — the figures of §6.4. The whole brief: 391 sentences, 20.9, 69 over 30 (18%), 26 over 40 (380, 21.3, 72 and 26 before).
+
+**The author's verdict** (§8, the four rows «W1.5» of 12 Dec 2026): R1–R10 kept, with **R3** (explain from the glossary or place its
+marker), **R5** (a list may stay in its sentence where a `<ul>` costs a key per item) and **R10** (an unregistered first-layer statement
+goes to the author) amended; `docs/WRITING-STYLE.md` **binding**; later rewrites drafted by a session and edited by the author; **block W
+continues with W2**, on Parts IV and VIII (`docs/prompts/w-2-parts-iv-viii.md`).
+
+**What W1 does not establish.** That the new first layer is easier to understand: no reader has read either version, and §4's questions
+wait for readers. That the rules suit the other Parts: one Part was tried. That Part V is shorter: it is longer by 91 words, with shorter
+sentences. That any statement of Part V is true: nothing was re-read from a legal text, and the claims say what was checked and when.
+
 ## 5 · What these notes do not establish
 
 That any sentence of §1 is true: the claims say what was checked and when, and nothing was re-read here. That the first layer is hard
