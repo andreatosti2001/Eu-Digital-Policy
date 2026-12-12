@@ -369,7 +369,50 @@ each draft changes is §6's to show.
 
 ## 5 · The three questions of the comprehension test (W4.2)
 
-*Written by the session for W4.2 and put to the author; not yet approved.*
+Written by the session from the first layers of §1.1, §2.1 and §3.1 and approved by the author on 12 Dec 2026 (§8, «W4.2: the three
+questions of the comprehension test for Parts VII, IX and X»), in the words shown to the author. Asked of both groups, the
+same words, with no time limit and no help (`docs/WRITING-STYLE.md` §4, step 2). Each answer rests on one claim the Part registers; the
+scoring rule says what counts as right, so that the person who runs the test does not decide it after reading the answers.
+
+**Part VII (the cyber layer)**
+
+| | Question | The answer | Rests on | Right if the reader |
+|---|---|---|---|---|
+| Q1 · whom it affects | Under NIS2, who inside an organisation is made responsible for its cybersecurity measures, and can they be held liable? | Its management bodies: they must approve and oversee the risk-management measures, and can be held liable for the entity's infringements. | `clm-nis2-management-liability` (law) | says the management (board, leadership, management body), and yes, they can be held liable |
+| Q2 · a date that matters | How many of the 27 Member States met NIS2's deadline for writing it into national law? | Four. | `clm-nis2-only-four-on-time` (derived) | says four, or «very few» |
+| Q3 · a consequence | According to this Part, what does the NIS2 experience show about Directives compared with Regulations? | That the EU's Directives perform worse than its Regulations: they are delivered late and unevenly. | `clm-directives-underperform` (interpretation) | says Directives underperform, are slower or are delivered worse than Regulations |
+
+Part VII's first layer explains the two legal forms by records, not by a claim (`part-7.li1`), so no question asks for them. Q2's answer is
+the site's arithmetic (27 less the 23 sent letters of formal notice), and «met the deadline» is the site's reading (§1.4); the question
+asks the number the first layer states. Q3 rests on a claim `part-7.p2` carries and `part-7.li2` states without carrying it.
+
+**Part IX (synthesis)**
+
+| | Question | The answer | Rests on | Right if the reader |
+|---|---|---|---|---|
+| Q1 · what it says | What, according to this Part, is the «master variable» of the EU's digital rulebook? | The capacity-ambition gap: broad obligations and thin resources to enforce them. | `clm-capacity-ambition-gap` (critique) | says that enforcement capacity or resources fall short of what the rules demand; the phrase itself is not required |
+| Q2 · how to read it | What should a reader ask about any headline fine? | Is it final, is it collected, and did the conduct change? | `clm-announced-vs-collected` (interpretation) | names at least two of the three |
+| Q3 · a consequence | When the EU's digital rules are vague, who ends up setting what they mean in practice? | The Commission (guidelines, delegated acts), codes of practice and harmonised standards, rather than the legislature. | `clm-vagueness-is-delegation` (interpretation) | names the Commission, or codes or standards, or says «not the legislature» |
+
+Part IX names no group a rule affects, so its Q1 asks what it says, as Part I's Q2 did. Q3's answer is the claim's list; the current
+bullet (`part-9.li3`) gives a different one, with «enforcement decisions» and without delegated acts and harmonised standards (§2.4): a
+reader of the current text who names the Commission is right, and so is one who names codes of practice.
+
+**Part X (innovation)**
+
+| | Question | The answer | Rests on | Right if the reader |
+|---|---|---|---|---|
+| Q1 · the diagnosis | According to the Draghi report, what largely explains the EU–US productivity gap? | The tech sector. | `clm-draghi-diagnosis` (attributed) | says technology or the tech sector |
+| Q2 · where Europe stands | In which areas does Europe still hold a credible position? | Autonomous robotics (about 22% of worldwide activity) and AI services (about 17%). | `clm-draghi-statistics` (fact) | names robotics; AI services alone also counts; numbers are not required |
+| Q3 · its status | Is the Cloud and AI Development Act, which this Part discusses, already law? | No: it is a proposal. | `clm-cloud-ai-act-dual-basis` (law: «The proposed Cloud and AI Development Act»); the record `cloud-ai-development-act`, `status:proposal`, «NOT LAW» | says no, or that it is a proposal or not yet adopted |
+
+**Two of Part X's answers rest on what the current first layer does not carry.** Q2: the current `part-10.li2` says «vertically-integrated
+AI» where the claim says AI services (§3.4), so robotics alone counts as right. Q3: the current first layer never says the act is a
+proposal (`part-10.li3`, §3.4); a reader of the current text can only guess. That is the point of asking it: the distinction between a
+proposal and law is one the site exists for (`docs/WRITING-STYLE.md` R10).
+
+**The test is not run** (§8, «Block W: the comprehension test's readers»: not decided). The «before» groups read §1.1, §2.1 and §3.1 of
+these notes, without the body of the Part.
 
 ## 6 · The draft (W4.3), shown to the author
 
