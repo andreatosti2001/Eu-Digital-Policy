@@ -1,6 +1,6 @@
 # W5, the writing of Part XI — the reading notes of 13 Dec 2026
 
-**Lifecycle:** active · **Authority:** canonical · **Home of:** Part XI's first layer and section openings as they stood before W5, word for word; the claims each first-layer sentence rests on; the measure of `docs/WRITING-STYLE.md` §2 re-run; the three questions of the comprehension test for Part XI; the session's draft, and the measure after · **Catalogue:** `docs/README.md`
+**Lifecycle:** closed · **Authority:** canonical · **Home of:** Part XI's first layer and section openings as they stood before W5, word for word; the claims each first-layer sentence rests on; the measure of `docs/WRITING-STYLE.md` §2 re-run; the three questions of the comprehension test for Part XI; the session's draft, and the measure after · **Closed by:** «Final checkpoint of W5, the writing of Part XI» · **Catalogue:** `docs/README.md`
 
 **Session:** W5 (`docs/prompts/w-5-parts-vi-xi-annex-b.md`), on `claude/admiring-wright-ae90cm`, from `main` `1c68f0b`; its decisions are the
 §8 rows of 13 Dec 2026 in `docs/ROADMAP-v2.md` from «The scope of W5, the writing of Part XI» on. **Part XI only**: Part VI waits for the
