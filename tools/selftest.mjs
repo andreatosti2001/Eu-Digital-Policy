@@ -1757,13 +1757,16 @@ test('A8 · an edition is offered to search engines exactly when its review is c
        W3 (§8, 12 Dec 2026, «W3.4: the tests A7 and A8 and the sixteen withdrawn Italian keys of Parts I, II and III»): sixteen strings
        of Parts I, II and III are withdrawn the same way and join the list.
        W4 (§8, 12 Dec 2026, «W4.4: the test A8 and the twelve withdrawn Italian keys of Parts VII, IX and X»): twelve strings of Parts
-       VII, IX and X are withdrawn the same way and join the list. */
+       VII, IX and X are withdrawn the same way and join the list.
+       W5 (§8, 13 Dec 2026, «W5.4: the test A8 and the eight withdrawn Italian keys of Part XI»): eight strings of Part XI are
+       withdrawn the same way and join the list. */
     edit(dir, 'i18n/it.json', (x) => { const o = JSON.parse(x); for (const k of ['part-5.p1', 'part-5.li1', 'part-5.li2', 'part-5.li4', 'part-5.p2', 'part-5.p3', 'part-5.p7', 'part-5.p9',
       'part-4.p1', 'part-4.li1', 'part-4.li2', 'part-4.li3', 'part-4.p2', 'part-4.p3', 'part-4.p9', 'part-8.p1', 'part-8.li1', 'part-8.li2', 'part-8.p2', 'part-8.p4',
       'part-1.li1', 'part-1.li3', 'part-1.p2', 'part-2.li1', 'part-2.li2', 'part-2.li3', 'part-2.p2', 'part-2.p5', 'part-2.p6',
       'part-3.p1', 'part-3.li1', 'part-3.li2', 'part-3.li3', 'part-3.li4', 'part-3.p2', 'part-3.p4',
       'part-7.p1', 'part-7.li1', 'part-7.li3', 'part-7.p2', 'part-9.li1', 'part-9.li3', 'part-9.p2',
-      'part-10.li1', 'part-10.li2', 'part-10.li3', 'part-10.p2', 'part-10.p4']) o[k] = 'placeholder'; return JSON.stringify(o); });
+      'part-10.li1', 'part-10.li2', 'part-10.li3', 'part-10.p2', 'part-10.p4',
+      'part-11.p1', 'part-11.span3', 'part-11.li1', 'part-11.li2', 'part-11.li3', 'part-11.li4', 'part-11.p2', 'part-11.p5']) o[k] = 'placeholder'; return JSON.stringify(o); });
     const st = E.reviewState('it', { root: dir, englishTitle: home.title, englishDescription: home.description });
     const ledger = { locale: 'it', entries: Object.fromEntries(st.keys.map((k) => [k.key, { fingerprint: k.fp, reviewed_by: 'A Reviewer', reviewed_on: '2026-10-22' }])) };
     writeFileSync(E.ledgerPath('it', dir), JSON.stringify(ledger));
