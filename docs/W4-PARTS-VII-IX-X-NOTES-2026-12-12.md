@@ -1,6 +1,6 @@
 # W4, the writing of Parts VII, IX and X — the reading notes of 12 Dec 2026
 
-**Lifecycle:** active · **Authority:** canonical · **Home of:** Parts VII, IX and X's first layer and section openings as they stood before W4, word for word; the claims each first-layer sentence rests on; the measure of `docs/WRITING-STYLE.md` §2 re-run; the three questions of the comprehension test for each Part; the session's draft, and the measure after · **Catalogue:** `docs/README.md`
+**Lifecycle:** closed · **Authority:** canonical · **Home of:** Parts VII, IX and X's first layer and section openings as they stood before W4, word for word; the claims each first-layer sentence rests on; the measure of `docs/WRITING-STYLE.md` §2 re-run; the three questions of the comprehension test for each Part; the session's draft, and the measure after · **Closed by:** «Final checkpoint of W4, the writing of Parts VII, IX and X» · **Catalogue:** `docs/README.md`
 
 **Session:** W4 (`docs/prompts/w-4-parts-vii-ix-x.md`), on `claude/relaxed-goldberg-k1qvgq`, from `main` `0483b9b`; its decisions are the
 §8 rows of 12 Dec 2026 in `docs/ROADMAP-v2.md` from «The scope of W4, the writing of Parts VII, IX and X» on. **Nothing here was read from
