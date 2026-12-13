@@ -548,3 +548,70 @@ classified: 148 registered, 21 classified, 0 unclassified); `validate` 0 errors 
 `i18n/{it,fr,es}.json` and declared `superseded` — `part-7.p1`, `li1`, `li3`, `p2`; `part-9.li1`, `li3`, `p2`; `part-10.li1`, `li2`,
 `li3`, `p2`, `p4` — ten without the optional two and eleven without the offered one; Part VII's dek in `data/brief.json`; Part VII's reading
 time in every copy.
+
+## 7 · After W4.4: applied and measured (W4.5)
+
+**Applied on 12 Dec 2026** as drafted, the optional and offered edits included (§8, «W4.4: the drafts of Parts VII, IX and X applied»):
+§6.1, §6.2 and §6.3 word for word in `index.html`, with the glossary markers on NIS2, CER, DORA, CRA, delegated acts, harmonised standards and
+gatekeeper; Part VII's dek in `data/brief.json`; `part-7.p1`, `li1`, `li3`, `p2`, `part-9.li1`, `li3`, `p2` and `part-10.li1`, `li2`, `li3`,
+`p2`, `p4` withdrawn from `i18n/{it,fr,es}.json` and declared `superseded` (48 keys in it and fr, 56 in es), so the three editions show the
+English for those strings, marked; `clm-nis2-transposition-failure`, `clm-nis2-only-four-on-time` and the `nis2` record attached to
+`part-7.p2`, `clm-overlap-one-control-set` to `part-9.p2`, `clm-draghi-statistics` to `part-10.p2`; the reading times derived again — Part
+VII from 2 to 3 minutes, in the eyebrow `part-7.span1` of every edition too; the editions regenerated. The test A8 of `tools/selftest.mjs`
+gives the withdrawn Italian keys a placeholder in its scratch copy (§8, «W4.4: the test A8 and the twelve withdrawn Italian keys of Parts
+VII, IX and X»); A7 needed nothing.
+
+**Measured on the page as applied**, by the method of §4 — the figures of §6.6:
+
+| | Sentences | Words per sentence | Over 30 words | Over 40 words | Words · minutes |
+|---|---:|---:|---:|---:|---:|
+| Part VII, before → after | 11 → 14 | 20.9 → 20.9 | 1 (9%) → 1 (7%) | 1 → 1 | 566 → 628 · 2 → 3 |
+| Part IX, before → after | 21 → 23 | 18.4 → 18.7 | 2 (10%) → 2 (9%) | 1 → 1 | 522 → 564 · 2 |
+| Part X, before → after | 27 → 29 | 16.6 → 17.1 | 1 (4%) → 1 (3%) | 1 → 1 | 685 → 735 · 3 |
+| The whole brief, before → after | 411 → 418 | 20.7 → 20.7 | 66 (16%) → 66 (16%) | 22 → 22 | |
+
+**Every Part, after W4** (the same method; the boxes, tables and captions are not counted).
+
+| Part | Sentences | Words per sentence | Over 30 | Over 40 | Rewritten |
+|---|---:|---:|---:|---:|---|
+| I · the architecture | 49 | 18.4 | 5 (10%) | 2 | W3 |
+| II · GDPR | 47 | 19.6 | 7 (15%) | 1 | W3 |
+| III · DSA | 40 | 19.6 | 5 (13%) | 1 | W3 |
+| IV · DMA | 49 | 24.6 | 12 (24%) | 5 | W2 |
+| V · AI Act | 58 | 21.3 | 13 (22%) | 2 | W1 |
+| VI · Data Act | 15 | 18.8 | 1 (7%) | 1 | no |
+| VII · the cyber layer | 14 | 20.9 | 1 (7%) | 1 | W4 |
+| VIII · Digital Omnibus | 29 | 25.5 | 9 (31%) | 3 | W2 |
+| IX · synthesis | 23 | 18.7 | 2 (9%) | 1 | W4 |
+| X · innovation | 29 | 17.1 | 1 (3%) | 1 | W4 |
+| XI · assessment | 23 | 21.1 | 4 (17%) | 1 | no |
+| Annex B · method | 42 | 21.1 | 6 (14%) | 3 | no |
+
+**What W4 did that W1–W3 did not.** It found the least to shorten — no first layer had a sentence over 30, and only one bullet broke R2's
+length — and the most first-layer statements that said other than what they rest on: four, against two in W3 and one in W2. One of them
+was a status: the thread spoke of the Cloud and AI Development Act without the word that says it is not law, which the claim and the record
+both say. Three Parts are longer (62, 42 and 50 words) and one reading time moved; Part VII's average is unchanged at 20.9, because its new
+sentences are as long as its old ones. The work was R1 in every first paragraph, the case taken from a claim or a record that was already in
+the Part but not in its first layer.
+
+**The sessions after W4** (the estimate «redone from the results of W1–W4», the prompt's W4.5; decided in §8, «W4.5: the sessions after
+W4, and W5's prompt»): three units remain — Part VI (18.8), Part XI (21.1) and Annex B (21.1). **One more session**: W5
+(`docs/prompts/w-5-parts-vi-xi-annex-b.md`), with Part VI only once Track M's `data-act` session (12 Jan 2027) has its closure in §8, and
+Annex B only if the author decides that a session rewrites it — it is the author's own text but for `annex-b.p1`. Five W sessions in all,
+as W2.5 and W3.5 estimated. The cost to read alongside it: 48 Italian and French strings and 56 Spanish now show the English, and none can
+be reviewed until it is translated.
+
+**What W4 does not establish.** That the new first layers are easier to understand: no reader has read either version, and §5's questions
+wait for readers. That the cases chosen are the right ones: each is the one case the Part's claims and records offered, and the author chose
+from drafts that offered no other. That any statement of Parts VII, IX or X is true: nothing was re-read from a legal text, and the claims
+say what was checked and when — the referral of 8 July 2026 and the Commission's grounds (`clm-nis2-transposition-failure`, the `nis2`
+record, re-read on 21 Oct 2026) and the proposal's status (`cloud-ai-development-act`, `status_as_of` 27 Aug 2026) are live, and are Track
+M's to re-verify, not this session's. That the four corrections are complete: they are what a comparison of each first-layer sentence with
+its claims found, not a re-verification.
+
+## 8 · What these notes do not establish
+
+That any sentence of §1, §2 or §3 is true: the claims say what was checked and when, and nothing was re-read here. That the first layers
+were hard to understand: §4 measures length, and the comprehension test is the measure, not yet taken. That §1.1, §2.1 and §3.1 are exactly
+what a reader sees in every edition: they are the English; the Italian, French and Spanish editions translate the same keys. That the
+glossary's definitions placed as markers are right: they are the glossary's, read and not checked here.

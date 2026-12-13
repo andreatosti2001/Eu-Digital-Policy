@@ -355,6 +355,13 @@ W3**: circa due sessioni ancora (W4–W5), cinque in tutto; **W4** sulle Parti V
 Parte VI dopo la sessione Traccia M per `data-act`, sulla Parte XI e sull'Allegato B, testo dell'autore. Il test di comprensione resta senza
 lettori.
 
+*Nota del 12 dicembre 2026, dopo W4* (§8, «W4.4: the drafts of Parts VII, IX and X applied», «W4.5: the sessions after W4, and W5's
+prompt»): W4 ha riscritto il primo livello delle Parti VII, IX e X e una frase del corpo della Parte X (`docs/W4-PARTS-VII-IX-X-NOTES-2026-12-12.md`),
+con dodici chiavi `superseded` in it, fr ed es; le tre Parti sono più lunghe (62, 42 e 50 parole) e la Parte VII passa da 2 a 3 minuti;
+quattro punti del primo livello sono stati riportati al loro claim o record, tra cui lo stato di proposta del Cloud and AI Development Act.
+**La stima dopo W4**: una sessione ancora, **W5** (`docs/prompts/w-5-parts-vi-xi-annex-b.md`), sulla Parte VI dopo la sessione Traccia M per
+`data-act`, sulla Parte XI e, se l'autore lo decide, sull'Allegato B; cinque in tutto. Il test di comprensione resta senza lettori.
+
 **Perché.** I blocchi A–E cambiano come il sito si presenta; nessuno cambia quanto il testo si capisce. Misurato l'8 dicembre 2026
 (`docs/WRITING-STYLE.md` §2): 21,6 parole per frase in media, il 19% delle frasi oltre le 30 parole, 26 oltre le 40; le Parti IV, V e VIII
 sono le più dense (fino al 46% oltre le 30). Il prototipo Ibrido scelto in C mostra il riquadro «In short» della Parte V con lo stesso
