@@ -174,7 +174,8 @@ Columns, fixed for a tool (D3, `tools/docs-check.mjs`): **document**; **domain**
 | `docs/prompts/w-2-parts-iv-viii.md` | frontend | prompt | closed | canonical | the session's instructions | scope «The scope of W2, the writing of Parts IV and VIII» → closed by «Final checkpoint of W2, the writing of Parts IV and VIII» |
 | `docs/prompts/w-3-parts-i-iii.md` | frontend | prompt | closed | canonical | the session's instructions | scope «The scope of W3, the writing of Parts I, II and III» → closed by «Final checkpoint of W3, the writing of Parts I, II and III» |
 | `docs/prompts/w-4-parts-vii-ix-x.md` | frontend | prompt | closed | canonical | the session's instructions | scope «The scope of W4, the writing of Parts VII, IX and X» → closed by «Final checkpoint of W4, the writing of Parts VII, IX and X» |
-| `docs/prompts/w-5-parts-vi-xi-annex-b.md` | frontend | prompt | active | canonical | the session's instructions | no scope row: not yet run; written under «W4.5: the sessions after W4, and W5's prompt» (12 Dec 2026) |
+| `docs/prompts/w-5-parts-vi-xi-annex-b.md` | frontend | prompt | active | canonical | the session's instructions | scope «The scope of W5, the writing of Part XI»; Part XI closed by «Final checkpoint of W5, the writing of Part XI»; active for Part VI alone («W6, Part VI: kept, with a narrow scope») |
+| `docs/prompts/w-translations-after-w5.md` | frontend | prompt | active | canonical | the session's instructions | no scope row: not yet run; written under «W5.5: what comes after block W, and the translation session's prompt» (13 Dec 2026) |
 | `docs/PROTOTYPES.md` | frontend | run | closed | canonical | Post-v2 C: the three prototypes measured | Final checkpoint of PV2-05 approved: C.2–C.6, the decision and the prompt of S27 |
 | `docs/README.md` | docs | catalogue | active | canonical | the classification of every document, and the reading lists by domain |  |
 | `docs/REGULATORY-IMPACT-MAPPING.md` | agents | spec | active | reference | points to the code of Agent 3's impact map |  |
@@ -199,6 +200,7 @@ Columns, fixed for a tool (D3, `tools/docs-check.mjs`): **document**; **domain**
 | `docs/W2-PARTS-IV-VIII-NOTES-2026-12-12.md` | frontend | run | closed | canonical | W2's reading notes: Parts IV and VIII's first layer before W2, word for word, their claims, the measure, the test's three questions per Part, the draft and the measure after | Final checkpoint of W2, the writing of Parts IV and VIII |
 | `docs/W3-PARTS-I-III-NOTES-2026-12-12.md` | frontend | run | closed | canonical | W3's reading notes: Parts I, II and III's first layer before W3, word for word, their claims, the measure, the test's three questions per Part, the draft and the measure after | Final checkpoint of W3, the writing of Parts I, II and III |
 | `docs/W4-PARTS-VII-IX-X-NOTES-2026-12-12.md` | frontend | run | closed | canonical | W4's reading notes: Parts VII, IX and X's first layer before W4, word for word, their claims, the measure, the test's three questions per Part, the draft and the measure after | Final checkpoint of W4, the writing of Parts VII, IX and X |
+| `docs/W5-PARTS-VI-XI-NOTES-2026-12-13.md` | frontend | run | closed | canonical | W5's reading notes: Part XI's first layer before W5, word for word, its claims, the measure, the test's three questions, the draft and the measure after | Final checkpoint of W5, the writing of Part XI |
 | `docs/V2-CLOSURE.md` | decisions | audit | closed | canonical | the v2 measured against the brief, 28 Oct 2026 | The checkpoint of v2 Session 11 = the closing gate of v2 |
 | `docs/V2-DATA-DESIGN.md` | evidence | design | active | canonical | the v2 data design (map, triggers, labels, registers) | §1, §2 and §4 built, §3 (status labels) open for the status-labels session; measured, with a dated note, by «After D2: the lifecycle of `docs/V2-DATA-DESIGN.md`, measured» |
 | `docs/v2-design/session-10-before-after.md` | evidence | run | closed | canonical | v2 Session 10, 10.2: every note before and after, 28 Oct 2026 | The checkpoint of v2 Session 10 = items 10.1 and 10.2 |
@@ -241,11 +243,11 @@ names documents, not what is true in them: where a reference document disagrees 
 
 Recounted from the table, not written to be believed; D3's check derives them again and fails if they differ.
 
-- **documents:** 185
-- **domain:** agents 45 · control-room 4 · decisions 22 · docs 20 · evidence 45 · frontend 25 · i18n 3 · publishing 5 · rules 16
-- **kind:** account 1 · archive 3 · audit 15 · catalogue 2 · design 7 · entry 2 · generated 3 · handover 1 · plan 9 · policy 13 · prompt 72 · reading 14 · run 9 · spec 34
-- **lifecycle:** active 75 · closed 106 · historical 3 · uncertain 1
-- **authority:** canonical 135 · normative 17 · reference 33
+- **documents:** 187
+- **domain:** agents 45 · control-room 4 · decisions 22 · docs 20 · evidence 45 · frontend 27 · i18n 3 · publishing 5 · rules 16
+- **kind:** account 1 · archive 3 · audit 15 · catalogue 2 · design 7 · entry 2 · generated 3 · handover 1 · plan 9 · policy 13 · prompt 73 · reading 14 · run 10 · spec 34
+- **lifecycle:** active 76 · closed 107 · historical 3 · uncertain 1
+- **authority:** canonical 137 · normative 17 · reference 33
 
 ## 5 · What this catalogue does not establish
 
