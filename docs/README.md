@@ -175,6 +175,7 @@ Columns, fixed for a tool (D3, `tools/docs-check.mjs`): **document**; **domain**
 | `docs/prompts/w-3-parts-i-iii.md` | frontend | prompt | closed | canonical | the session's instructions | scope «The scope of W3, the writing of Parts I, II and III» → closed by «Final checkpoint of W3, the writing of Parts I, II and III» |
 | `docs/prompts/w-4-parts-vii-ix-x.md` | frontend | prompt | closed | canonical | the session's instructions | scope «The scope of W4, the writing of Parts VII, IX and X» → closed by «Final checkpoint of W4, the writing of Parts VII, IX and X» |
 | `docs/prompts/w-5-parts-vi-xi-annex-b.md` | frontend | prompt | active | canonical | the session's instructions | The scope of W5, the writing of Part XI |
+| `docs/prompts/w-translations-after-w5.md` | frontend | prompt | active | canonical | the session's instructions | no scope row: not yet run; written under «W5.5: what comes after block W, and the translation session's prompt» (13 Dec 2026) |
 | `docs/PROTOTYPES.md` | frontend | run | closed | canonical | Post-v2 C: the three prototypes measured | Final checkpoint of PV2-05 approved: C.2–C.6, the decision and the prompt of S27 |
 | `docs/README.md` | docs | catalogue | active | canonical | the classification of every document, and the reading lists by domain |  |
 | `docs/REGULATORY-IMPACT-MAPPING.md` | agents | spec | active | reference | points to the code of Agent 3's impact map |  |
@@ -242,11 +243,11 @@ names documents, not what is true in them: where a reference document disagrees 
 
 Recounted from the table, not written to be believed; D3's check derives them again and fails if they differ.
 
-- **documents:** 186
-- **domain:** agents 45 · control-room 4 · decisions 22 · docs 20 · evidence 45 · frontend 26 · i18n 3 · publishing 5 · rules 16
-- **kind:** account 1 · archive 3 · audit 15 · catalogue 2 · design 7 · entry 2 · generated 3 · handover 1 · plan 9 · policy 13 · prompt 72 · reading 14 · run 10 · spec 34
-- **lifecycle:** active 76 · closed 106 · historical 3 · uncertain 1
-- **authority:** canonical 136 · normative 17 · reference 33
+- **documents:** 187
+- **domain:** agents 45 · control-room 4 · decisions 22 · docs 20 · evidence 45 · frontend 27 · i18n 3 · publishing 5 · rules 16
+- **kind:** account 1 · archive 3 · audit 15 · catalogue 2 · design 7 · entry 2 · generated 3 · handover 1 · plan 9 · policy 13 · prompt 73 · reading 14 · run 10 · spec 34
+- **lifecycle:** active 77 · closed 106 · historical 3 · uncertain 1
+- **authority:** canonical 137 · normative 17 · reference 33
 
 ## 5 · What this catalogue does not establish
 

@@ -362,6 +362,15 @@ quattro punti del primo livello sono stati riportati al loro claim o record, tra
 **La stima dopo W4**: una sessione ancora, **W5** (`docs/prompts/w-5-parts-vi-xi-annex-b.md`), sulla Parte VI dopo la sessione Traccia M per
 `data-act`, sulla Parte XI e, se l'autore lo decide, sull'Allegato B; cinque in tutto. Il test di comprensione resta senza lettori.
 
+*Nota del 13 dicembre 2026, dopo W5* (§8, «The scope of W5, the writing of Part XI», «W5.4: the draft of Part XI applied», «W5.5: what
+comes after block W, and the translation session's prompt»): W5 ha riscritto il primo livello della Parte XI, il suo secondo chip e
+l'apertura di una sezione (`docs/W5-PARTS-VI-XI-NOTES-2026-12-13.md`), con otto chiavi `superseded` in it, fr ed es; la Parte è più lunga (83
+parole) e passa da 4 a 5 minuti; cinque affermazioni del primo livello sono state riportate al loro claim o al corpo, tra cui uno «0» per un
+negativo datato e parziale. La Parte VI resta per una sessione W dopo la sessione Traccia M per `data-act`; l'Allegato B resta com'è, per
+decisione dell'autore. **Il blocco W, W1–W5**: dieci Parti riscritte, 56 chiavi `superseded` in it e fr, 64 in es. **Dopo W**, per decisione
+dell'autore: le traduzioni di tutte le stringhe ritirate (`docs/prompts/w-translations-after-w5.md`), con la Traccia M che ha la precedenza.
+Il test di comprensione resta senza lettori.
+
 **Perché.** I blocchi A–E cambiano come il sito si presenta; nessuno cambia quanto il testo si capisce. Misurato l'8 dicembre 2026
 (`docs/WRITING-STYLE.md` §2): 21,6 parole per frase in media, il 19% delle frasi oltre le 30 parole, 26 oltre le 40; le Parti IV, V e VIII
 sono le più dense (fino al 46% oltre le 30). Il prototipo Ibrido scelto in C mostra il riquadro «In short» della Parte V con lo stesso

@@ -294,7 +294,62 @@ test's readers»).
 too; `part-11.p5` is the Part's longest key (128 words), withdrawn for one punctuation change; the dek in `data/brief.json`; Part XI's
 reading time in every copy.
 
-## 5 · What these notes do not establish
+## 5 · After W5.4: applied and measured (W5.5)
+
+**Applied on 13 Dec 2026** as drafted, the optional dek, the offered chip and the sentence for the author included (§8, «W5.4: the draft
+of Part XI applied»): §4.1 word for word in `index.html`, with the glossary marker on EDPS; the dek in `data/brief.json`; `part-11.p1`,
+`span3`, `li1`, `li2`, `li3`, `li4`, `p2` and `p5` withdrawn from `i18n/{it,fr,es}.json` and declared `superseded` (56 keys in it and fr,
+64 in es), so the three editions show the English for those strings, marked; `clm-art-4-2-teu-carve-out` attached to `part-11.li2`,
+`clm-hungary-biometric-breach` to `part-11.li3`, the Charter, case-law and Article 5 claims to `part-11.li4`, the two Hungary claims to
+`part-11.p2`; the reading time derived again — Part XI from 4 to 5 minutes, in the eyebrow `part-11.span1` of every edition too; the
+editions regenerated. The test A8 of `tools/selftest.mjs` gives the withdrawn Italian keys a placeholder in its scratch copy (§8, «W5.4:
+the test A8 and the eight withdrawn Italian keys of Part XI»).
+
+**Measured on the page as applied**, by the method of §2 — the figures of §4.4:
+
+| | Sentences | Words per sentence | Over 30 words | Over 40 words | Words · minutes |
+|---|---:|---:|---:|---:|---:|
+| Part XI, before → after | 23 → 28 | 21.1 → 20.2 | 4 (17%) → 3 (11%) | 1 → 0 | 1029 → 1112 · 4 → 5 |
+| The whole brief, before → after | 418 → 423 | 20.7 → 20.7 | 66 (16%) → 65 (15%) | 22 → 21 | |
+
+**Every Part, after W5** (the same method; the boxes, tables and captions are not counted).
+
+| Part | Sentences | Words per sentence | Over 30 | Over 40 | Rewritten |
+|---|---:|---:|---:|---:|---|
+| I · the architecture | 49 | 18.4 | 5 (10%) | 2 | W3 |
+| II · GDPR | 47 | 19.6 | 7 (15%) | 1 | W3 |
+| III · DSA | 40 | 19.6 | 5 (13%) | 1 | W3 |
+| IV · DMA | 49 | 24.6 | 12 (24%) | 5 | W2 |
+| V · AI Act | 58 | 21.3 | 13 (22%) | 2 | W1 |
+| VI · Data Act | 15 | 18.8 | 1 (7%) | 1 | no — waits for Track M's `data-act` session |
+| VII · the cyber layer | 14 | 20.9 | 1 (7%) | 1 | W4 |
+| VIII · Digital Omnibus | 29 | 25.5 | 9 (31%) | 3 | W2 |
+| IX · synthesis | 23 | 18.7 | 2 (9%) | 1 | W4 |
+| X · innovation | 29 | 17.1 | 1 (3%) | 1 | W4 |
+| XI · assessment | 28 | 20.2 | 3 (11%) | 0 | W5 |
+| Annex B · method | 42 | 21.1 | 6 (14%) | 3 | no — left as it is, the author's decision (§8, «The scope of W5») |
+
+**What W5 found.** As in W4, little to shorten and more to correct: five first-layer statements said other than, or more than, what they
+rest on — one of them a «0» in a chip for a dated, partial not-found that the record behind it is typed not to count, and one a description
+(«documented») of legislation the site never retrieved. The case taken for R1 came from claims already in the Part's CRITIQUE box. The Part
+is 83 words longer and one reading time moved; for the first time in block W, a Part ends with no sentence over 40.
+
+**The balance of block W (W1–W5).** All twelve of the brief's prose units (Parts I–XI, Annex B) were measured; ten Parts' first layers were rewritten (I–V,
+VII–XI), as the author approved them, in five sessions. **Fifty-six keys are `superseded` in it and fr, sixty-four in es** (the eight more
+are `annex-b.p2`–`p9`, from the author's rewrite of 24 Oct 2026): 8 (W1), 12 (W2), 16 (W3), 12 (W4), 8 (W5). Every one shows the English in
+that edition, marked, until it is translated, and the Italian edition cannot be reviewed complete until then. The whole brief went from
+375 sentences, 21.6 words a sentence, 72 over 30 and 26 over 40 (`docs/WRITING-STYLE.md` §2, 8 Dec 2026) to 423, 20.7, 65 and 21. **What
+remains:** Part VI, once Track M's `data-act` session has its closure in §8; Annex B, by the author's decision, stays as it is; the
+comprehension test, whose readers are not decided (§8, «Block W: the comprehension test's readers»); the translations of the withdrawn
+strings, and their Italian reviews, the author's to record.
+
+**What W5 does not establish.** That the new first layer is easier to understand: no reader has read either version. That the case is the
+right one: it is the one the Part's claims offered. That any statement of Part XI is true: nothing was re-read from a legal text, and the
+Hungary claims are time-sensitive — `clm-hungary-no-infringement` says «re-verify before every publication», and its last check is of 21 Oct
+2026, against packages to 1 Oct 2026. That the five corrections are complete: they are what a comparison of each first-layer sentence with
+its claims found, not a re-verification.
+
+## 6 · What these notes do not establish
 
 That any sentence of §1 is true: the claims say what was checked and when, and nothing was re-read here. That the first layer was hard
 to understand: §2 measures length, and the comprehension test is the measure, not yet taken. That §1.1 is exactly what a reader sees in
