@@ -43,7 +43,8 @@ import { MOCK_DOCUMENTS, MOCK_ENDPOINTS } from './fixtures.mjs';
 import { ENDPOINTS, authorityForUrl, authorityRank, endpointsByPriority, estimateTier } from './authorities.mjs';
 import { documentShape, extractLinks, navigationReason, rankListingLinks, extractPublicationDate, extractPublisher, extractTitle, instrumentTerms, matchInstruments, textOf } from './extract.mjs';
 import { findDuplicates, normaliseTitle, normaliseUrl } from './dedupe.mjs';
-import { verdictOf, verdictsOfDigest, VERDICTS, NOT_CHECKED } from './verdict.mjs';
+import { verdictOf, verdictsOfDigest, draftRecordOf, VERDICTS, NOT_CHECKED, DRAFT_ALWAYS_OPEN } from './verdict.mjs';
+import { violations as sourceViolations } from '../../tools/source-contract.mjs';
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -558,4 +559,59 @@ test('V8 · the command reads a digest and prints verdicts; offline, no write; t
     const src = readFileSync(join(REPO, 'agent', 'scout', f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
     assert.doesNotMatch(src, forbidden, `${f} must neither reach the network nor write`);
   }
+});
+
+/* --------------------------------- piece 3: the draft record (docs/ROADMAP-v2.md §8, «Source reliability, automatic: piece 3, what the
+   draft record in the digest contains») */
+
+const INSTITUTIONS = JSON.parse(readFileSync(join(REPO, 'data', 'institutions.json'), 'utf8')).institutions;
+const EXISTING_IDS = new Set(JSON.parse(readFileSync(join(REPO, 'data', 'sources.json'), 'utf8')).sources.map((r) => r.id));
+const draftOf = (over = {}, ctx = {}) => draftRecordOf(verdictCand({ title: 'EDPB adopts its work programme for 2027', url: 'https://www.edpb.europa.eu/news/edpb-adopts-work-programme_en', about: ['gdpr'], ...over }), { institutions: INSTITUTIONS, existingIds: EXISTING_IDS, ...ctx });
+
+test('D1 · a draft holds only what the machine can establish: title, url, the ceiling as tier, the publisher the register gives — and names the rest as open', () => {
+  const d = draftOf();
+  assert.deepEqual(d.composed, {
+    tier: 'tier:2', publisher: 'edpb', publisher_name: 'European Data Protection Board',
+    title: 'EDPB adopts its work programme for 2027', url: 'https://www.edpb.europa.eu/news/edpb-adopts-work-programme_en',
+  });
+  assert.deepEqual(d.open.map((o) => o.field).sort(), ['accessed', 'language', 'note', 'published', 'type', 'url_status']);
+  assert.ok(d.open.every((o) => typeof o.why === 'string' && o.why.length > 15));
+  assert.deepEqual([...DRAFT_ALWAYS_OPEN].sort(), ['accessed', 'language', 'note', 'published', 'url_status'], 'the five a person writes after reading, always');
+  for (const f of DRAFT_ALWAYS_OPEN) assert.ok(!(f in d.composed), `${f} is never composed`);
+  assert.match(d.suggested.id, /^src-[a-z0-9-]+$/);
+});
+
+test('D2 · the type comes from a CELEX class; a portal with several publisher ids leaves the publisher open', () => {
+  const law = draftOf({ url: 'https://publications.europa.eu/resource/celex/32016R0679', title: 'Regulation (EU) 2016/679', authority_class: 'authority:eur-lex' });
+  assert.equal(law.composed.type, 'source-type:regulation');
+  assert.equal(law.composed.tier, 'tier:1');
+  assert.ok(!law.open.some((o) => o.field === 'type'));
+  assert.ok(law.open.some((o) => o.field === 'publisher' && /publisher ids/.test(o.why)), 'publications.europa.eu carries several publisher ids in the corpus');
+  assert.ok(!('publisher' in law.composed) && !('publisher_name' in law.composed));
+  const noTitle = draftOf({ title: '  ' });
+  assert.ok(!('title' in noTitle.composed));
+  assert.ok(noTitle.open.some((o) => o.field === 'title'));
+});
+
+test('D3 · composed fields plus the open ones a person writes make a record the contract accepts; without them the contract names exactly the open fields', () => {
+  const d = draftOf({ url: 'https://publications.europa.eu/resource/celex/32016R0679', title: 'Regulation (EU) 2016/679' });
+  const person = { publisher: 'eu', publisher_name: 'Publications Office of the European Union', url_status: 'url:live', published: '2016-04-27', accessed: '2026-12-15', language: 'en', note: 'Regulation text, read by a person on the accessed date; supports the Regulation\'s own provisions.' };
+  const whole = { id: d.suggested.id, ...d.composed, ...person };
+  assert.deepEqual(sourceViolations(whole), []);
+  const missing = sourceViolations({ id: d.suggested.id, ...d.composed }).map((v) => /^missing required field `(\w+)`/.exec(v)?.[1]).filter(Boolean).sort();
+  assert.deepEqual(missing, d.open.map((o) => o.field).sort(), 'the contract misses exactly the fields the draft names as open — no more, no fewer');
+});
+
+test('D4 · no draft for a candidate that is held, failed or already in the bibliography; the suggested id never collides', () => {
+  assert.equal(draftOf({ url: 'https://example.invalid/x' }), null, 'held');
+  assert.equal(draftOf({ retrieval: null }), null, 'failed');
+  assert.equal(draftOf({ matches_bibliography: { matched_on: 'url', confidence: 1, origin: 'src-x' } }), null, 'already a source');
+  const a = draftOf();
+  const b = draftOf({}, { existingIds: new Set([a.suggested.id]) });
+  assert.notEqual(a.suggested.id, b.suggested.id);
+  assert.match(b.suggested.id, /^src-[a-z0-9-]+$/);
+  assert.equal(draftOf().suggested.id, a.suggested.id, 'the same candidate, the same suggestion');
+  assert.match(draftOf({ title: 'Ünïcode — «quotes» & symbols!!' }).suggested.id, /^src-[a-z0-9-]+$/);
+  assert.match(draftOf({ title: null }).suggested.id, /^src-[a-z0-9-]+$/);
+  assert.ok(draftOf().suggested.note.length > 20 && /never renamed|not renamed/.test(draftOf().suggested.note), 'the id says it is a suggestion and cannot be renamed later');
 });

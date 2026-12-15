@@ -122,3 +122,83 @@ export function verdictsOfDigest(digest) {
   });
   return { digest_id: digest?.digest_id ?? null, mode: digest?.mode ?? null, counts, rows };
 }
+
+/* ---------------------------------------------------------- the draft record
+   (piece 3; docs/ROADMAP-v2.md §8, «Source reliability, automatic: piece 3, what
+   the draft record in the digest contains»)
+
+   For a candidate the verdict calls verified and that is not already in the
+   bibliography, the part of its data/sources.json record the machine can
+   establish without inventing anything, and the NAME of every field that stays
+   a person's, with the reason. It is a draft in the digest — never a write to
+   data/, never a record: a person reads the document, completes it and commits.
+
+     composed  title and url as the Scout read them; tier at the register's
+               ceiling; type when the CELEX in the address gives one; publisher
+               and publisher_name when the register gives exactly one publisher.
+     suggested an id — only a suggestion: an id is never renamed once merged.
+     open      accessed (when a person last looked), url_status (tied to it),
+               published (a date read off a page's markup can be wrong),
+               language and note (in the words of whoever read it) — always — and
+               title, type, publisher and publisher_name when not established.
+   ============================================================ */
+
+/** The fields a person writes after reading the document, whatever the machine knows. */
+export const DRAFT_ALWAYS_OPEN = Object.freeze(['accessed', 'url_status', 'published', 'language', 'note']);
+
+const WHY_OPEN = Object.freeze({
+  accessed: 'by the contract, when a person last looked at the document: the machine\'s retrieval is not that',
+  url_status: 'a stored assertion tied to the accessed date, which is a person\'s',
+  published: 'read from the document by a person: a date taken from a page\'s markup can be the wrong one, and a precision must not be invented',
+  language: 'which language edition the person read',
+  note: 'what the record can and cannot support, in the words of whoever read the document',
+});
+
+const slug = (text, max) => String(text ?? '')
+  .normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
+  .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
+  .slice(0, max).replace(/-+$/g, '');
+
+/**
+ * The draft of a candidate's source record, or null when there is none to draft.
+ * @param {object} candidate  a digest's candidate (url, title, tier_estimate, about, retrieval, matches_bibliography)
+ * @param {{institutions?:object[], existingIds?:Set<string>}} ctx
+ */
+export function draftRecordOf(candidate, { institutions = [], existingIds = new Set() } = {}) {
+  const v = verdictOf(candidate);
+  if (v.verdict !== 'verified' || candidate.matches_bibliography) return null;
+
+  const composed = { tier: v.ceiling };
+  const open = [];
+  if (v.type.id) composed.type = v.type.id;
+  else open.push({ field: 'type', why: `${typeOfUrl(candidate.url).why}; the ceiling is ${v.ceiling}` });
+
+  const ids = v.publisher.publishers;
+  const inst = ids.length === 1 ? institutions.find((i) => i.id === ids[0]) : null;
+  if (inst && typeof inst.full_name === 'string' && inst.full_name !== '') { composed.publisher = inst.id; composed.publisher_name = inst.full_name; }
+  else {
+    const why = ids.length === 1 ? `the register names ${ids[0]}, and data/institutions.json gives no full_name for it` : `the register gives ${v.publisher.host} ${ids.length} publisher ids (${ids.join(', ') || 'none'}): which one published this document is read from it`;
+    open.push({ field: 'publisher', why }, { field: 'publisher_name', why });
+  }
+
+  if (typeof candidate.title === 'string' && candidate.title.trim() !== '') composed.title = candidate.title.trim();
+  else open.push({ field: 'title', why: 'the Scout read no title from the document' });
+  composed.url = candidate.url;
+
+  for (const f of DRAFT_ALWAYS_OPEN) open.push({ field: f, why: WHY_OPEN[f] });
+
+  const label = slug(ids.length === 1 ? ids[0] : v.publisher.host?.split('.')[0], 24) || 'source';
+  let id = `src-${label}-${slug(candidate.title, 44) || slug(String(candidate.candidate_id ?? '').replace(/^cand-/, ''), 12) || 'document'}`;
+  if (existingIds.has(id)) id = `${id}-${slug(String(candidate.candidate_id ?? '').replace(/^cand-/, ''), 8) || 'x'}`;
+  return {
+    composed,
+    suggested: { id, note: 'a suggestion only: an id names the record for good and is never renamed once merged — choose it when you write the record' },
+    open,
+  };
+}
+
+/** The verdict as a digest carries it: no retrieval (the candidate has it) and no `not_checked` (said once, at the head). */
+export function reliabilityOf(candidate) {
+  const { verdict, reasons, ceiling, type, publisher } = verdictOf(candidate);
+  return { verdict, reasons, ceiling, type, publisher };
+}
