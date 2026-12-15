@@ -76,6 +76,12 @@ Three things the Scout itself does not do, none of them changing what the Scout 
 3. **Scheduling, concurrency control, and a pull request** — the subject of the rest of this
    document.
 
+*(15 Dec 2026; `docs/ROADMAP-v2.md` §8, «Source reliability, automatic: the scope» and the rows after it.)* The digest also
+carries, per candidate, an **automatic verdict on its reliability** and, for a verified candidate that is not already a source,
+a **draft of its record** (`agent/scout/verdict.mjs`, built where the digest is built). It is a report-layer annotation like the
+duplicate checks: pure, read-only, no request — it reuses the retrieval date and SHA-256 and the instrument match the Scout
+already recorded — and it is never written back into a `SourceCandidate`. §5 says how to read it, §7 how to start a record from it.
+
 ---
 
 ## 3. Schedule and manual operation
@@ -158,6 +164,21 @@ present, written even when empty:
 | **Failed retrievals** | Every `DataGap` this run produced | One week is unsurprising given §6. Watch for a `blocked_by_egress_policy: false` row — that is a *different* kind of failure and worth investigating. |
 | **Unresolved retrieval problems** | What `DataGap.closes_with` says would close each gap | Never a substitute for the document — `AI-SAFE-BOUNDARIES.md` §0.2. |
 
+*(15 Dec 2026; `docs/ROADMAP-v2.md` §8, «Source reliability, automatic: …».)* Two sections are added and, like the five, always
+present and written when empty — **Reliability verdicts** and **Draft records** — the high-relevance table has a **Verdict**
+column, and the totals table two rows. In the JSON each candidate carries `reliability`:
+
+| Verdict | It means | What to do |
+|---|---|---|
+| **verified** | The host is in `PUBLISHER_REGISTER` (`tools/source-contract.mjs`); the Scout recorded a retrieval (date and SHA-256); the document names a tracked instrument; the Scout's tier estimate, if any, is within the host's ceiling. | Worth reading first. |
+| **held** | One of those is not so, and the section says which: a host not in the register; no tracked instrument named; an estimate above the ceiling. | Not rejected: a person may still read it. A host that should be official is registered first (§7). |
+| **failed** | No usable record of a retrieval. | A candidate nobody read: look at the Failed retrievals. |
+
+**A verdict is the reliability of a publisher and of a retrieval. It is not that the source supports a claim** — nothing automatic
+reads that, and every verdict says so. The *ceiling* is the highest tier the document may carry (for `tier:1`, only when the CELEX
+in its address gives a type the corpus types as law or a judgment); it is not a tier proposed. The same code, offline and read-only,
+runs on any digest: `node agent/scout/verify.mjs --digest agent/scout/digests/<digest_id>.json`.
+
 ---
 
 ## 6. Network reality
@@ -186,7 +207,22 @@ this repository has yet seen what any of these sites currently publish.
 3. **Write the `sources.json` record by hand**, on a branch, in a session scoped for data
    work — Class C under `docs/AUTONOMY-POLICY.md`: prepared, validated, and put to a human,
    never committed by an agent on its own authority.
+
+   *(15 Dec 2026.)* If the digest has a `draft_record` for the candidate, start from it. It holds only what the machine can
+   establish — `title` and `url` as the Scout read them, `tier` at the register's ceiling, `type` when the CELEX in the address
+   gives one, one publisher and its name when the register gives exactly one — and **names, with the reason, the fields that are
+   yours**: `accessed`, `url_status`, `published`, `language`, `note`, and `type`, `publisher` or `title` when not established. Its
+   `id` is a suggestion only: an id is never renamed once merged. **A draft is not a record**: you read the document first, and
+   you write `accessed` as the day you looked and `note` in your own words.
 4. Run the four validators in `tools/` and compare against the §12 baseline.
+
+   *(15 Dec 2026.)* `tools/validate.mjs` also fails a record that declares `tier:1` or `tier:2` on a host **not in
+   `PUBLISHER_REGISTER`**, a tier **above its host's ceiling**, or a type that **differs from the CELEX class in its address**;
+   it warns on a publisher the register does not give the host. It makes no request. `tier:3` and `tier:4` need no registration.
+   **To record a `tier:1` or `tier:2` source from a new publisher, register its host first**: an entry in `PUBLISHER_REGISTER`
+   (`tools/source-contract.mjs`) with the ceiling the taxonomy gives that kind of publisher, in a commit of your own with a row
+   of `docs/ROADMAP-v2.md` §8 that says why; a host entered before any record of it exists is also named in
+   `REGISTER_BY_DECISION`, and a test requires its row. Only a person can: `tools/` is never automatic.
 
 The digest's `authority_class` and `tier_estimate` are the Scout's own *inference*, already
 typed as such in the contract. They are not a citable fact about the document and must not be
@@ -254,7 +290,11 @@ unverified root URLs).
   watch for.
 - **The two-job permission split must stay split.**
 - **`cancel-in-progress` stays `false`.**
-- **The five digest sections stay mandatory**, written when empty.
+- **The digest's sections stay mandatory**, written when empty: the five of §5 and, since 15 Dec 2026, *Reliability
+  verdicts* and *Draft records*.
+- **The verdict stays pure and offline** (`agent/scout/verdict.mjs`, `agent/scout/verify.mjs`: no request, no write — a test
+  scans both), and **a draft is never written to `data/`**: `docs/AI-SAFE-BOUNDARIES.md` §3 is not amended, and nothing
+  automatic admits a source.
 - **`agent/scout/digests/` stays committed.** It is the only memory this layer has between
   runs; git-ignoring it makes every run propose everything again.
 - **Report-layer duplicate annotations are never written back into a `SourceCandidate`.** If a

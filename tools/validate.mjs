@@ -20,7 +20,7 @@
 
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { violations as sourceViolations } from './source-contract.mjs';
+import { violations as sourceViolations, reliabilityViolations } from './source-contract.mjs';
 import { checkDerivation, claimKind, openBacklog } from '../js/evidence-model.js';
 import { attestationAudit, roadmapAudit } from './attestation-audit.mjs';
 import { noticeAudit } from './notice-audit.mjs';
@@ -308,6 +308,11 @@ function checkRefs(ids) {
        is derived from what the 77 records actually carry and states,
        per field, why it exists, who writes it and who reads it. */
     for (const v of sourceViolations(x)) err(`SOURCE "${x.id}" ${v}`);
+    /* Who may carry which tier, offline (docs/ROADMAP-v2.md §8, «Source reliability, automatic: piece 4, the check on every
+       source record»): the register of tools/source-contract.mjs and the CELEX class in the address. No request is made. */
+    const reliability = reliabilityViolations(x);
+    for (const v of reliability.errors) err(`SOURCE "${x.id}" ${v}`);
+    for (const v of reliability.warnings) warn(`SOURCE "${x.id}" ${v}`);
   }
   for (const x of arr(db.claims?.claims)) {
     const w = `claims/${x.id}`;

@@ -86,6 +86,18 @@ direct** source. Consequences an agent must not attempt to route around:
   had to be moved to tier:2 in T-30).
 - A source's `publisher` must resolve to an institution ID (or `eu`), so
   "who says this" is itself structured data.
+- **Who may carry which tier is a register, in code** (15 Dec 2026; `docs/ROADMAP-v2.md` §8, «Source reliability,
+  automatic: piece 1, the publisher register»). `PUBLISHER_REGISTER` in `tools/source-contract.mjs` gives each exact host the
+  highest tier a document published there may carry; `tierCeiling()` applies it, with the rule above that tier:1 is only for
+  `TIER1_TYPES`. A host not in the register gets **no** tier, never a plausible one. It is a ceiling — a record may sit below it —
+  and says nothing about whether a source supports a claim. Only a person can add a host (`tools/` is never automatic).
+  `eucrim.eu` (ceiling `tier:3`) and `judiciary.house.gov` (`tier:4`) are in it by the author's row (§8, «… the two hosts left to
+  the author»); the one Commission decision the committee released stays `tier:2` as a named exception (`REGISTER_EXCEPTIONS`), pinned
+  to its record, its address and its tier.
+  `tools/validate.mjs` applies it to every record, offline (§8, «… piece 4, the check on every source record»): an error for
+  `tier:1` or `tier:2` on a host not in the register, for a tier above the host's ceiling, and for a type that differs from the one
+  the CELEX class in the address gives (`TYPE_BY_CELEX_CLASS`, a map read out of the corpus); a warning for an unexpected publisher.
+  `tier:3` and `tier:4` need no registration.
 
 ## 4. What a source does for a claim
 

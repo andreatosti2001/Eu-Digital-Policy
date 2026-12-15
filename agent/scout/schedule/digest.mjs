@@ -46,9 +46,10 @@
    ============================================================ */
 
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { redact } from '../../observability/redact.mjs';
 import { normaliseTitle, normaliseUrl } from '../dedupe.mjs';
+import { reliabilityOf, draftRecordOf, NOT_CHECKED } from '../verdict.mjs';
 
 export const DIGEST_SCHEMA_VERSION = 1;
 
@@ -161,9 +162,12 @@ export function digestId(when = new Date()) {
  */
 export function buildDigest({
   result, mode, started_at, finished_at, environment = {},
-  sourcesPath, digestsDir, priorDigestDirs = [],
+  sourcesPath, digestsDir, priorDigestDirs = [], institutionsPath = join(dirname(sourcesPath), 'institutions.json'),
 }) {
   const sources = JSON.parse(readFileSync(sourcesPath, 'utf8')).sources ?? [];
+  /* read, never written: the publisher a register entry names gets its name from here (piece 3) */
+  const institutions = existsSync(institutionsPath) ? (JSON.parse(readFileSync(institutionsPath, 'utf8')).institutions ?? []) : [];
+  const existingIds = new Set(sources.map((s) => s.id));
   const sourceIndex = buildSourceIndex(sources);
   const priorIndex = buildPriorIndex([digestsDir, ...priorDigestDirs], { excludeTraceId: result.trace_id });
 
@@ -195,7 +199,13 @@ export function buildDigest({
         checksum: c.evidence[0]?.checksum ?? null,
       },
     };
-  });
+  }).map((row) => ({
+    ...row,
+    /* Piece 3 (§8, «Source reliability, automatic: piece 3 …»): the verdict on its reliability, and — for a verified candidate not
+       already a source — the draft of its record with the fields a person writes named as open. Pure, offline: agent/scout/verdict.mjs. */
+    reliability: reliabilityOf(row),
+    draft_record: draftRecordOf(row, { institutions, existingIds }),
+  }));
 
   const gaps = result.gaps.map((g) => ({
     gap_id: g.gap_id,
@@ -211,6 +221,8 @@ export function buildDigest({
   const newBib = candidates.filter((c) => !c.matches_bibliography).length;
   const newPrior = candidates.filter((c) => !c.matches_prior_digest).length;
   const highRelevance = candidates.filter((c) => c.relevance_band === 'high').length;
+  const reliability = { verified: 0, held: 0, failed: 0 };
+  for (const c of candidates) reliability[c.reliability.verdict] += 1;
 
   const id = digestId(new Date(finished_at));
 
@@ -257,7 +269,11 @@ export function buildDigest({
       screened_out: result.screened_out,
       fetched: result.fetched,
       prior_digests_read: priorIndex.digests_read,
+      reliability,
+      drafts: candidates.filter((c) => c.draft_record).length,
     },
+    /* What a verdict never says, once for the whole digest */
+    reliability_not_checked: [...NOT_CHECKED],
     relevance_thresholds: RELEVANCE_BANDS,
     unreadable_prior_digests: priorIndex.unreadable,
 
@@ -304,6 +320,8 @@ function renderMarkdown(d) {
   p(`| High relevance | ${t.high_relevance} |`);
   p(`| Screened out (no tracked instrument matched) | ${t.screened_out} |`);
   p(`| Failed retrievals | ${t.gaps} (${t.failed_by_egress_policy} refused by egress policy) |`);
+  p(`| Reliability verdicts | verified ${t.reliability.verified} · held ${t.reliability.held} · failed ${t.reliability.failed} |`);
+  p(`| Draft records | ${t.drafts} |`);
   p();
 
   /* ---- high-relevance candidates ---- */
@@ -317,10 +335,10 @@ function renderMarkdown(d) {
   if (!high.length) {
     p('_None in this run._');
   } else {
-    p('| Candidate | Publisher | Confidence | Authority | Tier | About |');
-    p('|---|---|---:|---|---|---|');
+    p('| Candidate | Publisher | Confidence | Authority | Tier | About | Verdict |');
+    p('|---|---|---:|---|---|---|---|');
     for (const c of high) {
-      p(`| ${link(c.title, c.url)} | ${cell(c.publisher)} | ${c.confidence} | ${cell(c.authority_class)} | ${cell(c.tier_estimate)} | ${esc(c.about.join(', '))} |`);
+      p(`| ${link(c.title, c.url)} | ${cell(c.publisher)} | ${c.confidence} | ${cell(c.authority_class)} | ${cell(c.tier_estimate)} | ${esc(c.about.join(', '))} | ${c.reliability.verdict}${c.reliability.ceiling ? ` · ≤${c.reliability.ceiling}` : ''} |`);
     }
   }
   p();
@@ -339,6 +357,48 @@ function renderMarkdown(d) {
     p('|---|---|---|---|---:|');
     for (const c of [...brandNew].sort((a, b) => (b.confidence ?? -1) - (a.confidence ?? -1))) {
       p(`| \`${c.relevance_band}\` | ${link(c.title, c.url)} | ${cell(c.publisher)} | ${cell(c.publication_date)} | ${c.confidence} |`);
+    }
+  }
+  p();
+
+  /* ---- reliability verdicts (piece 3) ---- */
+  p('## Reliability verdicts');
+  p();
+  p('An automatic verdict on each candidate\'s publisher and retrieval (`agent/scout/verdict.mjs`): **verified** —');
+  p('the host is in the register of `tools/source-contract.mjs`, the Scout recorded a retrieval, the document names a');
+  p('tracked instrument and the Scout\'s tier estimate is within the ceiling; **held** — one of those is not so, and a');
+  p('person decides; **failed** — no usable record of a retrieval.');
+  p();
+  p('A verdict **does not say that a source supports a claim**: nothing here reads that. The ceiling is the highest tier');
+  p('the document may carry, not a tier proposed.');
+  p();
+  const notVerified = d.candidates.filter((c) => c.reliability.verdict !== 'verified');
+  if (!notVerified.length) {
+    p('_Every candidate was verified._');
+  } else {
+    p('| Candidate | Verdict | Why |');
+    p('|---|---|---|');
+    for (const c of notVerified) p(`| ${link(c.title, c.url)} | ${c.reliability.verdict} | ${esc(trunc(c.reliability.reasons.filter((r) => /not registered|awaits|names no|above|retrieval/.test(r)).join('; '), 200))} |`);
+  }
+  p();
+
+  /* ---- draft records (piece 3) ---- */
+  p('## Draft records');
+  p();
+  p('For a verified candidate that is not already a source: what the machine can establish of its');
+  p('`data/sources.json` record, and what is left to a person. **A draft is not a record.** Read the document,');
+  p('complete the fields marked open in your own words, and commit it (`docs/AGENT-RUNBOOK.md` §7). The full draft,');
+  p('with the reason each field is open, is in the digest\'s JSON (`candidates[].draft_record`).');
+  p();
+  const drafts = d.candidates.filter((c) => c.draft_record);
+  if (!drafts.length) {
+    p('_None in this run._');
+  } else {
+    p('| Candidate | Tier | Type | Publisher | Suggested id | Open |');
+    p('|---|---|---|---|---|---|');
+    for (const c of drafts) {
+      const r = c.draft_record;
+      p(`| ${link(c.title, c.url)} | ${cell(r.composed.tier)} | ${cell(r.composed.type?.replace('source-type:', ''))} | ${cell(r.composed.publisher)} | \`${r.suggested.id}\` | ${esc(r.open.map((o) => o.field).join(', '))} |`);
     }
   }
   p();

@@ -307,3 +307,72 @@ test('every candidate this layer previews still validates against its own contra
   const { result } = await runMock();
   for (const c of result.candidates) assert.deepEqual(validate(c, { allowSimulated: true }), []);
 });
+
+/* ---------------------------------------------------------- piece 3: the verdict and the draft in the digest
+   (docs/ROADMAP-v2.md §8, «Source reliability, automatic: piece 3, what the draft record in the digest contains») */
+
+test('P3a · every candidate of a digest carries its verdict; the totals add up; the Markdown names the verdicts and the drafts, and says what is not checked', async () => {
+  const { result } = await runMock();
+  const dir = tempDigestsDir();
+  try {
+    const { digest, markdown } = buildDigest({ result, mode: 'mock', started_at: '2026-09-07T06:17:00.000Z', finished_at: '2026-09-07T06:17:05.000Z', sourcesPath: REAL_SOURCES, digestsDir: dir });
+    assert.equal(digest.$schema_version, 1, 'fields added, none removed: no reader branches on the version');
+    for (const c of digest.candidates) {
+      assert.ok(['verified', 'held', 'failed'].includes(c.reliability.verdict));
+      assert.ok(Array.isArray(c.reliability.reasons) && c.reliability.reasons.length >= 1);
+      assert.ok(!('not_checked' in c.reliability), 'said once, at the head of the digest');
+      assert.equal(c.draft_record, null, 'the mock fixtures are on .invalid hosts: not registered, so held, so no draft');
+      assert.equal(c.reliability.verdict, 'held');
+    }
+    const r = digest.totals.reliability;
+    assert.equal(r.verified + r.held + r.failed, digest.totals.candidates);
+    assert.equal(digest.totals.drafts, 0);
+    assert.ok(Array.isArray(digest.reliability_not_checked) && digest.reliability_not_checked.some((x) => /supports/.test(x)));
+    assert.match(markdown, /## Reliability verdicts/);
+    assert.match(markdown, /## Draft records/);
+    assert.match(markdown, /Reliability verdicts \| verified 0 · held \d+ · failed 0/);
+    assert.match(markdown, /does not say that a source supports a claim/);
+    assert.match(markdown, /_None in this run\._/);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('P3b · a registered, retrieved candidate is verified and carries a draft; one already in the bibliography does not; nothing in data/ is written', async () => {
+  const { result } = await runMock();
+  const planted = structuredClone(result);
+  const [a, b] = planted.candidates;
+  /* the mock candidates carry the Scout's estimate for the endpoint they came from (tier:1): on an EDPB address, tier:2 is the estimate that fits */
+  a.tier_estimate = 'tier:2'; b.tier_estimate = 'tier:2';
+  a.url = 'https://www.edpb.europa.eu/news/a-new-document_en'; a.title = 'A new EDPB document';
+  b.url = 'https://www.edpb.europa.eu/documents/legislative-opinion/edpb-edps-joint-opinion-12026-on-the-proposal-for-a-regulation-as_en'; b.title = 'Joint opinion already in the bibliography';
+  const dir = tempDigestsDir();
+  const before = readFileSync(REAL_SOURCES, 'utf8');
+  try {
+    const { digest, markdown } = buildDigest({ result: planted, mode: 'mock', started_at: '2026-09-07T06:17:00.000Z', finished_at: '2026-09-07T06:17:05.000Z', sourcesPath: REAL_SOURCES, digestsDir: dir });
+    const [ca, cb] = digest.candidates;
+    assert.equal(ca.reliability.verdict, 'verified', JSON.stringify(ca.reliability.reasons));
+    assert.equal(ca.reliability.ceiling, 'tier:2');
+    assert.equal(ca.draft_record.composed.publisher, 'edpb');
+    assert.equal(ca.draft_record.composed.publisher_name, 'European Data Protection Board');
+    assert.equal(ca.draft_record.composed.tier, 'tier:2');
+    assert.ok(ca.draft_record.open.some((o) => o.field === 'accessed'));
+    assert.match(markdown, /A new EDPB document/);
+    assert.match(markdown, new RegExp(ca.draft_record.suggested.id));
+    assert.match(markdown, /Draft records \| 1 \|/);
+    assert.notEqual(cb.matches_bibliography, null, 'the second is a known source');
+    assert.equal(cb.reliability.verdict, 'verified', 'a known source is still verified: it is only not drafted again');
+    assert.equal(cb.draft_record, null);
+    assert.equal(digest.totals.drafts, digest.candidates.filter((c) => c.draft_record).length);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+  assert.equal(readFileSync(REAL_SOURCES, 'utf8'), before, 'data/sources.json is read, never written');
+
+  /* the same candidate with the Scout's estimate above the ceiling is held in the digest, and has no draft */
+  const above = structuredClone(planted);
+  above.candidates[0].tier_estimate = 'tier:1';
+  const dir2 = tempDigestsDir();
+  try {
+    const { digest } = buildDigest({ result: above, mode: 'mock', started_at: '2026-09-07T06:17:00.000Z', finished_at: '2026-09-07T06:17:05.000Z', sourcesPath: REAL_SOURCES, digestsDir: dir2 });
+    assert.equal(digest.candidates[0].reliability.verdict, 'held');
+    assert.match(digest.candidates[0].reliability.reasons.join(' '), /estimate tier:1 is above/);
+    assert.equal(digest.candidates[0].draft_record, null);
+  } finally { rmSync(dir2, { recursive: true, force: true }); }
+});
