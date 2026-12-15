@@ -60,6 +60,7 @@ import { proseCopies, textBlocks, scriptBodies, codeOf, MIN_WORDS, unescapeJs } 
 import {
   SOURCE_FIELDS, REQUIRED_FIELDS, OPTIONAL_FIELDS, RESOLUTIONS, ABSENT_BY_DESIGN, violations,
 } from './source-contract.mjs';
+import { PUBLISHER_REGISTER, REGISTER_UNDECIDED, registeredHost, tierCeiling, tierRank } from './source-contract.mjs';
 import {
   attestationAudit, FORM_FROM, ATTESTATION_KEYS, OUTCOMES, segments, unitsOf, parseLocator, provisionArticle, celexOf, roadmapTitles,
   readingPacket, roadmapAudit, SECTION8_UNTITLED,
@@ -799,6 +800,67 @@ test('B8 · the three URL-less records each record WHY, and the reasons are the 
   for (const r of noUrl) {
     assert.ok(RESOLUTIONS.includes(r.resolution),
       `${r.id} has no url and no recorded reason — an admitted gap must say which of the three it is`);
+  }
+});
+
+/* Source reliability, automatic — piece 1 (15 Dec 2026; docs/ROADMAP-v2.md §8, «Source reliability, automatic: piece 1, the
+   publisher register»): who may carry which tier, held equal to the corpus. */
+test('SR1 · the publisher register: every record\'s host is registered or named undecided, and none sits above its ceiling', () => {
+  const db = JSON.parse(readFileSync(join(ROOT, 'data', 'sources.json'), 'utf8'));
+  const withUrl = db.sources.filter((r) => r.url != null);
+  const unregistered = [];
+  const above = [];
+  for (const r of withUrl) {
+    const host = registeredHost(r.url);
+    if (host === null) { unregistered.push(`${r.id}: ${new URL(r.url).hostname}`); continue; }
+    const { ceiling } = tierCeiling({ url: r.url, type: r.type });
+    if (tierRank(r.tier) < tierRank(ceiling)) above.push(`${r.id}: ${r.tier} above ${ceiling} (${host}, ${r.type})`);
+  }
+  assert.deepEqual(above, [], 'a record may sit below its publisher\'s ceiling, never above it');
+  const undecided = [...new Set(unregistered.map((u) => u.split(': ')[1]))].sort();
+  assert.deepEqual(undecided, [...REGISTER_UNDECIDED].sort(), 'the only hosts outside the register are the ones named as awaiting the author');
+  assert.deepEqual(REGISTER_UNDECIDED, ['eucrim.eu', 'judiciary.house.gov']);
+  /* no stale entry: every registered host is used by a record, and no host is both registered and undecided */
+  const used = new Set(withUrl.map((r) => registeredHost(r.url)).filter(Boolean));
+  assert.deepEqual(Object.keys(PUBLISHER_REGISTER).filter((h) => !used.has(h)), [], 'a registered host no record uses is a guess');
+  assert.deepEqual(REGISTER_UNDECIDED.filter((h) => h in PUBLISHER_REGISTER), []);
+});
+
+test('SR2 · tierCeiling: a tier:1 ceiling holds only for a law-or-judgment type; an unregistered host gets no tier, never a plausible one', () => {
+  const eurlex = 'https://eur-lex.europa.eu/eli/reg/2016/679/oj';
+  assert.equal(tierCeiling({ url: eurlex, type: 'source-type:regulation' }).ceiling, 'tier:1');
+  assert.equal(tierCeiling({ url: eurlex, type: 'source-type:judgment' }).ceiling, 'tier:1');
+  assert.equal(tierCeiling({ url: eurlex, type: 'source-type:report' }).ceiling, 'tier:2', 'the same host, a report: tier:2 at most');
+  assert.equal(tierCeiling({ url: 'https://ec.europa.eu/commission/presscorner/x', type: 'source-type:press-release' }).ceiling, 'tier:2');
+  assert.equal(tierCeiling({ url: 'https://digital-strategy.ec.europa.eu/en/news/x', type: 'source-type:regulation' }).ceiling, 'tier:2', 'a tier:2 host does not become tier:1 by the type');
+  assert.equal(tierCeiling({ url: 'https://mlex.com/x', type: 'source-type:journalism' }).ceiling, 'tier:4');
+  const unknown = tierCeiling({ url: 'https://example.invalid/x', type: 'source-type:regulation' });
+  assert.equal(unknown.ceiling, null);
+  assert.match(unknown.why, /not registered/);
+  assert.equal(tierCeiling({ url: 'https://judiciary.house.gov/x', type: 'source-type:decision' }).ceiling, null, 'awaiting the author: held');
+  assert.equal(tierCeiling({ url: 'not a url', type: 'source-type:regulation' }).ceiling, null);
+  assert.equal(tierCeiling({ url: eurlex, type: undefined }).ceiling, 'tier:2', 'a type that is not known cannot reach tier:1');
+  /* exact host only: no wildcard, no suffix, no scheme trick */
+  assert.equal(registeredHost('https://eur-lex.europa.eu.evil.invalid/x'), null);
+  assert.equal(registeredHost('https://evil.invalid/eur-lex.europa.eu'), null);
+  assert.equal(registeredHost('https://WWW.EDPB.EUROPA.EU/x'), 'edpb.europa.eu', 'case and a leading www. are not a different publisher');
+  assert.equal(registeredHost('https://sub.edpb.europa.eu/x'), null, 'a subdomain is a different host');
+  assert.ok(tierRank('tier:1') < tierRank('tier:2') && tierRank('tier:3') < tierRank('tier:4'));
+});
+
+test('SR3 · the register is frozen, and its entries say a ceiling and the publisher ids the corpus gives the host', () => {
+  assert.ok(Object.isFrozen(PUBLISHER_REGISTER) && Object.isFrozen(REGISTER_UNDECIDED));
+  const db = JSON.parse(readFileSync(join(ROOT, 'data', 'sources.json'), 'utf8'));
+  const institutions = new Set(JSON.parse(readFileSync(join(ROOT, 'data', 'institutions.json'), 'utf8')).institutions.map((i) => i.id));
+  for (const [host, e] of Object.entries(PUBLISHER_REGISTER)) {
+    assert.match(host, /^[a-z0-9.-]+$/, host);
+    assert.ok(!host.startsWith('www.'), host);
+    assert.match(e.ceiling, /^tier:[1-4]$/, host);
+    assert.ok(Array.isArray(e.publishers), host);
+    /* a record whose publisher is null (not identified) adds no id */
+    const seen = new Set(db.sources.filter((r) => r.url && registeredHost(r.url) === host && r.publisher != null).map((r) => r.publisher));
+    assert.deepEqual([...e.publishers].sort(), [...seen].sort(), `${host}: the publisher ids are what the corpus gives it`);
+    for (const pid of e.publishers) assert.ok(pid === 'eu' || institutions.has(pid), `${host}: ${pid} is an institution id`);
   }
 });
 

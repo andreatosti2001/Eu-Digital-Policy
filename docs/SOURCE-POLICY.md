@@ -86,6 +86,12 @@ direct** source. Consequences an agent must not attempt to route around:
   had to be moved to tier:2 in T-30).
 - A source's `publisher` must resolve to an institution ID (or `eu`), so
   "who says this" is itself structured data.
+- **Who may carry which tier is a register, in code** (15 Dec 2026; `docs/ROADMAP-v2.md` §8, «Source reliability,
+  automatic: piece 1, the publisher register»). `PUBLISHER_REGISTER` in `tools/source-contract.mjs` gives each exact host the
+  highest tier a document published there may carry; `tierCeiling()` applies it, with the rule above that tier:1 is only for
+  `TIER1_TYPES`. A host not in the register gets **no** tier, never a plausible one. It is a ceiling — a record may sit below it —
+  and says nothing about whether a source supports a claim. Only a person can add a host (`tools/` is never automatic).
+  `judiciary.house.gov` and `eucrim.eu` are outside it until the author decides: the corpus carries each at two tiers.
 
 ## 4. What a source does for a claim
 

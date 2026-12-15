@@ -187,6 +187,169 @@ export const TIER1_TYPES = Object.freeze([
   'source-type:legislative-document', 'source-type:decision',
 ]);
 
+/* ---------------------------------------------------------- the publisher register
+   (Track M — source reliability, automatic, piece 1; 15 Dec 2026;
+   docs/ROADMAP-v2.md §8, «Source reliability, automatic: piece 1, the
+   publisher register»)
+
+   WHO MAY CARRY WHICH TIER. An exact host, the HIGHEST tier a document
+   published there may carry, and the publisher ids the corpus gives it.
+   It is read out of data/sources.json as the author decided it, not
+   invented: a test holds the two equal. It states a CEILING, never a
+   tier — a record may always sit below it (docs/SOURCE-POLICY.md §2:
+   uncertainty flows down freely) — and says nothing about whether a
+   document is true or supports a claim (`supports` stays a person's).
+
+   A tier:1 ceiling holds only for a TIER1_TYPES type; for any other
+   type the ceiling is tier:2. That is the rule the corpus already
+   follows on the EU portals (the same host serves a regulation and a
+   press release), kept in the one function below.
+
+   A HOST NOT HERE GETS NO TIER. Not a plausible one, not the nearest:
+   `tierCeiling()` answers null and says why. The exact host only — no
+   wildcard, no suffix, a leading `www.` ignored — so a look-alike or a
+   subdomain is a different, unregistered host.
+
+   WHO MAY CHANGE IT. tools/ is on NEVER_AUTOMATIC_PATHS
+   (agent/policy/governance.mjs): no autonomous run can add a host. Adding
+   one is a person recognising a publisher, in a commit of their own.
+   -------------------------------------------------------------------- */
+
+const entry = (ceiling, publishers) => Object.freeze({ ceiling, publishers: Object.freeze([...publishers]) });
+
+export const PUBLISHER_REGISTER = Object.freeze({
+  /* tier:1 */
+  "data.europa.eu": entry("tier:1", ["eu"]),
+  "ec.europa.eu": entry("tier:1", ["ec"]),
+  "eur-lex.europa.eu": entry("tier:1", ["cjeu","ec","eu"]),
+  "ja.public.lu": entry("tier:1", []),
+  "publications.europa.eu": entry("tier:1", ["cjeu","ec","eu","gc"]),
+  "ww2.courts.ie": entry("tier:1", []),
+  "www2.courts.ie": entry("tier:1", []),
+
+  /* tier:2 */
+  "acn.gov.it": entry("tier:2", []),
+  "aeur.eu": entry("tier:2", ["council"]),
+  "api.oireachtas.ie": entry("tier:2", []),
+  "autoriteitpersoonsgegevens.nl": entry("tier:2", []),
+  "cnil.fr": entry("tier:2", []),
+  "commission.europa.eu": entry("tier:2", ["ec"]),
+  "competition-policy.ec.europa.eu": entry("tier:2", ["ec"]),
+  "curia.europa.eu": entry("tier:2", ["cjeu","gc"]),
+  "data.consilium.europa.eu": entry("tier:2", ["council"]),
+  "dataprotection.ie": entry("tier:2", ["dpa-ie"]),
+  "digital-markets-act.ec.europa.eu": entry("tier:2", ["ec"]),
+  "digital-strategy.ec.europa.eu": entry("tier:2", ["ec"]),
+  "edpb.europa.eu": entry("tier:2", ["edpb"]),
+  "employment-social-affairs.ec.europa.eu": entry("tier:2", ["ec"]),
+  "europarl.europa.eu": entry("tier:2", ["ep"]),
+  "garanteprivacy.it": entry("tier:2", ["dpa-it"]),
+  "gov.ie": entry("tier:2", []),
+  "health.ec.europa.eu": entry("tier:2", ["ec"]),
+  "infocuria.curia.europa.eu": entry("tier:2", ["cjeu"]),
+  "justice.gov": entry("tier:2", []),
+  "justice.public.lu": entry("tier:2", []),
+  "oeil.europarl.europa.eu": entry("tier:2", ["ep"]),
+  "oeil.secure.europarl.europa.eu": entry("tier:2", ["ep"]),
+  "op.europa.eu": entry("tier:2", ["eu"]),
+  "whitehouse.gov": entry("tier:2", []),
+
+  /* tier:3 */
+  "algorithmwatch.org": entry("tier:3", []),
+  "cset.georgetown.edu": entry("tier:3", []),
+  "enterprise.gov.ie": entry("tier:3", []),
+  "europeanlawblog.eu": entry("tier:3", []),
+  "tandfonline.com": entry("tier:3", []),
+  "techreg.org": entry("tier:3", []),
+
+  /* tier:4 */
+  "300polityka.pl": entry("tier:4", []),
+  "agenceurope.eu": entry("tier:4", []),
+  "artificialintelligenceact.eu": entry("tier:4", []),
+  "biznes.interia.pl": entry("tier:4", []),
+  "bruegel.org": entry("tier:4", []),
+  "cispe.cloud": entry("tier:4", []),
+  "cms.law": entry("tier:4", []),
+  "csoonline.com": entry("tier:4", []),
+  "dlapiper.com": entry("tier:4", []),
+  "ecnl.org": entry("tier:4", []),
+  "edri.org": entry("tier:4", []),
+  "en.paperjam.lu": entry("tier:4", []),
+  "enforcementtracker.com": entry("tier:4", []),
+  "eu-data-act.com": entry("tier:4", []),
+  "eu-digital-markets-act.com": entry("tier:4", []),
+  "eu-digital-services-act.com": entry("tier:4", []),
+  "euobserver.com": entry("tier:4", []),
+  "euperspectives.eu": entry("tier:4", []),
+  "euronews.com": entry("tier:4", []),
+  "european-cyber-resilience-act.com": entry("tier:4", []),
+  "hunton.com": entry("tier:4", []),
+  "iapp.org": entry("tier:4", []),
+  "iccl.ie": entry("tier:4", []),
+  "ieu-monitoring.com": entry("tier:4", []),
+  "itif.org": entry("tier:4", []),
+  "laweconcenter.org": entry("tier:4", []),
+  "legiscope.com": entry("tier:4", []),
+  "linari-law.lu": entry("tier:4", []),
+  "matheson.com": entry("tier:4", []),
+  "mlex.com": entry("tier:4", []),
+  "nicfab.eu": entry("tier:4", []),
+  "nis-2-directive.com": entry("tier:4", []),
+  "noyb.eu": entry("tier:4", []),
+  "ppc.land": entry("tier:4", []),
+  "privacynext.eu": entry("tier:4", []),
+  "rte.ie": entry("tier:4", []),
+  "techpolicy.press": entry("tier:4", []),
+  "thenextweb.com": entry("tier:4", []),
+  "thestory.ie": entry("tier:4", []),
+  "twobirds.com": entry("tier:4", []),
+});
+
+/** Hosts the corpus carries at more than one tier for the same kind of document, so no ceiling can be read from it.
+ *  Named, not guessed: their candidates are held until the author decides (docs/ROADMAP-v2.md §8, piece 1). */
+export const REGISTER_UNDECIDED = Object.freeze(['eucrim.eu', 'judiciary.house.gov']);
+
+/** 1 for tier:1 … 4 for tier:4; anything else is weaker than all of them. */
+export function tierRank(tier) {
+  const m = /^tier:([1-4])$/.exec(String(tier));
+  return m ? Number(m[1]) : Number.POSITIVE_INFINITY;
+}
+
+const hostOf = (url) => {
+  try {
+    const u = new URL(String(url));
+    if (u.protocol !== 'https:' && u.protocol !== 'http:') return null;
+    return u.hostname.toLowerCase().replace(/^www\./, '');
+  } catch { return null; }
+};
+
+/** The register key of a URL, or null when its host is not registered (exact host, no wildcard). */
+export function registeredHost(url) {
+  const h = hostOf(url);
+  return h !== null && Object.hasOwn(PUBLISHER_REGISTER, h) ? h : null;
+}
+
+/**
+ * The highest tier a document may carry, from where it is published and what it is.
+ * @param {{url:string, type?:string}} a
+ * @returns {{ceiling:string|null, host:string|null, publishers:string[], why:string}}
+ *   `ceiling` null: no tier is given — the host is not registered, or awaits the author.
+ */
+export function tierCeiling({ url, type }) {
+  const raw = hostOf(url);
+  if (raw === null) return { ceiling: null, host: null, publishers: [], why: 'not a web address: no publisher to read' };
+  if (REGISTER_UNDECIDED.includes(raw)) {
+    return { ceiling: null, host: raw, publishers: [], why: `${raw} awaits the author's decision: the corpus carries it at more than one tier for the same kind of document` };
+  }
+  const host = registeredHost(url);
+  if (host === null) return { ceiling: null, host: null, publishers: [], why: `${raw} is not registered as a publisher: no tier is given, however plausible` };
+  const e = PUBLISHER_REGISTER[host];
+  if (e.ceiling === 'tier:1' && !TIER1_TYPES.includes(type)) {
+    return { ceiling: 'tier:2', host, publishers: [...e.publishers], why: `${host} may carry tier:1 only for ${TIER1_TYPES.map((t) => t.replace('source-type:', '')).join(', ')}; ${type ? `a ${String(type).replace('source-type:', '')}` : 'a document of unknown type'} is tier:2 at most` };
+  }
+  return { ceiling: e.ceiling, host, publishers: [...e.publishers], why: `${host} is registered with ceiling ${e.ceiling}` };
+}
+
 /**
  * Retrieval-bookkeeping fields `agent/policy/governance.mjs` allowlists
  * for limited autonomy on this dataset and which the dataset does not
