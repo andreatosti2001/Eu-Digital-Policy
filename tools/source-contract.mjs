@@ -309,6 +309,69 @@ export const PUBLISHER_REGISTER = Object.freeze({
  *  Named, not guessed: their candidates are held until the author decides (docs/ROADMAP-v2.md §8, piece 1). */
 export const REGISTER_UNDECIDED = Object.freeze(['eucrim.eu', 'judiciary.house.gov']);
 
+/* ---------------------------------------------------------- the type of a document, from its CELEX
+   (piece 2; docs/ROADMAP-v2.md §8, «Source reliability, automatic: piece 2, how
+   the verdict establishes a document's type»)
+
+   The structural class of a CELEX — its sector digit and its descriptor letters,
+   with the year and the number set aside — and the source type the corpus gives
+   every record whose address carries one. THE MAP IS READ OUT OF
+   data/sources.json, NOT FROM MEMORY: 12 classes, each pure (one type, one tier,
+   no exception on 61 records), and a test holds it equal, so a class that stops
+   being pure, or is never used, fails. The corpus's own vocabulary applies:
+   «regulation» is also what it calls a directive or a decision of sector 3.
+
+   A CELEX that gives no class — a corrigendum such as `32024L2853R(01)`, a
+   consolidated text, a class the corpus has never carried — gives NO type, and the
+   caller treats it as «not established»: the ceiling is then tier:2 (tierCeiling).
+   An address with no CELEX (an ELI address, a court's own site) likewise.
+   -------------------------------------------------------------------- */
+
+export const TYPE_BY_CELEX_CLASS = Object.freeze({
+  '3R': 'source-type:regulation',
+  '3L': 'source-type:regulation',
+  '3D': 'source-type:regulation',
+  '5PC': 'source-type:legislative-document',
+  '1E': 'source-type:legislative-document',
+  '1M': 'source-type:legislative-document',
+  '1P': 'source-type:legislative-document',
+  '6CJ': 'source-type:judgment',
+  '6TJ': 'source-type:judgment',
+  '6CN': 'source-type:court-record',
+  '6TN': 'source-type:court-record',
+  '5DC': 'source-type:report',
+});
+
+/** The CELEX in an address — its path `/resource/celex/<CELEX>` or its `uri=CELEX:<CELEX>` parameter — upper-cased, or null. */
+export function celexOfUrl(url) {
+  let u;
+  try { u = new URL(String(url)); } catch { return null; }
+  const path = /^\/resource\/celex\/([0-9A-Z()]+)\/?$/i.exec(u.pathname);
+  if (path) return decodeURIComponent(path[1]).toUpperCase();
+  const uri = u.searchParams.get('uri');
+  const q = uri ? /^CELEX:([0-9A-Z()]+)$/i.exec(uri) : null;
+  return q ? q[1].toUpperCase() : null;
+}
+
+/** The structural class of a plain CELEX (sector digit + descriptor letters), or null for any other form. */
+export function celexClass(celex) {
+  const m = /^(\d)(\d{4})([A-Z]{1,2})(\d{1,4})$/.exec(String(celex));
+  return m ? `${m[1]}${m[3]}` : null;
+}
+
+/**
+ * The document type an address establishes, from the CELEX in it.
+ * @returns {{type:string|null, class:string|null, celex:string|null, why:string}}
+ */
+export function typeOfUrl(url) {
+  const celex = celexOfUrl(url);
+  if (celex === null) return { type: null, class: null, celex: null, why: 'the address carries no CELEX: the type is not established' };
+  const cls = celexClass(celex);
+  if (cls === null) return { type: null, class: null, celex, why: `${celex} gives no class (a corrigendum, a consolidated text or another form): the type is not established` };
+  if (!Object.hasOwn(TYPE_BY_CELEX_CLASS, cls)) return { type: null, class: cls, celex, why: `CELEX class ${cls} is one the corpus has never carried: the type is not established` };
+  return { type: TYPE_BY_CELEX_CLASS[cls], class: cls, celex, why: `CELEX class ${cls}, which the corpus types ${TYPE_BY_CELEX_CLASS[cls].replace('source-type:', '')}` };
+}
+
 /** 1 for tier:1 … 4 for tier:4; anything else is weaker than all of them. */
 export function tierRank(tier) {
   const m = /^tier:([1-4])$/.exec(String(tier));

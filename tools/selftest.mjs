@@ -60,7 +60,7 @@ import { proseCopies, textBlocks, scriptBodies, codeOf, MIN_WORDS, unescapeJs } 
 import {
   SOURCE_FIELDS, REQUIRED_FIELDS, OPTIONAL_FIELDS, RESOLUTIONS, ABSENT_BY_DESIGN, violations,
 } from './source-contract.mjs';
-import { PUBLISHER_REGISTER, REGISTER_UNDECIDED, registeredHost, tierCeiling, tierRank } from './source-contract.mjs';
+import { PUBLISHER_REGISTER, REGISTER_UNDECIDED, registeredHost, tierCeiling, tierRank, TYPE_BY_CELEX_CLASS, celexOfUrl, celexClass, typeOfUrl } from './source-contract.mjs';
 import {
   attestationAudit, FORM_FROM, ATTESTATION_KEYS, OUTCOMES, segments, unitsOf, parseLocator, provisionArticle, celexOf, roadmapTitles,
   readingPacket, roadmapAudit, SECTION8_UNTITLED,
@@ -862,6 +862,58 @@ test('SR3 · the register is frozen, and its entries say a ceiling and the publi
     assert.deepEqual([...e.publishers].sort(), [...seen].sort(), `${host}: the publisher ids are what the corpus gives it`);
     for (const pid of e.publishers) assert.ok(pid === 'eu' || institutions.has(pid), `${host}: ${pid} is an institution id`);
   }
+});
+
+/* Piece 2 (15 Dec 2026; docs/ROADMAP-v2.md §8, «Source reliability, automatic: piece 2, how the verdict establishes a document's
+   type»): the type of a document from the structural class of the CELEX in its address, the map read out of the corpus. */
+test('SR4 · the CELEX-class map is the corpus: every record with a CELEX in its address has the type its class gives, and every class is used', () => {
+  const db = JSON.parse(readFileSync(join(ROOT, 'data', 'sources.json'), 'utf8'));
+  const withCelex = db.sources.filter((r) => r.url != null && celexOfUrl(r.url) !== null);
+  assert.equal(withCelex.length, 61, 'the records that carry a CELEX in their address');
+  const wrong = [];
+  const used = new Set();
+  for (const r of withCelex) {
+    const t = typeOfUrl(r.url);
+    if (t.type === null) { wrong.push(`${r.id}: class ${t.class} gives no type (${t.celex})`); continue; }
+    used.add(t.class);
+    if (t.type !== r.type) wrong.push(`${r.id}: ${t.class} gives ${t.type}, the record says ${r.type}`);
+  }
+  assert.deepEqual(wrong, [], 'a class that stops being pure in the corpus fails here');
+  assert.deepEqual([...used].sort(), Object.keys(TYPE_BY_CELEX_CLASS).sort(), 'a class no record uses is a guess');
+  assert.equal(Object.keys(TYPE_BY_CELEX_CLASS).length, 12);
+  assert.ok(Object.isFrozen(TYPE_BY_CELEX_CLASS));
+  /* the ceiling that follows: every tier:1 record that carries a CELEX is within its ceiling once the type is read from it */
+  for (const r of withCelex) {
+    const { ceiling } = tierCeiling({ url: r.url, type: typeOfUrl(r.url).type ?? undefined });
+    assert.ok(tierRank(r.tier) >= tierRank(ceiling), `${r.id}: ${r.tier} above ${ceiling}`);
+  }
+});
+
+test('SR5 · celexOfUrl and celexClass: the two address shapes, an encoded colon, and a CELEX that gives no class', () => {
+  assert.equal(celexOfUrl('https://publications.europa.eu/resource/celex/62018CJ0511'), '62018CJ0511');
+  assert.equal(celexOfUrl('https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32016R0679'), '32016R0679');
+  assert.equal(celexOfUrl('https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A32016R0679&from=EN'), '32016R0679');
+  assert.equal(celexOfUrl('https://eur-lex.europa.eu/legal-content/EN/TXT/?from=EN&uri=celex:32016r0679'), '32016R0679', 'case is not a different document');
+  assert.equal(celexOfUrl('https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng'), null, 'an ELI address carries no CELEX');
+  assert.equal(celexOfUrl('https://example.invalid/page?q=resource/celex/32016R0679'), null, 'the pattern must be the address\'s path or its uri parameter');
+  assert.equal(celexOfUrl('not a url'), null);
+  assert.equal(celexClass('32016R0679'), '3R');
+  assert.equal(celexClass('62012CJ0293'), '6CJ');
+  assert.equal(celexClass('12016P051'), '1P');
+  assert.equal(celexClass('32024L2853R(01)'), null, 'a corrigendum is not the act: no class');
+  assert.equal(celexClass('02016R0679-20160504'), null, 'a consolidated text is not read: no class');
+  assert.equal(celexClass('garbage'), null);
+  const reg = typeOfUrl('https://publications.europa.eu/resource/celex/32016R0679');
+  assert.deepEqual([reg.type, reg.class, reg.celex], ['source-type:regulation', '3R', '32016R0679']);
+  const unknown = typeOfUrl('https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng');
+  assert.equal(unknown.type, null);
+  assert.match(unknown.why, /no CELEX/);
+  const unmapped = typeOfUrl('https://publications.europa.eu/resource/celex/32016H0679');
+  assert.equal(unmapped.type, null, 'a class the corpus has never carried is not guessed');
+  assert.match(unmapped.why, /class 3H/);
+  /* with a type read this way, the ceiling is what the register says; without one, tier:2 on a portal */
+  assert.equal(tierCeiling({ url: 'https://publications.europa.eu/resource/celex/32016R0679', type: reg.type }).ceiling, 'tier:1');
+  assert.equal(tierCeiling({ url: 'https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng', type: unknown.type ?? undefined }).ceiling, 'tier:2');
 });
 
 /* ============================================================
