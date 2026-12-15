@@ -61,7 +61,7 @@ import {
   SOURCE_FIELDS, REQUIRED_FIELDS, OPTIONAL_FIELDS, RESOLUTIONS, ABSENT_BY_DESIGN, violations,
 } from './source-contract.mjs';
 import { reliabilityViolations } from './source-contract.mjs';
-import { PUBLISHER_REGISTER, REGISTER_UNDECIDED, REGISTER_BY_DECISION, registeredHost, tierCeiling, tierRank, TYPE_BY_CELEX_CLASS, celexOfUrl, celexClass, typeOfUrl } from './source-contract.mjs';
+import { PUBLISHER_REGISTER, REGISTER_BY_DECISION, REGISTER_EXCEPTIONS, registeredHost, tierCeiling, tierRank, TYPE_BY_CELEX_CLASS, celexOfUrl, celexClass, typeOfUrl } from './source-contract.mjs';
 import {
   attestationAudit, FORM_FROM, ATTESTATION_KEYS, OUTCOMES, segments, unitsOf, parseLocator, provisionArticle, celexOf, roadmapTitles,
   readingPacket, roadmapAudit, SECTION8_UNTITLED,
@@ -806,7 +806,7 @@ test('B8 · the three URL-less records each record WHY, and the reasons are the 
 
 /* Source reliability, automatic — piece 1 (15 Dec 2026; docs/ROADMAP-v2.md §8, «Source reliability, automatic: piece 1, the
    publisher register»): who may carry which tier, held equal to the corpus. */
-test('SR1 · the publisher register: every record\'s host is registered or named undecided, and none sits above its ceiling', () => {
+test('SR1 · the publisher register: every record\'s host is registered, and none sits above its ceiling but the one named exception', () => {
   const db = JSON.parse(readFileSync(join(ROOT, 'data', 'sources.json'), 'utf8'));
   const withUrl = db.sources.filter((r) => r.url != null);
   const unregistered = [];
@@ -817,14 +817,16 @@ test('SR1 · the publisher register: every record\'s host is registered or named
     const { ceiling } = tierCeiling({ url: r.url, type: r.type });
     if (tierRank(r.tier) < tierRank(ceiling)) above.push(`${r.id}: ${r.tier} above ${ceiling} (${host}, ${r.type})`);
   }
+  /* the one record above its host's ceiling is the author's named exception (§8, «… the two hosts left to the author») */
+  assert.deepEqual(above.map((a) => a.split(': ')[0]), Object.keys(REGISTER_EXCEPTIONS), 'exactly the named exception, and nothing else, is above a ceiling');
+  above.length = 0;
   assert.deepEqual(above, [], 'a record may sit below its publisher\'s ceiling, never above it');
-  const undecided = [...new Set(unregistered.map((u) => u.split(': ')[1]))].sort();
-  assert.deepEqual(undecided, [...REGISTER_UNDECIDED].sort(), 'the only hosts outside the register are the ones named as awaiting the author');
-  assert.deepEqual(REGISTER_UNDECIDED, ['eucrim.eu', 'judiciary.house.gov']);
-  /* no stale entry: every registered host is used by a record, and no host is both registered and undecided */
+  assert.deepEqual(unregistered, [], 'every record with an address is on a registered host: none is left awaiting a decision');
+  /* no stale entry: every registered host is used by a record */
   const used = new Set(withUrl.map((r) => registeredHost(r.url)).filter(Boolean));
   assert.deepEqual(Object.keys(PUBLISHER_REGISTER).filter((h) => !used.has(h) && !(h in REGISTER_BY_DECISION)), [], 'a registered host no record uses is a guess, unless the author entered it by a row of §8');
-  assert.deepEqual(REGISTER_UNDECIDED.filter((h) => h in PUBLISHER_REGISTER), []);
+  assert.equal(PUBLISHER_REGISTER['eucrim.eu'].ceiling, 'tier:3');
+  assert.equal(PUBLISHER_REGISTER['judiciary.house.gov'].ceiling, 'tier:4');
 });
 
 test('SR2 · tierCeiling: a tier:1 ceiling holds only for a law-or-judgment type; an unregistered host gets no tier, never a plausible one', () => {
@@ -838,7 +840,8 @@ test('SR2 · tierCeiling: a tier:1 ceiling holds only for a law-or-judgment type
   const unknown = tierCeiling({ url: 'https://example.invalid/x', type: 'source-type:regulation' });
   assert.equal(unknown.ceiling, null);
   assert.match(unknown.why, /not registered/);
-  assert.equal(tierCeiling({ url: 'https://judiciary.house.gov/x', type: 'source-type:decision' }).ceiling, null, 'awaiting the author: held');
+  assert.equal(tierCeiling({ url: 'https://judiciary.house.gov/x', type: 'source-type:decision' }).ceiling, 'tier:4', 'the committee\'s own output is a party\'s, whatever its type');
+  assert.equal(tierCeiling({ url: 'https://eucrim.eu/x', type: 'source-type:commentary' }).ceiling, 'tier:3');
   assert.equal(tierCeiling({ url: 'not a url', type: 'source-type:regulation' }).ceiling, null);
   assert.equal(tierCeiling({ url: eurlex, type: undefined }).ceiling, 'tier:2', 'a type that is not known cannot reach tier:1');
   /* exact host only: no wildcard, no suffix, no scheme trick */
@@ -850,7 +853,7 @@ test('SR2 · tierCeiling: a tier:1 ceiling holds only for a law-or-judgment type
 });
 
 test('SR3 · the register is frozen, and its entries say a ceiling and the publisher ids the corpus gives the host', () => {
-  assert.ok(Object.isFrozen(PUBLISHER_REGISTER) && Object.isFrozen(REGISTER_UNDECIDED));
+  assert.ok(Object.isFrozen(PUBLISHER_REGISTER) && Object.isFrozen(REGISTER_EXCEPTIONS));
   const db = JSON.parse(readFileSync(join(ROOT, 'data', 'sources.json'), 'utf8'));
   const institutions = new Set(JSON.parse(readFileSync(join(ROOT, 'data', 'institutions.json'), 'utf8')).institutions.map((i) => i.id));
   for (const [host, e] of Object.entries(PUBLISHER_REGISTER)) {
@@ -952,7 +955,7 @@ test('RV1 · the 235 records of the corpus raise neither an error nor a warning 
   assert.deepEqual(found, []);
 });
 
-test('RV2 · a tier:1 or tier:2 record on a host not in the register is an error; tier:3 and tier:4 pass; an undecided host is exempt', () => {
+test('RV2 · a tier:1 or tier:2 record on a host not in the register is an error; tier:3 and tier:4 pass', () => {
   const unknown = 'https://www.new-regulator.example/news/x';
   for (const tier of ['tier:1', 'tier:2']) {
     const v = reliabilityViolations(srcRec({ url: unknown, tier, type: tier === 'tier:1' ? 'source-type:regulation' : 'source-type:press-release' }));
@@ -961,8 +964,28 @@ test('RV2 · a tier:1 or tier:2 record on a host not in the register is an error
     assert.match(v.errors.join(' '), /docs\/ROADMAP-v2\.md §8/, 'it says what to do: a row, then the register');
   }
   for (const tier of ['tier:3', 'tier:4']) assert.deepEqual(reliabilityViolations(srcRec({ url: unknown, tier, type: 'source-type:commentary' })), { errors: [], warnings: [] }, tier);
-  assert.deepEqual(reliabilityViolations(srcRec({ url: 'https://judiciary.house.gov/x', tier: 'tier:2', type: 'source-type:decision', publisher: null })), { errors: [], warnings: [] }, 'awaiting the author: exempt');
   assert.deepEqual(reliabilityViolations(srcRec({ url: 'https://eucrim.eu/x', tier: 'tier:3', type: 'source-type:commentary', publisher: null })), { errors: [], warnings: [] });
+  assert.deepEqual(reliabilityViolations(srcRec({ url: 'https://eucrim.eu/x', tier: 'tier:4', type: 'source-type:commentary', publisher: null })), { errors: [], warnings: [] }, 'below the ceiling');
+  assert.match(reliabilityViolations(srcRec({ url: 'https://eucrim.eu/x', tier: 'tier:2', type: 'source-type:commentary', publisher: null })).errors.join(' '), /above the ceiling tier:3/);
+});
+
+test('RV6 · judiciary.house.gov is tier:4 — and the one Commission decision the committee released stays tier:2 only as the named exception, pinned to its record, address and tier', () => {
+  const ex = REGISTER_EXCEPTIONS['src-ec-x-decision-2025-house-release'];
+  assert.deepEqual(Object.keys(REGISTER_EXCEPTIONS), ['src-ec-x-decision-2025-house-release']);
+  assert.equal(ex.tier, 'tier:2');
+  const roadmap = readFileSync(join(ROOT, 'docs', 'ROADMAP-v2.md'), 'utf8');
+  assert.ok(roadmap.includes(`**${ex.row}**`), `§8 has the row «${ex.row}» that decides the exception`);
+  const db = JSON.parse(readFileSync(join(ROOT, 'data', 'sources.json'), 'utf8'));
+  const real = db.sources.find((r) => r.id === 'src-ec-x-decision-2025-house-release');
+  assert.equal(real.url, ex.url, 'pinned to the record\'s exact address');
+  assert.deepEqual(reliabilityViolations(real), { errors: [], warnings: [] }, 'the real record passes');
+  const rec = (over) => srcRec({ id: real.id, url: ex.url, tier: 'tier:2', type: 'source-type:decision', publisher: null, ...over });
+  assert.deepEqual(reliabilityViolations(rec({})), { errors: [], warnings: [] });
+  /* every way out of the pin is an error: another record, another address, another tier */
+  assert.match(reliabilityViolations(rec({ id: 'src-another' })).errors.join(' '), /above the ceiling tier:4/);
+  assert.match(reliabilityViolations(rec({ url: 'https://judiciary.house.gov/other.pdf' })).errors.join(' '), /above the ceiling tier:4/);
+  assert.match(reliabilityViolations(rec({ tier: 'tier:1' })).errors.join(' '), /above the ceiling tier:4/);
+  assert.match(reliabilityViolations(srcRec({ url: 'https://judiciary.house.gov/x', tier: 'tier:2', type: 'source-type:press-release', publisher: null })).errors.join(' '), /above the ceiling tier:4/);
 });
 
 test('RV3 · a tier above the host\'s ceiling, or a type that differs from the CELEX class, is an error', () => {

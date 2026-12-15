@@ -259,6 +259,7 @@ export const PUBLISHER_REGISTER = Object.freeze({
   "algorithmwatch.org": entry("tier:3", []),
   "cset.georgetown.edu": entry("tier:3", []),
   "enterprise.gov.ie": entry("tier:3", []),
+  "eucrim.eu": entry("tier:3", []), /* by the author's row «… the two hosts left to the author»: its tier:4 record sits below the ceiling */
   "europeanlawblog.eu": entry("tier:3", []),
   "tandfonline.com": entry("tier:3", []),
   "techreg.org": entry("tier:3", []),
@@ -286,6 +287,7 @@ export const PUBLISHER_REGISTER = Object.freeze({
   "european-cyber-resilience-act.com": entry("tier:4", []),
   "hunton.com": entry("tier:4", []),
   "iapp.org": entry("tier:4", []),
+  "judiciary.house.gov": entry("tier:4", []), /* by the same row: a party's own output; the one released Commission decision is REGISTER_EXCEPTIONS */
   "iccl.ie": entry("tier:4", []),
   "ieu-monitoring.com": entry("tier:4", []),
   "itif.org": entry("tier:4", []),
@@ -310,9 +312,17 @@ export const PUBLISHER_REGISTER = Object.freeze({
   "enisa.europa.eu": entry("tier:2", ["enisa"]),
 });
 
-/** Hosts the corpus carries at more than one tier for the same kind of document, so no ceiling can be read from it.
- *  Named, not guessed: their candidates are held until the author decides (docs/ROADMAP-v2.md §8, piece 1). */
-export const REGISTER_UNDECIDED = Object.freeze(['eucrim.eu', 'judiciary.house.gov']);
+/** A record the author keeps ABOVE its host's ceiling, named one by one (docs/ROADMAP-v2.md §8, «Source reliability, automatic: the
+ *  two hosts left to the author»). Each is pinned to the record's id, its exact address and its tier, and names the row that decides
+ *  it: any other record from that host, this one at another address, or this one at another tier is judged by the ceiling. */
+export const REGISTER_EXCEPTIONS = Object.freeze({
+  'src-ec-x-decision-2025-house-release': Object.freeze({
+    url: 'https://judiciary.house.gov/sites/evo-subsites/republicans-judiciary.house.gov/files/2026-01/ACT_part1.pdf',
+    tier: 'tier:2',
+    row: 'Source reliability, automatic: the two hosts left to the author',
+    why: 'a Commission decision as released by a third party: the record\'s note says its tier describes the publisher of the decision, not the host that carries the copy',
+  }),
+});
 
 /** Hosts that entered the register by a row of docs/ROADMAP-v2.md §8 and not from the corpus: host → the title of that row.
  *  A host may be here only with its row (a test reads §8 for it), so none is added without the author's decision. */
@@ -408,14 +418,11 @@ export function registeredHost(url) {
  * The highest tier a document may carry, from where it is published and what it is.
  * @param {{url:string, type?:string}} a
  * @returns {{ceiling:string|null, host:string|null, publishers:string[], why:string}}
- *   `ceiling` null: no tier is given — the host is not registered, or awaits the author.
+ *   `ceiling` null: no tier is given — the address is not a web address, or its host is not registered.
  */
 export function tierCeiling({ url, type }) {
   const raw = hostOf(url);
   if (raw === null) return { ceiling: null, host: null, publishers: [], why: 'not a web address: no publisher to read' };
-  if (REGISTER_UNDECIDED.includes(raw)) {
-    return { ceiling: null, host: raw, publishers: [], why: `${raw} awaits the author's decision: the corpus carries it at more than one tier for the same kind of document` };
-  }
   const host = registeredHost(url);
   if (host === null) return { ceiling: null, host: null, publishers: [], why: `${raw} is not registered as a publisher: no tier is given, however plausible` };
   const e = PUBLISHER_REGISTER[host];
@@ -429,14 +436,15 @@ export function tierCeiling({ url, type }) {
  * What the register and the CELEX class say against one source record — offline, no request, the same answer on every run
  * (piece 4; docs/ROADMAP-v2.md §8, «Source reliability, automatic: piece 4, the check on every source record»).
  *
- *   errors    1. a host not in the register, not named undecided, declaring tier:1 or tier:2: nobody has recognised it as an
+ *   errors    1. a host not in the register, declaring tier:1 or tier:2: nobody has recognised it as an
  *                official publisher, so a person registers it first. tier:3 and tier:4 pass: they can never give a grade of
  *                primary law or of an official source (docs/SOURCE-POLICY.md §3).
  *             2. a registered host declaring a tier above its ceiling for the declared type.
  *             3. a type that differs from the one the CELEX class in the address gives (any host).
  *   warnings  a `publisher` that is not among those the register gives the host.
  *
- * A record with no address is not this check's (its `resolution` is). The hosts of REGISTER_UNDECIDED are exempt from 1 and 2.
+ * A record with no address is not this check's (its `resolution` is). A record named in REGISTER_EXCEPTIONS, pinned to its address and
+ * its tier, is exempt from 2.
  * @param {object} rec
  * @returns {{errors:string[], warnings:string[]}}
  */
@@ -448,7 +456,7 @@ export function reliabilityViolations(rec) {
   if (t.type !== null && rec.type !== t.type) {
     out.errors.push(`type ${rec.type} differs from what its address says: the CELEX class ${t.class} (${t.celex}) is typed ${t.type.replace('source-type:', '')} in the corpus (tools/source-contract.mjs TYPE_BY_CELEX_CLASS)`);
   }
-  if (raw === null || REGISTER_UNDECIDED.includes(raw)) return out;
+  if (raw === null) return out;
   const host = registeredHost(rec.url);
   if (host === null) {
     if (tierRank(rec.tier) <= 2) {
@@ -457,7 +465,9 @@ export function reliabilityViolations(rec) {
     return out;
   }
   const { ceiling } = tierCeiling({ url: rec.url, type: rec.type });
-  if (ceiling !== null && tierRank(rec.tier) < tierRank(ceiling)) {
+  const ex = Object.hasOwn(REGISTER_EXCEPTIONS, rec.id) ? REGISTER_EXCEPTIONS[rec.id] : null;
+  const excepted = ex !== null && ex.url === rec.url && ex.tier === rec.tier;
+  if (!excepted && ceiling !== null && tierRank(rec.tier) < tierRank(ceiling)) {
     out.errors.push(`${rec.tier} is above the ceiling ${ceiling} that ${host} has for ${String(rec.type).replace('source-type:', '') || 'an unknown type'} (tools/source-contract.mjs PUBLISHER_REGISTER)`);
   }
   const known = PUBLISHER_REGISTER[host].publishers;

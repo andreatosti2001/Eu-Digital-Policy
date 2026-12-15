@@ -171,7 +171,7 @@ column, and the totals table two rows. In the JSON each candidate carries `relia
 | Verdict | It means | What to do |
 |---|---|---|
 | **verified** | The host is in `PUBLISHER_REGISTER` (`tools/source-contract.mjs`); the Scout recorded a retrieval (date and SHA-256); the document names a tracked instrument; the Scout's tier estimate, if any, is within the host's ceiling. | Worth reading first. |
-| **held** | One of those is not so, and the section says which: a host not in the register, or awaiting the author; no tracked instrument named; an estimate above the ceiling. | Not rejected: a person may still read it. A host that should be official is registered first (§7). |
+| **held** | One of those is not so, and the section says which: a host not in the register; no tracked instrument named; an estimate above the ceiling. | Not rejected: a person may still read it. A host that should be official is registered first (§7). |
 | **failed** | No usable record of a retrieval. | A candidate nobody read: look at the Failed retrievals. |
 
 **A verdict is the reliability of a publisher and of a retrieval. It is not that the source supports a claim** — nothing automatic

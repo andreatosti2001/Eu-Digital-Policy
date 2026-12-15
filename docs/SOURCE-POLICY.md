@@ -91,7 +91,9 @@ direct** source. Consequences an agent must not attempt to route around:
   highest tier a document published there may carry; `tierCeiling()` applies it, with the rule above that tier:1 is only for
   `TIER1_TYPES`. A host not in the register gets **no** tier, never a plausible one. It is a ceiling — a record may sit below it —
   and says nothing about whether a source supports a claim. Only a person can add a host (`tools/` is never automatic).
-  `judiciary.house.gov` and `eucrim.eu` are outside it until the author decides: the corpus carries each at two tiers.
+  `eucrim.eu` (ceiling `tier:3`) and `judiciary.house.gov` (`tier:4`) are in it by the author's row (§8, «… the two hosts left to
+  the author»); the one Commission decision the committee released stays `tier:2` as a named exception (`REGISTER_EXCEPTIONS`), pinned
+  to its record, its address and its tier.
   `tools/validate.mjs` applies it to every record, offline (§8, «… piece 4, the check on every source record»): an error for
   `tier:1` or `tier:2` on a host not in the register, for a tier above the host's ceiling, and for a type that differs from the one
   the CELEX class in the address gives (`TYPE_BY_CELEX_CLASS`, a map read out of the corpus); a warning for an unexpected publisher.

@@ -450,12 +450,17 @@ test('V1 · a candidate on a registered host, retrieved, naming a tracked instru
 });
 
 test('V2 · a host that is not registered, or awaits the author, is held and given no tier — never a plausible one', () => {
-  for (const url of ['https://www.consilium.europa.eu/en/press/x', 'https://example.invalid/x', 'https://judiciary.house.gov/x', 'https://eucrim.eu/x']) {
+  for (const url of ['https://www.consilium.europa.eu/en/press/x', 'https://example.invalid/x']) {
     const v = verdictOf(verdictCand({ url, tier_estimate: 'tier:2' }));
     assert.equal(v.verdict, 'held', url);
     assert.equal(v.ceiling, null, url);
     assert.match(v.reasons.join(' '), /not registered|awaits the author/, url);
   }
+  /* judiciary.house.gov (tier:4) and eucrim.eu (tier:3) entered by the author's row «… the two hosts left to the author»: their ceilings bind */
+  assert.equal(verdictOf(verdictCand({ url: 'https://judiciary.house.gov/x', tier_estimate: 'tier:2' })).verdict, 'held', 'an estimate above the committee\'s tier:4');
+  assert.equal(verdictOf(verdictCand({ url: 'https://judiciary.house.gov/x', tier_estimate: 'tier:4' })).ceiling, 'tier:4');
+  assert.equal(verdictOf(verdictCand({ url: 'https://eucrim.eu/x', tier_estimate: 'tier:3' })).verdict, 'verified');
+  assert.equal(verdictOf(verdictCand({ url: 'https://eucrim.eu/x', tier_estimate: 'tier:2' })).verdict, 'held');
   /* EDPS and ENISA entered the register by the author's row of 15 Dec 2026 (§8, «… EDPS and ENISA enter the register») */
   for (const url of ['https://www.edps.europa.eu/data-protection/x', 'https://www.enisa.europa.eu/news/x']) {
     const v = verdictOf(verdictCand({ url, tier_estimate: 'tier:2' }));
