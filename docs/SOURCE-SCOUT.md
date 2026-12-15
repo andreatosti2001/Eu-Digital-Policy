@@ -287,6 +287,10 @@ byte-identical to the `docs/CURRENT-ARCHITECTURE.md` §12 baseline.
 5. **`source_type` is never established**, so the tier estimate is null for the
    Commission and for every secondary source. Classifying document type is the
    obvious next increment.
+   **Partially mitigated, not resolved, outside this agent (15 Dec 2026):** the reporting layer reads a document type from the
+   CELEX class in a candidate's address when it has one (`typeOfUrl` in `tools/source-contract.mjs`, a map read out of
+   `data/sources.json`) and states the tier **ceiling** of its host from the publisher register; the digest says so per candidate
+   (`docs/AGENT-RUNBOOK.md` §5). The Scout's own `source_type` stays unestablished and its `tier_estimate` unchanged.
 6. **Duplicate detection is within a single run.** It does not compare against
    `data/sources.json`, so `matches_existing_source_id` is always null. **Partially mitigated,
    not resolved, outside this agent:** `agent/scout/schedule/digest.mjs` performs the same two

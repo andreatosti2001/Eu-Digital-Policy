@@ -141,7 +141,7 @@ record), left open by the S10 prompt.)*
 | `agent/implement/decisions/decisions.jsonl` | `ledger_version` per line, now 2 | a version-1 line is refused by the release gate | unchanged — the one migration this repository has done, done fail-closed |
 | `agent/improve/cycles/cycles.jsonl` | `ledger_version` per line | reported as malformed, never read as current | unchanged |
 | `agent/policy/governance/grants.jsonl` | `ledger_version` per line, written as 1 | **not checked on read** (`readGrantLedger()`): a later version's line would be read as version 1 | identified, not changed — §8 |
-| `agent/scout/digests/*.json` | `$schema_version: 1` | written only; no reader branches on it | unchanged |
+| `agent/scout/digests/*.json` | `$schema_version: 1` | written only; no reader branches on it | **fields added, none removed, version unchanged** (15 Dec 2026: `candidates[].reliability`, `candidates[].draft_record`, `totals.reliability`, `totals.drafts`, `reliability_not_checked`; `docs/AGENT-RUNBOOK.md` §5) |
 | `i18n/*.json`, `i18n/review/*.json`, `img/og/manifest.json`, `docs/v2-design/*.json` | none | — | **none added**: each has one writer and its readers in the same commit, and none is offered for download as data |
 
 No version was added anywhere else. A version earns its place where a reader can be older than the data — that is `data/` (§2) and the

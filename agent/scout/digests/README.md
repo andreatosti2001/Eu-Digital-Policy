@@ -20,6 +20,12 @@ self-contained, and regenerable from the same retrieval at any time.
 
 **Nothing here is a `data/sources.json` record.** Promoting a candidate means
 opening the document and reading it — `docs/AI-SAFE-BOUNDARIES.md` §3, and
-`docs/AGENT-RUNBOOK.md` §4 for the procedure.
+`docs/AGENT-RUNBOOK.md` §7 for the procedure.
+
+**Since 15 Dec 2026 a digest also says how reliable each candidate looks, and drafts what it can.** Each candidate carries
+`reliability` — `verified`, `held` or `failed`, with its ceiling, its type and its reasons — and a verified candidate that is not
+already a source carries `draft_record`: the fields of a `sources.json` record the machine can establish, and the fields a person
+writes, named as open. Neither is a record, and neither says that a source supports a claim (`docs/AGENT-RUNBOOK.md` §5). Digests
+written before then have neither field; nothing reads them differently.
 
 Digests are never edited after the fact. A run said what it said.
