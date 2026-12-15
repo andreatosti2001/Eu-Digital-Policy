@@ -5372,6 +5372,26 @@
       "last_verified": "2026-11-17",
       "requires_verification": false,
       "verification_note": "Read on 17 Nov 2026 in the Official Journal text of Regulation (EU) 2024/900 retrieved from the Publications Office's Cellar (CELEX 32024R0900; SHA-256 in docs/V2C-17-19-READING.md §1): Art. 2(3): 'This Regulation is without prejudice to the rules laid down in the following: … (h) Regulation (EU) 2019/1150; …'. The locator is in the deferring instrument's text, as rel-kind:defers-to requires. Added in V2C-17…19 on the author's decision 5 of 17 Nov 2026 (docs/ROADMAP-v2.md §8)."
+    },
+    {
+      "id": "rel-eecc-rspp-decision-repeals",
+      "from": "eecc",
+      "to": "rspp-decision",
+      "kind": "rel-kind:repeals",
+      "symmetric": false,
+      "summary": "eecc repeals rspp-decision, as the Publications Office's metadata record (CELEX 32018L1972 repeals CELEX 32012D0243). Proposed by the maintenance pipeline; what it repeals has not been read.",
+      "provisions": [],
+      "claims": [],
+      "sources": [
+        {
+          "source_id": "src-eurlex-eecc",
+          "supports": "supports:direct",
+          "locator": "Art. 35"
+        }
+      ],
+      "last_verified": null,
+      "requires_verification": true,
+      "verification_note": "Proposed by agent/maintenance/ as of 2026-12-12; not read by a person. The Publications Office's metadata relate CELEX 32018L1972 to CELEX 32012D0243 as «repeals» (relations-v1 answer snap-dbfe16bd7e36-32012d0243-relations-v1-sparql-csv, SHA-256 dbfe16bd7e369d2015bf7d0d910ecbf3f30edf8aab8c17102a0001ba8de443b9). The text of 32018L1972 held as snap-87e2dae5b837-32018l1972-eng-xhtml (SHA-256 87e2dae5b83700e6f40ff105b8ee5d5395cc778ad92d4a046a44cbde3d011eb3) names 32012D0243 as «243/2012» in the block keyed art_35, recorded as «Art. 35»: a position in the markup, not an article number read as a fact (verification ver-37130e4d6c1d). What 32018L1972 repeals in 32012D0243 has not been read, and last_verified stays null until a person reads it."
     }
   ]
 }
