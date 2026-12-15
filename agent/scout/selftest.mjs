@@ -449,12 +449,20 @@ test('V1 · a candidate on a registered host, retrieved, naming a tracked instru
 });
 
 test('V2 · a host that is not registered, or awaits the author, is held and given no tier — never a plausible one', () => {
-  for (const url of ['https://www.edps.europa.eu/data-protection/x', 'https://example.invalid/x', 'https://judiciary.house.gov/x', 'https://eucrim.eu/x']) {
+  for (const url of ['https://www.consilium.europa.eu/en/press/x', 'https://example.invalid/x', 'https://judiciary.house.gov/x', 'https://eucrim.eu/x']) {
     const v = verdictOf(verdictCand({ url, tier_estimate: 'tier:2' }));
     assert.equal(v.verdict, 'held', url);
     assert.equal(v.ceiling, null, url);
     assert.match(v.reasons.join(' '), /not registered|awaits the author/, url);
   }
+  /* EDPS and ENISA entered the register by the author's row of 15 Dec 2026 (§8, «… EDPS and ENISA enter the register») */
+  for (const url of ['https://www.edps.europa.eu/data-protection/x', 'https://www.enisa.europa.eu/news/x']) {
+    const v = verdictOf(verdictCand({ url, tier_estimate: 'tier:2' }));
+    assert.equal(v.verdict, 'verified', url);
+    assert.equal(v.ceiling, 'tier:2', url);
+  }
+  /* a subdomain or a look-alike is still a different host */
+  for (const url of ['https://sub.edps.europa.eu/x', 'https://edps.europa.eu.evil.invalid/x']) assert.equal(verdictOf(verdictCand({ url })).verdict, 'held', url);
 });
 
 test('V3 · held when the Scout\'s own estimate is above what the register allows, or when no tracked instrument is named', () => {

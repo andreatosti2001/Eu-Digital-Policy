@@ -195,7 +195,8 @@ export const TIER1_TYPES = Object.freeze([
    WHO MAY CARRY WHICH TIER. An exact host, the HIGHEST tier a document
    published there may carry, and the publisher ids the corpus gives it.
    It is read out of data/sources.json as the author decided it, not
-   invented: a test holds the two equal. It states a CEILING, never a
+   invented: a test holds the two equal — except the hosts of
+   REGISTER_BY_DECISION, which the author entered by a row of §8. It states a CEILING, never a
    tier — a record may always sit below it (docs/SOURCE-POLICY.md §2:
    uncertainty flows down freely) — and says nothing about whether a
    document is true or supports a claim (`supports` stays a person's).
@@ -303,11 +304,22 @@ export const PUBLISHER_REGISTER = Object.freeze({
   "thenextweb.com": entry("tier:4", []),
   "thestory.ie": entry("tier:4", []),
   "twobirds.com": entry("tier:4", []),
+
+  /* tier:2 — entered BY DECISION, not from the corpus (REGISTER_BY_DECISION): no admitted source is on these hosts yet */
+  "edps.europa.eu": entry("tier:2", ["edps"]),
+  "enisa.europa.eu": entry("tier:2", ["enisa"]),
 });
 
 /** Hosts the corpus carries at more than one tier for the same kind of document, so no ceiling can be read from it.
  *  Named, not guessed: their candidates are held until the author decides (docs/ROADMAP-v2.md §8, piece 1). */
 export const REGISTER_UNDECIDED = Object.freeze(['eucrim.eu', 'judiciary.house.gov']);
+
+/** Hosts that entered the register by a row of docs/ROADMAP-v2.md §8 and not from the corpus: host → the title of that row.
+ *  A host may be here only with its row (a test reads §8 for it), so none is added without the author's decision. */
+export const REGISTER_BY_DECISION = Object.freeze({
+  'edps.europa.eu': 'Source reliability, automatic: EDPS and ENISA enter the register',
+  'enisa.europa.eu': 'Source reliability, automatic: EDPS and ENISA enter the register',
+});
 
 /* ---------------------------------------------------------- the type of a document, from its CELEX
    (piece 2; docs/ROADMAP-v2.md §8, «Source reliability, automatic: piece 2, how

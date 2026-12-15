@@ -60,7 +60,7 @@ import { proseCopies, textBlocks, scriptBodies, codeOf, MIN_WORDS, unescapeJs } 
 import {
   SOURCE_FIELDS, REQUIRED_FIELDS, OPTIONAL_FIELDS, RESOLUTIONS, ABSENT_BY_DESIGN, violations,
 } from './source-contract.mjs';
-import { PUBLISHER_REGISTER, REGISTER_UNDECIDED, registeredHost, tierCeiling, tierRank, TYPE_BY_CELEX_CLASS, celexOfUrl, celexClass, typeOfUrl } from './source-contract.mjs';
+import { PUBLISHER_REGISTER, REGISTER_UNDECIDED, REGISTER_BY_DECISION, registeredHost, tierCeiling, tierRank, TYPE_BY_CELEX_CLASS, celexOfUrl, celexClass, typeOfUrl } from './source-contract.mjs';
 import {
   attestationAudit, FORM_FROM, ATTESTATION_KEYS, OUTCOMES, segments, unitsOf, parseLocator, provisionArticle, celexOf, roadmapTitles,
   readingPacket, roadmapAudit, SECTION8_UNTITLED,
@@ -822,7 +822,7 @@ test('SR1 · the publisher register: every record\'s host is registered or named
   assert.deepEqual(REGISTER_UNDECIDED, ['eucrim.eu', 'judiciary.house.gov']);
   /* no stale entry: every registered host is used by a record, and no host is both registered and undecided */
   const used = new Set(withUrl.map((r) => registeredHost(r.url)).filter(Boolean));
-  assert.deepEqual(Object.keys(PUBLISHER_REGISTER).filter((h) => !used.has(h)), [], 'a registered host no record uses is a guess');
+  assert.deepEqual(Object.keys(PUBLISHER_REGISTER).filter((h) => !used.has(h) && !(h in REGISTER_BY_DECISION)), [], 'a registered host no record uses is a guess, unless the author entered it by a row of §8');
   assert.deepEqual(REGISTER_UNDECIDED.filter((h) => h in PUBLISHER_REGISTER), []);
 });
 
@@ -859,9 +859,30 @@ test('SR3 · the register is frozen, and its entries say a ceiling and the publi
     assert.ok(Array.isArray(e.publishers), host);
     /* a record whose publisher is null (not identified) adds no id */
     const seen = new Set(db.sources.filter((r) => r.url && registeredHost(r.url) === host && r.publisher != null).map((r) => r.publisher));
-    assert.deepEqual([...e.publishers].sort(), [...seen].sort(), `${host}: the publisher ids are what the corpus gives it`);
+    if (!(host in REGISTER_BY_DECISION)) assert.deepEqual([...e.publishers].sort(), [...seen].sort(), `${host}: the publisher ids are what the corpus gives it`);
     for (const pid of e.publishers) assert.ok(pid === 'eu' || institutions.has(pid), `${host}: ${pid} is an institution id`);
   }
+});
+
+test('SR6 · a host enters the register by decision only with its row in §8: EDPS and ENISA, tier:2, and nothing else', () => {
+  assert.deepEqual(Object.keys(REGISTER_BY_DECISION).sort(), ['edps.europa.eu', 'enisa.europa.eu']);
+  assert.ok(Object.isFrozen(REGISTER_BY_DECISION));
+  const roadmap = readFileSync(join(ROOT, 'docs', 'ROADMAP-v2.md'), 'utf8');
+  const institutions = new Set(JSON.parse(readFileSync(join(ROOT, 'data', 'institutions.json'), 'utf8')).institutions.map((i) => i.id));
+  const db = JSON.parse(readFileSync(join(ROOT, 'data', 'sources.json'), 'utf8'));
+  for (const [host, row] of Object.entries(REGISTER_BY_DECISION)) {
+    assert.ok(host in PUBLISHER_REGISTER, `${host} is in the register`);
+    assert.equal(PUBLISHER_REGISTER[host].ceiling, 'tier:2');
+    assert.ok(roadmap.includes(`**${row}**`), `§8 has the row «${row}» that decides ${host}`);
+    for (const pid of PUBLISHER_REGISTER[host].publishers) assert.ok(institutions.has(pid), `${host}: ${pid}`);
+    assert.equal(db.sources.filter((r) => r.url && registeredHost(r.url) === host).length, 0, `${host}: if a record now uses it, the host belongs to the corpus-derived part`);
+  }
+  assert.deepEqual([PUBLISHER_REGISTER['edps.europa.eu'].publishers, PUBLISHER_REGISTER['enisa.europa.eu'].publishers], [['edps'], ['enisa']]);
+  /* what a candidate on these hosts now gets: the ceiling, as for any tier:2 host; a subdomain is a different host */
+  assert.equal(tierCeiling({ url: 'https://www.edps.europa.eu/data-protection/x', type: 'source-type:regulation' }).ceiling, 'tier:2', 'a tier:2 host does not become tier:1 by a type');
+  assert.equal(tierCeiling({ url: 'https://www.enisa.europa.eu/news/x', type: undefined }).ceiling, 'tier:2');
+  assert.equal(registeredHost('https://sub.enisa.europa.eu/x'), null);
+  assert.equal(registeredHost('https://enisa.europa.eu.evil.invalid/x'), null);
 });
 
 /* Piece 2 (15 Dec 2026; docs/ROADMAP-v2.md §8, «Source reliability, automatic: piece 2, how the verdict establishes a document's
