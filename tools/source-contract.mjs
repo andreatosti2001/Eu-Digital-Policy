@@ -426,6 +426,48 @@ export function tierCeiling({ url, type }) {
 }
 
 /**
+ * What the register and the CELEX class say against one source record — offline, no request, the same answer on every run
+ * (piece 4; docs/ROADMAP-v2.md §8, «Source reliability, automatic: piece 4, the check on every source record»).
+ *
+ *   errors    1. a host not in the register, not named undecided, declaring tier:1 or tier:2: nobody has recognised it as an
+ *                official publisher, so a person registers it first. tier:3 and tier:4 pass: they can never give a grade of
+ *                primary law or of an official source (docs/SOURCE-POLICY.md §3).
+ *             2. a registered host declaring a tier above its ceiling for the declared type.
+ *             3. a type that differs from the one the CELEX class in the address gives (any host).
+ *   warnings  a `publisher` that is not among those the register gives the host.
+ *
+ * A record with no address is not this check's (its `resolution` is). The hosts of REGISTER_UNDECIDED are exempt from 1 and 2.
+ * @param {object} rec
+ * @returns {{errors:string[], warnings:string[]}}
+ */
+export function reliabilityViolations(rec) {
+  const out = { errors: [], warnings: [] };
+  if (!rec || typeof rec !== 'object' || typeof rec.url !== 'string' || rec.url === '') return out;
+  const raw = hostOf(rec.url);
+  const t = typeOfUrl(rec.url);
+  if (t.type !== null && rec.type !== t.type) {
+    out.errors.push(`type ${rec.type} differs from what its address says: the CELEX class ${t.class} (${t.celex}) is typed ${t.type.replace('source-type:', '')} in the corpus (tools/source-contract.mjs TYPE_BY_CELEX_CLASS)`);
+  }
+  if (raw === null || REGISTER_UNDECIDED.includes(raw)) return out;
+  const host = registeredHost(rec.url);
+  if (host === null) {
+    if (tierRank(rec.tier) <= 2) {
+      out.errors.push(`${rec.tier} on ${raw}, which is not in PUBLISHER_REGISTER: nobody has recognised it as an official publisher, so it cannot carry ${rec.tier}. A person registers the host first, with a row of docs/ROADMAP-v2.md §8 (tier:3 and tier:4 need no registration)`);
+    }
+    return out;
+  }
+  const { ceiling } = tierCeiling({ url: rec.url, type: rec.type });
+  if (ceiling !== null && tierRank(rec.tier) < tierRank(ceiling)) {
+    out.errors.push(`${rec.tier} is above the ceiling ${ceiling} that ${host} has for ${String(rec.type).replace('source-type:', '') || 'an unknown type'} (tools/source-contract.mjs PUBLISHER_REGISTER)`);
+  }
+  const known = PUBLISHER_REGISTER[host].publishers;
+  if (rec.publisher != null && known.length > 0 && !known.includes(rec.publisher)) {
+    out.warnings.push(`publisher ${rec.publisher} is not among those the register gives ${host}: ${known.join(', ')}`);
+  }
+  return out;
+}
+
+/**
  * Retrieval-bookkeeping fields `agent/policy/governance.mjs` allowlists
  * for limited autonomy on this dataset and which the dataset does not
  * have.

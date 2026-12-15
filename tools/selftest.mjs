@@ -60,6 +60,7 @@ import { proseCopies, textBlocks, scriptBodies, codeOf, MIN_WORDS, unescapeJs } 
 import {
   SOURCE_FIELDS, REQUIRED_FIELDS, OPTIONAL_FIELDS, RESOLUTIONS, ABSENT_BY_DESIGN, violations,
 } from './source-contract.mjs';
+import { reliabilityViolations } from './source-contract.mjs';
 import { PUBLISHER_REGISTER, REGISTER_UNDECIDED, REGISTER_BY_DECISION, registeredHost, tierCeiling, tierRank, TYPE_BY_CELEX_CLASS, celexOfUrl, celexClass, typeOfUrl } from './source-contract.mjs';
 import {
   attestationAudit, FORM_FROM, ATTESTATION_KEYS, OUTCOMES, segments, unitsOf, parseLocator, provisionArticle, celexOf, roadmapTitles,
@@ -935,6 +936,83 @@ test('SR5 · celexOfUrl and celexClass: the two address shapes, an encoded colon
   /* with a type read this way, the ceiling is what the register says; without one, tier:2 on a portal */
   assert.equal(tierCeiling({ url: 'https://publications.europa.eu/resource/celex/32016R0679', type: reg.type }).ceiling, 'tier:1');
   assert.equal(tierCeiling({ url: 'https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng', type: unknown.type ?? undefined }).ceiling, 'tier:2');
+});
+
+/* Piece 4 (15 Dec 2026; docs/ROADMAP-v2.md §8, «Source reliability, automatic: piece 4, the check on every source record»):
+   what validate.mjs now fails or warns on, offline, from the register and the CELEX class. */
+const srcRec = (over = {}) => ({
+  id: 'src-planted', tier: 'tier:2', type: 'source-type:press-release', publisher: 'ec', publisher_name: 'European Commission',
+  title: 'A planted record', url: 'https://digital-strategy.ec.europa.eu/en/news/planted', url_status: 'url:live', published: '2026-01-01',
+  accessed: '2026-12-15', language: 'en', note: 'A planted record, for the suite.', ...over,
+});
+
+test('RV1 · the 235 records of the corpus raise neither an error nor a warning from the reliability check', () => {
+  const db = JSON.parse(readFileSync(join(ROOT, 'data', 'sources.json'), 'utf8'));
+  const found = db.sources.flatMap((r) => { const v = reliabilityViolations(r); return [...v.errors, ...v.warnings].map((m) => `${r.id}: ${m}`); });
+  assert.deepEqual(found, []);
+});
+
+test('RV2 · a tier:1 or tier:2 record on a host not in the register is an error; tier:3 and tier:4 pass; an undecided host is exempt', () => {
+  const unknown = 'https://www.new-regulator.example/news/x';
+  for (const tier of ['tier:1', 'tier:2']) {
+    const v = reliabilityViolations(srcRec({ url: unknown, tier, type: tier === 'tier:1' ? 'source-type:regulation' : 'source-type:press-release' }));
+    assert.equal(v.errors.length >= 1, true, tier);
+    assert.match(v.errors.join(' '), /not in PUBLISHER_REGISTER/);
+    assert.match(v.errors.join(' '), /docs\/ROADMAP-v2\.md §8/, 'it says what to do: a row, then the register');
+  }
+  for (const tier of ['tier:3', 'tier:4']) assert.deepEqual(reliabilityViolations(srcRec({ url: unknown, tier, type: 'source-type:commentary' })), { errors: [], warnings: [] }, tier);
+  assert.deepEqual(reliabilityViolations(srcRec({ url: 'https://judiciary.house.gov/x', tier: 'tier:2', type: 'source-type:decision', publisher: null })), { errors: [], warnings: [] }, 'awaiting the author: exempt');
+  assert.deepEqual(reliabilityViolations(srcRec({ url: 'https://eucrim.eu/x', tier: 'tier:3', type: 'source-type:commentary', publisher: null })), { errors: [], warnings: [] });
+});
+
+test('RV3 · a tier above the host\'s ceiling, or a type that differs from the CELEX class, is an error', () => {
+  const above = reliabilityViolations(srcRec({ tier: 'tier:1', type: 'source-type:regulation' }));
+  assert.match(above.errors.join(' '), /tier:1 is above the ceiling tier:2/);
+  const portal = reliabilityViolations(srcRec({ url: 'https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng', tier: 'tier:1', type: 'source-type:report', publisher: 'eu' }));
+  assert.match(portal.errors.join(' '), /above the ceiling tier:2/, 'a report on a portal is tier:2 at most');
+  const mismatch = reliabilityViolations(srcRec({ url: 'https://publications.europa.eu/resource/celex/32016R0679', tier: 'tier:1', type: 'source-type:judgment', publisher: 'eu' }));
+  assert.match(mismatch.errors.join(' '), /CELEX class 3R/);
+  assert.match(mismatch.errors.join(' '), /regulation/);
+  const ok = reliabilityViolations(srcRec({ url: 'https://publications.europa.eu/resource/celex/32016R0679', tier: 'tier:1', type: 'source-type:regulation', publisher: 'eu' }));
+  assert.deepEqual(ok, { errors: [], warnings: [] });
+  /* below the ceiling is always allowed */
+  assert.deepEqual(reliabilityViolations(srcRec({ tier: 'tier:4' })), { errors: [], warnings: [] });
+  /* a record with no address, or a malformed tier, is not this check\'s */
+  assert.deepEqual(reliabilityViolations(srcRec({ url: null })), { errors: [], warnings: [] });
+  assert.deepEqual(reliabilityViolations(null), { errors: [], warnings: [] });
+});
+
+test('RV4 · a publisher the register does not give the host is a warning, never an error; a null publisher says nothing', () => {
+  const w = reliabilityViolations(srcRec({ publisher: 'edpb', publisher_name: 'European Data Protection Board' }));
+  assert.deepEqual(w.errors, []);
+  assert.equal(w.warnings.length, 1);
+  assert.match(w.warnings[0], /publisher edpb is not among those the register gives digital-strategy\.ec\.europa\.eu: ec/);
+  assert.deepEqual(reliabilityViolations(srcRec({ publisher: null })), { errors: [], warnings: [] });
+  /* a host entered by decision names its publishers too */
+  assert.deepEqual(reliabilityViolations(srcRec({ url: 'https://www.edps.europa.eu/x', publisher: 'edps', publisher_name: 'European Data Protection Supervisor' })), { errors: [], warnings: [] });
+});
+
+test('RV5 · validate.mjs FAILS on a tier:2 record from an unregistered host, says nothing of the same record at tier:4, and warns on an unexpected publisher — offline', () => {
+  const dir = dataScratch();
+  try {
+    const p = join(dir, 'data', 'sources.json');
+    const base = JSON.parse(readFileSync(p, 'utf8'));
+    const template = base.sources.find((r) => r.tier === 'tier:4' && r.url && !r.reproduces && !r.resolution);
+    const plant = (over) => { const d = structuredClone(base); d.sources.push({ ...template, id: 'src-planted-reliability', url: 'https://www.new-regulator.example/news/x', ...over }); writeFileSync(p, JSON.stringify(d, null, 2)); return runValidator('validate.mjs', [], dir); };
+    /* a data-only scratch has no docs/, so validate exits 1 for other reasons: the lines about the planted record are what is read */
+    const bad = plant({ tier: 'tier:2', type: 'source-type:press-release' });
+    assert.equal(bad.exit, 1);
+    assert.match(bad.out, /✗ SOURCE "src-planted-reliability" tier:2 on new-regulator\.example, which is not in PUBLISHER_REGISTER/);
+    const fine = plant({ tier: 'tier:4' });
+    assert.doesNotMatch(fine.out, /src-planted-reliability/, 'a tier:4 record from a new host raises nothing');
+    const warned = plant({ tier: 'tier:4', url: 'https://digital-strategy.ec.europa.eu/en/news/planted', publisher: 'edpb', publisher_name: 'European Data Protection Board' });
+    assert.match(warned.out, /! SOURCE "src-planted-reliability" publisher edpb is not among those the register gives/);
+    assert.doesNotMatch(warned.out, /✗ SOURCE "src-planted-reliability"/, 'a warning, never an error');
+    const mismatched = plant({ tier: 'tier:1', type: 'source-type:judgment', url: 'https://publications.europa.eu/resource/celex/32016R0679', publisher: 'eu', publisher_name: 'Publications Office of the European Union' });
+    assert.match(mismatched.out, /✗ SOURCE "src-planted-reliability" type source-type:judgment differs from what its address says/);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+  const src = readFileSync(join(ROOT, 'tools', 'source-contract.mjs'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  assert.doesNotMatch(src, /\b(fetch\s*\(|node:https?|node:net)\b/, 'the contract reaches no network');
 });
 
 /* ============================================================
