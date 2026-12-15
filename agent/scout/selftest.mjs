@@ -43,6 +43,10 @@ import { MOCK_DOCUMENTS, MOCK_ENDPOINTS } from './fixtures.mjs';
 import { ENDPOINTS, authorityForUrl, authorityRank, endpointsByPriority, estimateTier } from './authorities.mjs';
 import { documentShape, extractLinks, navigationReason, rankListingLinks, extractPublicationDate, extractPublisher, extractTitle, instrumentTerms, matchInstruments, textOf } from './extract.mjs';
 import { findDuplicates, normaliseTitle, normaliseUrl } from './dedupe.mjs';
+import { verdictOf, verdictsOfDigest, VERDICTS, NOT_CHECKED } from './verdict.mjs';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 
 const REPO = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 
@@ -418,5 +422,132 @@ test('a candidate id is recomputable from the record alone, with nothing to look
       subject: c.url,
     });
     assert.equal(c.candidate_id, recomputed, `${c.candidate_id} cannot be re-derived from its own record`);
+  }
+});
+
+/* --------------------------------- source reliability, automatic: the verdict (piece 2, 15 Dec 2026;
+   docs/ROADMAP-v2.md §8, «Source reliability, automatic: the scope», «… piece 1, the publisher register», «… piece 2, how the
+   verdict establishes a document's type», «… where the hash of a downloaded document lives» and the correction that follows) */
+
+const CK = 'a'.repeat(64);
+const verdictCand = (over = {}) => ({
+  candidate_id: 'cand-test', url: 'https://digital-strategy.ec.europa.eu/en/news/x', authority_class: 'authority:commission',
+  tier_estimate: null, about: ['dma'], retrieval: { retrieved_at: '2026-12-15T01:56:50.745Z', checksum: CK }, ...over,
+});
+
+test('V1 · a candidate on a registered host, retrieved, naming a tracked instrument, is verified — with its ceiling, its hash and what was not checked', () => {
+  const v = verdictOf(verdictCand());
+  assert.equal(v.verdict, 'verified');
+  assert.equal(v.ceiling, 'tier:2');
+  assert.equal(v.publisher.host, 'digital-strategy.ec.europa.eu');
+  assert.deepEqual(v.publisher.publishers, ['ec']);
+  assert.equal(v.type.id, null, 'no CELEX in the address: the type is not established');
+  assert.deepEqual([v.retrieval.sha256, v.retrieval.retrieved_at], [CK, '2026-12-15T01:56:50.745Z'], 'the Scout\'s own retrieval, carried; nothing downloaded here');
+  assert.deepEqual(v.not_checked, [...NOT_CHECKED]);
+  assert.match(NOT_CHECKED.join(' '), /supports/);
+  assert.ok(v.reasons.length >= 3 && v.reasons.every((r) => typeof r === 'string' && r.length > 10));
+});
+
+test('V2 · a host that is not registered, or awaits the author, is held and given no tier — never a plausible one', () => {
+  for (const url of ['https://www.edps.europa.eu/data-protection/x', 'https://example.invalid/x', 'https://judiciary.house.gov/x', 'https://eucrim.eu/x']) {
+    const v = verdictOf(verdictCand({ url, tier_estimate: 'tier:2' }));
+    assert.equal(v.verdict, 'held', url);
+    assert.equal(v.ceiling, null, url);
+    assert.match(v.reasons.join(' '), /not registered|awaits the author/, url);
+  }
+});
+
+test('V3 · held when the Scout\'s own estimate is above what the register allows, or when no tracked instrument is named', () => {
+  /* an ELI address: no CELEX, so the type is not established and a portal's ceiling is tier:2 — the Scout\'s tier:1 is above it */
+  const above = verdictOf(verdictCand({ url: 'https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng', authority_class: 'authority:eur-lex', tier_estimate: 'tier:1', about: ['gdpr'] }));
+  assert.equal(above.verdict, 'held');
+  assert.equal(above.ceiling, 'tier:2');
+  assert.match(above.reasons.join(' '), /estimate tier:1 is above/);
+  const none = verdictOf(verdictCand({ about: [] }));
+  assert.equal(none.verdict, 'held');
+  assert.match(none.reasons.join(' '), /names no tracked instrument/);
+  /* the estimate at or below the ceiling is not a hold */
+  assert.equal(verdictOf(verdictCand({ tier_estimate: 'tier:2' })).verdict, 'verified');
+  assert.equal(verdictOf(verdictCand({ tier_estimate: 'tier:4' })).verdict, 'verified');
+});
+
+test('V4 · tier:1 is within reach only with a CELEX class the corpus types as law or a judgment, on a host that may carry it', () => {
+  const law = verdictOf(verdictCand({ url: 'https://publications.europa.eu/resource/celex/32016R0679', authority_class: 'authority:eur-lex', tier_estimate: 'tier:1', about: ['gdpr'] }));
+  assert.equal(law.verdict, 'verified');
+  assert.equal(law.ceiling, 'tier:1');
+  assert.deepEqual([law.type.id, law.type.class, law.type.celex], ['source-type:regulation', '3R', '32016R0679']);
+  /* the same class on a tier:2 host stays at tier:2 */
+  assert.equal(verdictOf(verdictCand({ url: 'https://digital-strategy.ec.europa.eu/resource/celex/32016R0679', tier_estimate: 'tier:1' })).verdict, 'held');
+  /* a court record is tier:2 whatever the portal says */
+  const rec = verdictOf(verdictCand({ url: 'https://publications.europa.eu/resource/celex/62018TN0511', about: ['gdpr'], tier_estimate: 'tier:2' }));
+  assert.equal(rec.type.id, 'source-type:court-record');
+  assert.equal(rec.ceiling, 'tier:2');
+});
+
+test('V5 · failed: a candidate with no usable record of its retrieval was never read', () => {
+  for (const retrieval of [undefined, null, {}, { retrieved_at: '2026-12-15T01:56:50.745Z' }, { retrieved_at: '2026-12-15T01:56:50.745Z', checksum: 'abc' }, { retrieved_at: 'yesterday', checksum: CK }]) {
+    const v = verdictOf(verdictCand({ retrieval }));
+    assert.equal(v.verdict, 'failed', JSON.stringify(retrieval));
+    assert.match(v.reasons.join(' '), /retrieval/);
+  }
+  assert.equal(verdictOf(null).verdict, 'failed');
+  assert.deepEqual([...VERDICTS], ['verified', 'held', 'failed']);
+});
+
+test('V6 · a verdict says «supports» was not checked and proposes no tier, no record and no claim', () => {
+  const v = verdictOf(verdictCand());
+  assert.deepEqual(Object.keys(v).sort(), ['ceiling', 'not_checked', 'publisher', 'reasons', 'retrieval', 'type', 'verdict']);
+  assert.ok(!('tier' in v) && !('supports' in v) && !('record' in v));
+});
+
+test('V7 · every candidate of every committed digest receives a verdict, and none is verified off the register or above its ceiling', async () => {
+  const { registeredHost, tierCeiling, tierRank } = await import('../../tools/source-contract.mjs');
+  const dir = join(REPO, 'agent', 'scout', 'digests');
+  const files = readdirSync(dir).filter((f) => f.endsWith('.json')).sort();
+  assert.ok(files.length >= 9, 'the committed digests are the realistic fixture');
+  let total = 0;
+  const tally = { verified: 0, held: 0, failed: 0 };
+  for (const f of files) {
+    const digest = JSON.parse(readFileSync(join(dir, f), 'utf8'));
+    const out = verdictsOfDigest(digest);
+    assert.equal(out.rows.length, digest.candidates.length, f);
+    assert.equal(out.counts.verified + out.counts.held + out.counts.failed, digest.candidates.length, f);
+    assert.deepEqual(out.rows.map((r) => r.candidate_id), digest.candidates.map((c) => c.candidate_id), 'the order is the digest\'s');
+    for (const [i, row] of out.rows.entries()) {
+      total += 1; tally[row.verdict] += 1;
+      assert.ok(VERDICTS.includes(row.verdict));
+      if (row.verdict === 'verified') {
+        const c = digest.candidates[i];
+        assert.notEqual(registeredHost(c.url), null, `${c.url} verified off the register`);
+        if (c.tier_estimate) assert.ok(tierRank(c.tier_estimate) >= tierRank(tierCeiling({ url: c.url, type: row.type.id ?? undefined }).ceiling), `${c.url}: estimate above ceiling`);
+      }
+    }
+  }
+  /* not an exact count: the Scout commits a digest each week, and a fixture that grows must not turn the suite red */
+  assert.ok(total >= 94, 'at least the candidates of the nine digests committed when this was written');
+  assert.equal(tally.verified + tally.held + tally.failed, total);
+});
+
+test('V8 · the command reads a digest and prints verdicts; offline, no write; the modules import no network and write nothing', () => {
+  const tmp = mkdtempSync(join(tmpdir(), 'verdict-'));
+  try {
+    const digest = { digest_id: 'digest-test', mode: 'live', candidates: [verdictCand(), verdictCand({ candidate_id: 'cand-2', url: 'https://example.invalid/x' })] };
+    const file = join(tmp, 'digest.json');
+    writeFileSync(file, JSON.stringify(digest));
+    const cli = join(REPO, 'agent', 'scout', 'verify.mjs');
+    const text = execFileSync(process.execPath, [cli, '--digest', file], { encoding: 'utf8' });
+    assert.match(text, /digest-test/);
+    assert.match(text, /verified 1 · held 1 · failed 0/);
+    assert.match(text, /cand-2.*held/s);
+    const json = JSON.parse(execFileSync(process.execPath, [cli, '--digest', file, '--json'], { encoding: 'utf8' }));
+    assert.deepEqual(json.counts, { verified: 1, held: 1, failed: 0 });
+    assert.throws(() => execFileSync(process.execPath, [cli, '--digest', join(tmp, 'absent.json')], { stdio: 'pipe' }));
+    assert.throws(() => execFileSync(process.execPath, [cli], { stdio: 'pipe' }));
+    assert.deepEqual(readdirSync(tmp), ['digest.json'], 'it wrote nothing beside its input');
+  } finally { rmSync(tmp, { recursive: true, force: true }); }
+  const forbidden = /\b(fetch\s*\(|writeFileSync|appendFileSync|createWriteStream|mkdirSync|rmSync|unlinkSync|renameSync|execFileSync|spawn|node:https?|node:net|node:tls|XMLHttpRequest)\b/;
+  for (const f of ['verdict.mjs', 'verify.mjs']) {
+    const src = readFileSync(join(REPO, 'agent', 'scout', f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+    assert.doesNotMatch(src, forbidden, `${f} must neither reach the network nor write`);
   }
 });
