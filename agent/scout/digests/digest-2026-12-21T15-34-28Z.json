@@ -1,0 +1,1684 @@
+{
+  "$schema_version": 1,
+  "$description": "A rendering of one Source Scout run for human triage. This is a PREVIEW, not the record: every field here is a pointer or a summary of the SourceCandidate / DataGap records the run actually produced, which live only in agent/records/<trace_id>.jsonl (regenerable, git-ignored, uploaded as this run's workflow artifact). A candidate here is not a data/sources.json record and cannot become one until a human opens the document and reads it — AI-SAFE-BOUNDARIES.md §3.",
+  "$boundaries": "Generated read-only from a completed Scout run and from data/sources.json, read but never written. matches_bibliography and matches_prior_digest are REPORT-LAYER annotations — the Scout itself does not compute them (docs/SOURCE-SCOUT.md, known limitation 6) and they are never written back into any contract record.",
+  "digest_id": "digest-2026-12-21T15-34-28Z",
+  "trace_id": "28193c02a6750d4fd0675afa60425110",
+  "run_id": "2994ec8cabfa0520",
+  "mode": "live",
+  "generated_at": "2026-12-21T15:34:28.567Z",
+  "started_at": "2026-12-21T15:34:02.166Z",
+  "duration_ms": 26401,
+  "environment": {
+    "env": "github-actions",
+    "node": "v22.24.0",
+    "runner_os": "Linux",
+    "workflow": "Source Scout",
+    "run_id": "50835302797",
+    "run_attempt": "1",
+    "event_name": "schedule",
+    "ref_name": "main",
+    "sha": "26638f01306a612be46f18aa87646becf7f61ab3"
+  },
+  "status": "degraded",
+  "totals": {
+    "candidates": 18,
+    "new_against_bibliography": 17,
+    "duplicate_of_bibliography": 1,
+    "new_against_prior_digests": 5,
+    "previously_proposed": 13,
+    "high_relevance": 18,
+    "gaps": 1,
+    "failed_by_egress_policy": 0,
+    "failed_other": 1,
+    "screened_out": 2,
+    "fetched": 26,
+    "prior_digests_read": 11,
+    "reliability": {
+      "verified": 18,
+      "held": 0,
+      "failed": 0
+    },
+    "drafts": 17
+  },
+  "reliability_not_checked": [
+    "supports: whether the source says what a claim says — a person reads the document",
+    "the document's text: the Scout's own match of tracked instruments (about) is reused, not re-read"
+  ],
+  "relevance_thresholds": [
+    {
+      "band": "high",
+      "min": 0.75
+    },
+    {
+      "band": "medium",
+      "min": 0.5
+    },
+    {
+      "band": "low",
+      "min": 0
+    }
+  ],
+  "unreadable_prior_digests": [],
+  "candidates": [
+    {
+      "candidate_id": "cand-a27703fae45b",
+      "url": "https://digital-strategy.ec.europa.eu/en/news/aliexpress-outlines-corrective-measures-terminate-breaches-digital-services-act",
+      "title": "AliExpress outlines corrective measures to terminate breaches of the Digital Services Act",
+      "publisher": "Shaping Europe’s digital future",
+      "publication_date": "unknown",
+      "authority_class": "authority:commission",
+      "tier_estimate": null,
+      "confidence": 0.75,
+      "relevance_band": "high",
+      "relevance": "Mentions dsa (alias \"digital services act\", 8×). Whether it is a development in any of them is not established here.",
+      "about": [
+        "dsa"
+      ],
+      "state": "proposed",
+      "duplicate_candidate_ids": [],
+      "matches_bibliography": null,
+      "matches_prior_digest": null,
+      "retrieval": {
+        "retrieved_at": "2026-12-21T15:34:04.292Z",
+        "checksum": "436d030a78f61cca26560a6033bdaecc292417ac1b019e73069ae1f840e00b1c"
+      },
+      "reliability": {
+        "verdict": "verified",
+        "reasons": [
+          "retrieved 2026-12-21T15:34:04.292Z, SHA-256 436d030a78f6… recorded by the Scout",
+          "Digital-strategy.ec.europa.eu is registered with ceiling tier:2",
+          "The address carries no CELEX: the type is not established",
+          "The document names a tracked instrument: dsa"
+        ],
+        "ceiling": "tier:2",
+        "type": {
+          "id": null,
+          "class": null,
+          "celex": null
+        },
+        "publisher": {
+          "host": "digital-strategy.ec.europa.eu",
+          "publishers": [
+            "ec"
+          ]
+        }
+      },
+      "draft_record": {
+        "composed": {
+          "tier": "tier:2",
+          "publisher": "ec",
+          "publisher_name": "European Commission",
+          "title": "AliExpress outlines corrective measures to terminate breaches of the Digital Services Act",
+          "url": "https://digital-strategy.ec.europa.eu/en/news/aliexpress-outlines-corrective-measures-terminate-breaches-digital-services-act"
+        },
+        "suggested": {
+          "id": "src-ec-aliexpress-outlines-corrective-measures-to-t",
+          "note": "a suggestion only: an id names the record for good and is never renamed once merged — choose it when you write the record"
+        },
+        "open": [
+          {
+            "field": "type",
+            "why": "the address carries no CELEX: the type is not established; the ceiling is tier:2"
+          },
+          {
+            "field": "accessed",
+            "why": "by the contract, when a person last looked at the document: the machine's retrieval is not that"
+          },
+          {
+            "field": "url_status",
+            "why": "a stored assertion tied to the accessed date, which is a person's"
+          },
+          {
+            "field": "published",
+            "why": "read from the document by a person: a date taken from a page's markup can be the wrong one, and a precision must not be invented"
+          },
+          {
+            "field": "language",
+            "why": "which language edition the person read"
+          },
+          {
+            "field": "note",
+            "why": "what the record can and cannot support, in the words of whoever read the document"
+          }
+        ]
+      }
+    },
+    {
+      "candidate_id": "cand-5d763c7cec07",
+      "url": "https://digital-strategy.ec.europa.eu/en/news/commission-designates-amazons-and-microsofts-cloud-services-under-digital-markets-act",
+      "title": "Commission designates Amazon's and Microsoft's cloud services under the Digital Markets Act",
+      "publisher": "Shaping Europe’s digital future",
+      "publication_date": "unknown",
+      "authority_class": "authority:commission",
+      "tier_estimate": null,
+      "confidence": 0.75,
+      "relevance_band": "high",
+      "relevance": "Mentions dma (alias \"digital markets act\", 8×). Whether it is a development in any of them is not established here.",
+      "about": [
+        "dma"
+      ],
+      "state": "proposed",
+      "duplicate_candidate_ids": [
+        "cand-6ba8a1ea7881"
+      ],
+      "matches_bibliography": null,
+      "matches_prior_digest": {
+        "matched_on": "url",
+        "confidence": "exact",
+        "ref": {
+          "origin": "digest digest-2026-12-15T01-57-15Z",
+          "candidate_id": "cand-5d763c7cec07",
+          "title": "Commission designates Amazon's and Microsoft's cloud services under the Digital Markets Act",
+          "url": "https://digital-strategy.ec.europa.eu/en/news/commission-designates-amazons-and-microsofts-cloud-services-under-digital-markets-act"
+        }
+      },
+      "retrieval": {
+        "retrieved_at": "2026-12-21T15:34:05.363Z",
+        "checksum": "70e57eb1c0a9dea62ba05b93d87f1f81ea134950b9d5d6407201c7c35f413d55"
+      },
+      "reliability": {
+        "verdict": "verified",
+        "reasons": [
+          "retrieved 2026-12-21T15:34:05.363Z, SHA-256 70e57eb1c0a9… recorded by the Scout",
+          "Digital-strategy.ec.europa.eu is registered with ceiling tier:2",
+          "The address carries no CELEX: the type is not established",
+          "The document names a tracked instrument: dma"
+        ],
+        "ceiling": "tier:2",
+        "type": {
+          "id": null,
+          "class": null,
+          "celex": null
+        },
+        "publisher": {
+          "host": "digital-strategy.ec.europa.eu",
+          "publishers": [
+            "ec"
+          ]
+        }
+      },
+      "draft_record": {
+        "composed": {
+          "tier": "tier:2",
+          "publisher": "ec",
+          "publisher_name": "European Commission",
+          "title": "Commission designates Amazon's and Microsoft's cloud services under the Digital Markets Act",
+          "url": "https://digital-strategy.ec.europa.eu/en/news/commission-designates-amazons-and-microsofts-cloud-services-under-digital-markets-act"
+        },
+        "suggested": {
+          "id": "src-ec-commission-designates-amazon-s-and-microsoft",
+          "note": "a suggestion only: an id names the record for good and is never renamed once merged — choose it when you write the record"
+        },
+        "open": [
+          {
+            "field": "type",
+            "why": "the address carries no CELEX: the type is not established; the ceiling is tier:2"
+          },
+          {
+            "field": "accessed",
+            "why": "by the contract, when a person last looked at the document: the machine's retrieval is not that"
+          },
+          {
+            "field": "url_status",
+            "why": "a stored assertion tied to the accessed date, which is a person's"
+          },
+          {
+            "field": "published",
+            "why": "read from the document by a person: a date taken from a page's markup can be the wrong one, and a precision must not be invented"
+          },
+          {
+            "field": "language",
+            "why": "which language edition the person read"
+          },
+          {
+            "field": "note",
+            "why": "what the record can and cannot support, in the words of whoever read the document"
+          }
+        ]
+      }
+    },
+    {
+      "candidate_id": "cand-7f60c1eb527d",
+      "url": "https://digital-strategy.ec.europa.eu/en/news/eu-ban-ai-nudification-apps-starts-apply",
+      "title": "EU ban on AI ‘nudification' apps starts to apply",
+      "publisher": "Shaping Europe’s digital future",
+      "publication_date": "unknown",
+      "authority_class": "authority:commission",
+      "tier_estimate": null,
+      "confidence": 0.75,
+      "relevance_band": "high",
+      "relevance": "Mentions dsa (alias \"digital services act\", 1×); ai-act (short_name \"AI Act\", 2×). Whether it is a development in any of them is not established here.",
+      "about": [
+        "dsa",
+        "ai-act"
+      ],
+      "state": "proposed",
+      "duplicate_candidate_ids": [],
+      "matches_bibliography": null,
+      "matches_prior_digest": {
+        "matched_on": "url",
+        "confidence": "exact",
+        "ref": {
+          "origin": "digest digest-2026-12-15T01-57-15Z",
+          "candidate_id": "cand-7f60c1eb527d",
+          "title": "EU ban on AI ‘nudification' apps starts to apply",
+          "url": "https://digital-strategy.ec.europa.eu/en/news/eu-ban-ai-nudification-apps-starts-apply"
+        }
+      },
+      "retrieval": {
+        "retrieved_at": "2026-12-21T15:34:06.362Z",
+        "checksum": "2bcb286f68a02ae135a817b05d186c6034adfecf6436ca26781d3e1248f2d314"
+      },
+      "reliability": {
+        "verdict": "verified",
+        "reasons": [
+          "retrieved 2026-12-21T15:34:06.362Z, SHA-256 2bcb286f68a0… recorded by the Scout",
+          "Digital-strategy.ec.europa.eu is registered with ceiling tier:2",
+          "The address carries no CELEX: the type is not established",
+          "The document names 2 tracked instruments: dsa, ai-act"
+        ],
+        "ceiling": "tier:2",
+        "type": {
+          "id": null,
+          "class": null,
+          "celex": null
+        },
+        "publisher": {
+          "host": "digital-strategy.ec.europa.eu",
+          "publishers": [
+            "ec"
+          ]
+        }
+      },
+      "draft_record": {
+        "composed": {
+          "tier": "tier:2",
+          "publisher": "ec",
+          "publisher_name": "European Commission",
+          "title": "EU ban on AI ‘nudification' apps starts to apply",
+          "url": "https://digital-strategy.ec.europa.eu/en/news/eu-ban-ai-nudification-apps-starts-apply"
+        },
+        "suggested": {
+          "id": "src-ec-eu-ban-on-ai-nudification-apps-starts-to-app",
+          "note": "a suggestion only: an id names the record for good and is never renamed once merged — choose it when you write the record"
+        },
+        "open": [
+          {
+            "field": "type",
+            "why": "the address carries no CELEX: the type is not established; the ceiling is tier:2"
+          },
+          {
+            "field": "accessed",
+            "why": "by the contract, when a person last looked at the document: the machine's retrieval is not that"
+          },
+          {
+            "field": "url_status",
+            "why": "a stored assertion tied to the accessed date, which is a person's"
+          },
+          {
+            "field": "published",
+            "why": "read from the document by a person: a date taken from a page's markup can be the wrong one, and a precision must not be invented"
+          },
+          {
+            "field": "language",
+            "why": "which language edition the person read"
+          },
+          {
+            "field": "note",
+            "why": "what the record can and cannot support, in the words of whoever read the document"
+          }
+        ]
+      }
+    },
+    {
+      "candidate_id": "cand-a98e785e9faf",
+      "url": "https://digital-markets-act.ec.europa.eu/factsheet-how-dma-ensures-businesses-using-bookingcom-are-free-set-their-prices-and-bookingcom-2026-09-28_en",
+      "title": "Factsheet - How the DMA ensures businesses using Booking.com are free to set their prices on and off Booking.com",
+      "publisher": "Digital Markets Act (DMA)",
+      "publication_date": "unknown",
+      "authority_class": "authority:commission",
+      "tier_estimate": null,
+      "confidence": 0.75,
+      "relevance_band": "high",
+      "relevance": "Mentions dma (alias \"digital markets act\", 6×); dsa (alias \"digital services act\", 1×). Whether it is a development in any of them is not established here.",
+      "about": [
+        "dma",
+        "dsa"
+      ],
+      "state": "proposed",
+      "duplicate_candidate_ids": [],
+      "matches_bibliography": null,
+      "matches_prior_digest": {
+        "matched_on": "url",
+        "confidence": "exact",
+        "ref": {
+          "origin": "digest digest-2026-10-12T15-34-12Z",
+          "candidate_id": "cand-a98e785e9faf",
+          "title": "Factsheet - How the DMA ensures businesses using Booking.com are free to set their prices on and off Booking.com",
+          "url": "https://digital-markets-act.ec.europa.eu/factsheet-how-dma-ensures-businesses-using-bookingcom-are-free-set-their-prices-and-bookingcom-2026-09-28_en"
+        }
+      },
+      "retrieval": {
+        "retrieved_at": "2026-12-21T15:34:09.748Z",
+        "checksum": "a61dfcf5f0a27d54e73feae4e41d1b23c7282665d584f7577ba19da165224e27"
+      },
+      "reliability": {
+        "verdict": "verified",
+        "reasons": [
+          "retrieved 2026-12-21T15:34:09.748Z, SHA-256 a61dfcf5f0a2… recorded by the Scout",
+          "Digital-markets-act.ec.europa.eu is registered with ceiling tier:2",
+          "The address carries no CELEX: the type is not established",
+          "The document names 2 tracked instruments: dma, dsa"
+        ],
+        "ceiling": "tier:2",
+        "type": {
+          "id": null,
+          "class": null,
+          "celex": null
+        },
+        "publisher": {
+          "host": "digital-markets-act.ec.europa.eu",
+          "publishers": [
+            "ec"
+          ]
+        }
+      },
+      "draft_record": {
+        "composed": {
+          "tier": "tier:2",
+          "publisher": "ec",
+          "publisher_name": "European Commission",
+          "title": "Factsheet - How the DMA ensures businesses using Booking.com are free to set their prices on and off Booking.com",
+          "url": "https://digital-markets-act.ec.europa.eu/factsheet-how-dma-ensures-businesses-using-bookingcom-are-free-set-their-prices-and-bookingcom-2026-09-28_en"
+        },
+        "suggested": {
+          "id": "src-ec-factsheet-how-the-dma-ensures-businesses-usi",
+          "note": "a suggestion only: an id names the record for good and is never renamed once merged — choose it when you write the record"
+        },
+        "open": [
+          {
+            "field": "type",
+            "why": "the address carries no CELEX: the type is not established; the ceiling is tier:2"
+          },
+          {
+            "field": "accessed",
+            "why": "by the contract, when a person last looked at the document: the machine's retrieval is not that"
+          },
+          {
+            "field": "url_status",
+            "why": "a stored assertion tied to the accessed date, which is a person's"
+          },
+          {
+            "field": "published",
+            "why": "read from the document by a person: a date taken from a page's markup can be the wrong one, and a precision must not be invented"
+          },
+          {
+            "field": "language",
+            "why": "which language edition the person read"
+          },
+          {
+            "field": "note",
+            "why": "what the record can and cannot support, in the words of whoever read the document"
+          }
+        ]
+      }
+    },
+    {
+      "candidate_id": "cand-6ba8a1ea7881",
+      "url": "https://digital-markets-act.ec.europa.eu/commission-designates-amazons-and-microsofts-cloud-services-under-digital-markets-act-2026-12-08_en",
+      "title": "Commission designates Amazon's and Microsoft's cloud services under the Digital Markets Act",
+      "publisher": "Digital Markets Act (DMA)",
+      "publication_date": "unknown",
+      "authority_class": "authority:commission",
+      "tier_estimate": null,
+      "confidence": 0.75,
+      "relevance_band": "high",
+      "relevance": "Mentions dma (alias \"digital markets act\", 8×); dsa (alias \"digital services act\", 1×). Whether it is a development in any of them is not established here.",
+      "about": [
+        "dma",
+        "dsa"
+      ],
+      "state": "proposed",
+      "duplicate_candidate_ids": [
+        "cand-5d763c7cec07"
+      ],
+      "matches_bibliography": null,
+      "matches_prior_digest": {
+        "matched_on": "url",
+        "confidence": "exact",
+        "ref": {
+          "origin": "digest digest-2026-12-15T01-57-15Z",
+          "candidate_id": "cand-6ba8a1ea7881",
+          "title": "Commission designates Amazon's and Microsoft's cloud services under the Digital Markets Act",
+          "url": "https://digital-markets-act.ec.europa.eu/commission-designates-amazons-and-microsofts-cloud-services-under-digital-markets-act-2026-12-08_en"
+        }
+      },
+      "retrieval": {
+        "retrieved_at": "2026-12-21T15:34:10.721Z",
+        "checksum": "15f84be4b79ebf827306a4acfd0ec3b03d9bdd918f4ba3593091670cfc219ef5"
+      },
+      "reliability": {
+        "verdict": "verified",
+        "reasons": [
+          "retrieved 2026-12-21T15:34:10.721Z, SHA-256 15f84be4b79e… recorded by the Scout",
+          "Digital-markets-act.ec.europa.eu is registered with ceiling tier:2",
+          "The address carries no CELEX: the type is not established",
+          "The document names 2 tracked instruments: dma, dsa"
+        ],
+        "ceiling": "tier:2",
+        "type": {
+          "id": null,
+          "class": null,
+          "celex": null
+        },
+        "publisher": {
+          "host": "digital-markets-act.ec.europa.eu",
+          "publishers": [
+            "ec"
+          ]
+        }
+      },
+      "draft_record": {
+        "composed": {
+          "tier": "tier:2",
+          "publisher": "ec",
+          "publisher_name": "European Commission",
+          "title": "Commission designates Amazon's and Microsoft's cloud services under the Digital Markets Act",
+          "url": "https://digital-markets-act.ec.europa.eu/commission-designates-amazons-and-microsofts-cloud-services-under-digital-markets-act-2026-12-08_en"
+        },
+        "suggested": {
+          "id": "src-ec-commission-designates-amazon-s-and-microsoft",
+          "note": "a suggestion only: an id names the record for good and is never renamed once merged — choose it when you write the record"
+        },
+        "open": [
+          {
+            "field": "type",
+            "why": "the address carries no CELEX: the type is not established; the ceiling is tier:2"
+          },
+          {
+            "field": "accessed",
+            "why": "by the contract, when a person last looked at the document: the machine's retrieval is not that"
+          },
+          {
+            "field": "url_status",
+            "why": "a stored assertion tied to the accessed date, which is a person's"
+          },
+          {
+            "field": "published",
+            "why": "read from the document by a person: a date taken from a page's markup can be the wrong one, and a precision must not be invented"
+          },
+          {
+            "field": "language",
+            "why": "which language edition the person read"
+          },
+          {
+            "field": "note",
+            "why": "what the record can and cannot support, in the words of whoever read the document"
+          }
+        ]
+      }
+    },
+    {
+      "candidate_id": "cand-d24f37949b72",
+      "url": "https://digital-markets-act.ec.europa.eu/seventh-meeting-digital-markets-act-high-level-group-2026-11-17_en",
+      "title": "Seventh meeting of the Digital Markets Act High-Level Group",
+      "publisher": "Digital Markets Act (DMA)",
+      "publication_date": "unknown",
+      "authority_class": "authority:commission",
+      "tier_estimate": null,
+      "confidence": 0.75,
+      "relevance_band": "high",
+      "relevance": "Mentions dma (alias \"digital markets act\", 9×); dsa (alias \"digital services act\", 2×); ai-act (alias \"artificial intelligence act\", 1×). Whether it is a development in any of them is not established here.",
+      "about": [
+        "dma",
+        "dsa",
+        "ai-act"
+      ],
+      "state": "proposed",
+      "duplicate_candidate_ids": [],
+      "matches_bibliography": null,
+      "matches_prior_digest": {
+        "matched_on": "url",
+        "confidence": "exact",
+        "ref": {
+          "origin": "digest digest-2026-11-23T18-18-06Z",
+          "candidate_id": "cand-d24f37949b72",
+          "title": "Seventh meeting of the Digital Markets Act High-Level Group",
+          "url": "https://digital-markets-act.ec.europa.eu/seventh-meeting-digital-markets-act-high-level-group-2026-11-17_en"
+        }
+      },
+      "retrieval": {
+        "retrieved_at": "2026-12-21T15:34:11.689Z",
+        "checksum": "7e45e0eebb588d030da2fbf6713aab9950ca7a25ad4a8dc96917a322afd2333d"
+      },
+      "reliability": {
+        "verdict": "verified",
+        "reasons": [
+          "retrieved 2026-12-21T15:34:11.689Z, SHA-256 7e45e0eebb58… recorded by the Scout",
+          "Digital-markets-act.ec.europa.eu is registered with ceiling tier:2",
+          "The address carries no CELEX: the type is not established",
+          "The document names 3 tracked instruments: dma, dsa, ai-act"
+        ],
+        "ceiling": "tier:2",
+        "type": {
+          "id": null,
+          "class": null,
+          "celex": null
+        },
+        "publisher": {
+          "host": "digital-markets-act.ec.europa.eu",
+          "publishers": [
+            "ec"
+          ]
+        }
+      },
+      "draft_record": {
+        "composed": {
+          "tier": "tier:2",
+          "publisher": "ec",
+          "publisher_name": "European Commission",
+          "title": "Seventh meeting of the Digital Markets Act High-Level Group",
+          "url": "https://digital-markets-act.ec.europa.eu/seventh-meeting-digital-markets-act-high-level-group-2026-11-17_en"
+        },
+        "suggested": {
+          "id": "src-ec-seventh-meeting-of-the-digital-markets-act-h",
+          "note": "a suggestion only: an id names the record for good and is never renamed once merged — choose it when you write the record"
+        },
+        "open": [
+          {
+            "field": "type",
+            "why": "the address carries no CELEX: the type is not established; the ceiling is tier:2"
+          },
+          {
+            "field": "accessed",
+            "why": "by the contract, when a person last looked at the document: the machine's retrieval is not that"
+          },
+          {
+            "field": "url_status",
+            "why": "a stored assertion tied to the accessed date, which is a person's"
+          },
+          {
+            "field": "published",
+            "why": "read from the document by a person: a date taken from a page's markup can be the wrong one, and a precision must not be invented"
+          },
+          {
+            "field": "language",
+            "why": "which language edition the person read"
+          },
+          {
+            "field": "note",
+            "why": "what the record can and cannot support, in the words of whoever read the document"
+          }
+        ]
+      }
+    },
+    {
+      "candidate_id": "cand-51ac40bb90d6",
+      "url": "https://digital-markets-act.ec.europa.eu/commission-fines-google-eur890-million-breaches-digital-markets-act-2026-07-23_en",
+      "title": "Commission fines Google €890 million for breaches of the Digital Markets Act",
+      "publisher": "Digital Markets Act (DMA)",
+      "publication_date": "unknown",
+      "authority_class": "authority:commission",
+      "tier_estimate": null,
+      "confidence": 0.75,
+      "relevance_band": "high",
+      "relevance": "Mentions dma (alias \"digital markets act\", 9×); dsa (alias \"digital services act\", 1×). Whether it is a development in any of them is not established here.",
+      "about": [
+        "dma",
+        "dsa"
+      ],
+      "state": "proposed",
+      "duplicate_candidate_ids": [],
+      "matches_bibliography": {
+        "matched_on": "url",
+        "confidence": "exact",
+        "ref": {
+          "origin": "data/sources.json",
+          "id": "src-ec-google-dma-fine-2026",
+          "title": "Commission fines Google €890 million for breaches of the Digital Markets Act",
+          "url": "https://digital-markets-act.ec.europa.eu/commission-fines-google-eur890-million-breaches-digital-markets-act-2026-07-23_en"
+        }
+      },
+      "matches_prior_digest": {
+        "matched_on": "url",
+        "confidence": "exact",
+        "ref": {
+          "origin": "digest digest-2026-10-12T15-34-12Z",
+          "candidate_id": "cand-51ac40bb90d6",
+          "title": "Commission fines Google €890 million for breaches of the Digital Markets Act",
+          "url": "https://digital-markets-act.ec.europa.eu/commission-fines-google-eur890-million-breaches-digital-markets-act-2026-07-23_en"
+        }
+      },
+      "retrieval": {
+        "retrieved_at": "2026-12-21T15:34:12.314Z",
+        "checksum": "5419886534e6ee679bb2f2cd9ad2653044979b35d876fa496314dfc093c7e59d"
+      },
+      "reliability": {
+        "verdict": "verified",
+        "reasons": [
+          "retrieved 2026-12-21T15:34:12.314Z, SHA-256 5419886534e6… recorded by the Scout",
+          "Digital-markets-act.ec.europa.eu is registered with ceiling tier:2",
+          "The address carries no CELEX: the type is not established",
+          "The document names 2 tracked instruments: dma, dsa"
+        ],
+        "ceiling": "tier:2",
+        "type": {
+          "id": null,
+          "class": null,
+          "celex": null
+        },
+        "publisher": {
+          "host": "digital-markets-act.ec.europa.eu",
+          "publishers": [
+            "ec"
+          ]
+        }
+      },
+      "draft_record": null
+    },
+    {
+      "candidate_id": "cand-79b423286845",
+      "url": "https://www.edpb.europa.eu/news/end-of-year-message-from-edpb-chair-anu-talus_en",
+      "title": "End of year message from EDPB Chair Anu Talus | European Data Protection Board",
+      "publisher": null,
+      "publication_date": "2026-12-18T12:00:00Z",
+      "authority_class": "authority:edpb",
+      "tier_estimate": "tier:2",
+      "confidence": 0.75,
+      "relevance_band": "high",
+      "relevance": "Mentions gdpr (alias \"general data protection regulation\", 1×). Whether it is a development in any of them is not established here.",
+      "about": [
+        "gdpr"
+      ],
+      "state": "proposed",
+      "duplicate_candidate_ids": [],
+      "matches_bibliography": null,
+      "matches_prior_digest": null,
+      "retrieval": {
+        "retrieved_at": "2026-12-21T15:34:14.538Z",
+        "checksum": "e477c927ca07e4d3d2f24cc3ea08be1d21eee1280b3c86bc2cb38489de83edf2"
+      },
+      "reliability": {
+        "verdict": "verified",
+        "reasons": [
+          "retrieved 2026-12-21T15:34:14.538Z, SHA-256 e477c927ca07… recorded by the Scout",
+          "Edpb.europa.eu is registered with ceiling tier:2",
+          "The address carries no CELEX: the type is not established",
+          "The document names a tracked instrument: gdpr",
+          "The Scout's estimate tier:2 is within the ceiling tier:2"
+        ],
+        "ceiling": "tier:2",
+        "type": {
+          "id": null,
+          "class": null,
+          "celex": null
+        },
+        "publisher": {
+          "host": "edpb.europa.eu",
+          "publishers": [
+            "edpb"
+          ]
+        }
+      },
+      "draft_record": {
+        "composed": {
+          "tier": "tier:2",
+          "publisher": "edpb",
+          "publisher_name": "European Data Protection Board",
+          "title": "End of year message from EDPB Chair Anu Talus | European Data Protection Board",
+          "url": "https://www.edpb.europa.eu/news/end-of-year-message-from-edpb-chair-anu-talus_en"
+        },
+        "suggested": {
+          "id": "src-edpb-end-of-year-message-from-edpb-chair-anu-talu",
+          "note": "a suggestion only: an id names the record for good and is never renamed once merged — choose it when you write the record"
+        },
+        "open": [
+          {
+            "field": "type",
+            "why": "the address carries no CELEX: the type is not established; the ceiling is tier:2"
+          },
+          {
+            "field": "accessed",
+            "why": "by the contract, when a person last looked at the document: the machine's retrieval is not that"
+          },
+          {
+            "field": "url_status",
+            "why": "a stored assertion tied to the accessed date, which is a person's"
+          },
+          {
+            "field": "published",
+            "why": "read from the document by a person: a date taken from a page's markup can be the wrong one, and a precision must not be invented"
+          },
+          {
+            "field": "language",
+            "why": "which language edition the person read"
+          },
+          {
+            "field": "note",
+            "why": "what the record can and cannot support, in the words of whoever read the document"
+          }
+        ]
+      }
+    },
+    {
+      "candidate_id": "cand-0bda0d2cc453",
+      "url": "https://www.edpb.europa.eu/news/polish-dpa-fines-courier-company-eur-2-728-232-for-gdpr-breach_en",
+      "title": "Polish DPA fines courier company EUR 2 728 232 for GDPR breach | European Data Protection Board",
+      "publisher": null,
+      "publication_date": "2026-12-17T12:00:00Z",
+      "authority_class": "authority:edpb",
+      "tier_estimate": "tier:2",
+      "confidence": 0.75,
+      "relevance_band": "high",
+      "relevance": "Mentions gdpr (short_name \"GDPR\", 6×). Whether it is a development in any of them is not established here.",
+      "about": [
+        "gdpr"
+      ],
+      "state": "proposed",
+      "duplicate_candidate_ids": [],
+      "matches_bibliography": null,
+      "matches_prior_digest": null,
+      "retrieval": {
+        "retrieved_at": "2026-12-21T15:34:15.540Z",
+        "checksum": "771c1a3574c7b26330744ebe3e97723369a32122a9011f5273831b98d2973181"
+      },
+      "reliability": {
+        "verdict": "verified",
+        "reasons": [
+          "retrieved 2026-12-21T15:34:15.540Z, SHA-256 771c1a3574c7… recorded by the Scout",
+          "Edpb.europa.eu is registered with ceiling tier:2",
+          "The address carries no CELEX: the type is not established",
+          "The document names a tracked instrument: gdpr",
+          "The Scout's estimate tier:2 is within the ceiling tier:2"
+        ],
+        "ceiling": "tier:2",
+        "type": {
+          "id": null,
+          "class": null,
+          "celex": null
+        },
+        "publisher": {
+          "host": "edpb.europa.eu",
+          "publishers": [
+            "edpb"
+          ]
+        }
+      },
+      "draft_record": {
+        "composed": {
+          "tier": "tier:2",
+          "publisher": "edpb",
+          "publisher_name": "European Data Protection Board",
+          "title": "Polish DPA fines courier company EUR 2 728 232 for GDPR breach | European Data Protection Board",
+          "url": "https://www.edpb.europa.eu/news/polish-dpa-fines-courier-company-eur-2-728-232-for-gdpr-breach_en"
+        },
+        "suggested": {
+          "id": "src-edpb-polish-dpa-fines-courier-company-eur-2-728-2",
+          "note": "a suggestion only: an id names the record for good and is never renamed once merged — choose it when you write the record"
+        },
+        "open": [
+          {
+            "field": "type",
+            "why": "the address carries no CELEX: the type is not established; the ceiling is tier:2"
+          },
+          {
+            "field": "accessed",
+            "why": "by the contract, when a person last looked at the document: the machine's retrieval is not that"
+          },
+          {
+            "field": "url_status",
+            "why": "a stored assertion tied to the accessed date, which is a person's"
+          },
+          {
+            "field": "published",
+            "why": "read from the document by a person: a date taken from a page's markup can be the wrong one, and a precision must not be invented"
+          },
+          {
+            "field": "language",
+            "why": "which language edition the person read"
+          },
+          {
+            "field": "note",
+            "why": "what the record can and cannot support, in the words of whoever read the document"
+          }
+        ]
+      }
+    },
+    {
+      "candidate_id": "cand-3556b7b2c98b",
+      "url": "https://www.edpb.europa.eu/news/polish-dpa-fines-food-delivery-platform-glovo-eur-1-404-000_en",
+      "title": "Polish DPA fines food delivery platform Glovo EUR 1 404 000 | European Data Protection Board",
+      "publisher": null,
+      "publication_date": "2026-12-17T12:00:00Z",
+      "authority_class": "authority:edpb",
+      "tier_estimate": "tier:2",
+      "confidence": 0.75,
+      "relevance_band": "high",
+      "relevance": "Mentions gdpr (short_name \"GDPR\", 3×). Whether it is a development in any of them is not established here.",
+      "about": [
+        "gdpr"
+      ],
+      "state": "proposed",
+      "duplicate_candidate_ids": [],
+      "matches_bibliography": null,
+      "matches_prior_digest": null,
+      "retrieval": {
+        "retrieved_at": "2026-12-21T15:34:16.538Z",
+        "checksum": "a21ddb30e857ed85af8ba0f7bd04ac269f74a8f3f3702b9655ee0d803434e13c"
+      },
+      "reliability": {
+        "verdict": "verified",
+        "reasons": [
+          "retrieved 2026-12-21T15:34:16.538Z, SHA-256 a21ddb30e857… recorded by the Scout",
+          "Edpb.europa.eu is registered with ceiling tier:2",
+          "The address carries no CELEX: the type is not established",
+          "The document names a tracked instrument: gdpr",
+          "The Scout's estimate tier:2 is within the ceiling tier:2"
+        ],
+        "ceiling": "tier:2",
+        "type": {
+          "id": null,
+          "class": null,
+          "celex": null
+        },
+        "publisher": {
+          "host": "edpb.europa.eu",
+          "publishers": [
+            "edpb"
+          ]
+        }
+      },
+      "draft_record": {
+        "composed": {
+          "tier": "tier:2",
+          "publisher": "edpb",
+          "publisher_name": "European Data Protection Board",
+          "title": "Polish DPA fines food delivery platform Glovo EUR 1 404 000 | European Data Protection Board",
+          "url": "https://www.edpb.europa.eu/news/polish-dpa-fines-food-delivery-platform-glovo-eur-1-404-000_en"
+        },
+        "suggested": {
+          "id": "src-edpb-polish-dpa-fines-food-delivery-platform-glov",
+          "note": "a suggestion only: an id names the record for good and is never renamed once merged — choose it when you write the record"
+        },
+        "open": [
+          {
+            "field": "type",
+            "why": "the address carries no CELEX: the type is not established; the ceiling is tier:2"
+          },
+          {
+            "field": "accessed",
+            "why": "by the contract, when a person last looked at the document: the machine's retrieval is not that"
+          },
+          {
+            "field": "url_status",
+            "why": "a stored assertion tied to the accessed date, which is a person's"
+          },
+          {
+            "field": "published",
+            "why": "read from the document by a person: a date taken from a page's markup can be the wrong one, and a precision must not be invented"
+          },
+          {
+            "field": "language",
+            "why": "which language edition the person read"
+          },
+          {
+            "field": "note",
+            "why": "what the record can and cannot support, in the words of whoever read the document"
+          }
+        ]
+      }
+    },
+    {
+      "candidate_id": "cand-5dfa44c38339",
+      "url": "https://www.edpb.europa.eu/news/polish-dpa-fines-housing-community-eur-1-155-for-failing-to-notify-data-breach_en",
+      "title": "Polish DPA fines housing community EUR 1 155 for failing to notify data breach | European Data Protection Board",
+      "publisher": null,
+      "publication_date": "2026-12-17T12:00:00Z",
+      "authority_class": "authority:edpb",
+      "tier_estimate": "tier:2",
+      "confidence": 0.75,
+      "relevance_band": "high",
+      "relevance": "Mentions gdpr (short_name \"GDPR\", 2×). Whether it is a development in any of them is not established here.",
+      "about": [
+        "gdpr"
+      ],
+      "state": "proposed",
+      "duplicate_candidate_ids": [],
+      "matches_bibliography": null,
+      "matches_prior_digest": null,
+      "retrieval": {
+        "retrieved_at": "2026-12-21T15:34:17.540Z",
+        "checksum": "33634100372b70427fab54716bedba688dc342be8448b2dbeb32ef60fc2335b8"
+      },
+      "reliability": {
+        "verdict": "verified",
+        "reasons": [
+          "retrieved 2026-12-21T15:34:17.540Z, SHA-256 33634100372b… recorded by the Scout",
+          "Edpb.europa.eu is registered with ceiling tier:2",
+          "The address carries no CELEX: the type is not established",
+          "The document names a tracked instrument: gdpr",
+          "The Scout's estimate tier:2 is within the ceiling tier:2"
+        ],
+        "ceiling": "tier:2",
+        "type": {
+          "id": null,
+          "class": null,
+          "celex": null
+        },
+        "publisher": {
+          "host": "edpb.europa.eu",
+          "publishers": [
+            "edpb"
+          ]
+        }
+      },
+      "draft_record": {
+        "composed": {
+          "tier": "tier:2",
+          "publisher": "edpb",
+          "publisher_name": "European Data Protection Board",
+          "title": "Polish DPA fines housing community EUR 1 155 for failing to notify data breach | European Data Protection Board",
+          "url": "https://www.edpb.europa.eu/news/polish-dpa-fines-housing-community-eur-1-155-for-failing-to-notify-data-breach_en"
+        },
+        "suggested": {
+          "id": "src-edpb-polish-dpa-fines-housing-community-eur-1-155",
+          "note": "a suggestion only: an id names the record for good and is never renamed once merged — choose it when you write the record"
+        },
+        "open": [
+          {
+            "field": "type",
+            "why": "the address carries no CELEX: the type is not established; the ceiling is tier:2"
+          },
+          {
+            "field": "accessed",
+            "why": "by the contract, when a person last looked at the document: the machine's retrieval is not that"
+          },
+          {
+            "field": "url_status",
+            "why": "a stored assertion tied to the accessed date, which is a person's"
+          },
+          {
+            "field": "published",
+            "why": "read from the document by a person: a date taken from a page's markup can be the wrong one, and a precision must not be invented"
+          },
+          {
+            "field": "language",
+            "why": "which language edition the person read"
+          },
+          {
+            "field": "note",
+            "why": "what the record can and cannot support, in the words of whoever read the document"
+          }
+        ]
+      }
+    },
+    {
+      "candidate_id": "cand-c732842b4b6f",
+      "url": "https://www.edps.europa.eu/data-protection/our-work/publications/annual-reports/2026-05-07-annual-report-2025-protecting-people-changing-digital-world_en",
+      "title": "Annual Report 2025: protecting people in a changing digital world",
+      "publisher": "European Data Protection Supervisor",
+      "publication_date": "unknown",
+      "authority_class": "authority:edps",
+      "tier_estimate": "tier:2",
+      "confidence": 0.75,
+      "relevance_band": "high",
+      "relevance": "Mentions ai-act (short_name \"AI Act\", 7×); charter (short_name \"Charter\", 1×). Whether it is a development in any of them is not established here.",
+      "about": [
+        "ai-act",
+        "charter"
+      ],
+      "state": "proposed",
+      "duplicate_candidate_ids": [],
+      "matches_bibliography": null,
+      "matches_prior_digest": {
+        "matched_on": "url",
+        "confidence": "exact",
+        "ref": {
+          "origin": "digest digest-2026-12-15T01-57-15Z",
+          "candidate_id": "cand-c732842b4b6f",
+          "title": "Annual Report 2025: protecting people in a changing digital world",
+          "url": "https://www.edps.europa.eu/data-protection/our-work/publications/annual-reports/2026-05-07-annual-report-2025-protecting-people-changing-digital-world_en"
+        }
+      },
+      "retrieval": {
+        "retrieved_at": "2026-12-21T15:34:20.892Z",
+        "checksum": "a77f3f95ab963441bbf3c68f307945acdc5a237cbb5c1a55b3d4d62f9659da04"
+      },
+      "reliability": {
+        "verdict": "verified",
+        "reasons": [
+          "retrieved 2026-12-21T15:34:20.892Z, SHA-256 a77f3f95ab96… recorded by the Scout",
+          "Edps.europa.eu is registered with ceiling tier:2",
+          "The address carries no CELEX: the type is not established",
+          "The document names 2 tracked instruments: ai-act, charter",
+          "The Scout's estimate tier:2 is within the ceiling tier:2"
+        ],
+        "ceiling": "tier:2",
+        "type": {
+          "id": null,
+          "class": null,
+          "celex": null
+        },
+        "publisher": {
+          "host": "edps.europa.eu",
+          "publishers": [
+            "edps"
+          ]
+        }
+      },
+      "draft_record": {
+        "composed": {
+          "tier": "tier:2",
+          "publisher": "edps",
+          "publisher_name": "European Data Protection Supervisor",
+          "title": "Annual Report 2025: protecting people in a changing digital world",
+          "url": "https://www.edps.europa.eu/data-protection/our-work/publications/annual-reports/2026-05-07-annual-report-2025-protecting-people-changing-digital-world_en"
+        },
+        "suggested": {
+          "id": "src-edps-annual-report-2025-protecting-people-in-a-ch",
+          "note": "a suggestion only: an id names the record for good and is never renamed once merged — choose it when you write the record"
+        },
+        "open": [
+          {
+            "field": "type",
+            "why": "the address carries no CELEX: the type is not established; the ceiling is tier:2"
+          },
+          {
+            "field": "accessed",
+            "why": "by the contract, when a person last looked at the document: the machine's retrieval is not that"
+          },
+          {
+            "field": "url_status",
+            "why": "a stored assertion tied to the accessed date, which is a person's"
+          },
+          {
+            "field": "published",
+            "why": "read from the document by a person: a date taken from a page's markup can be the wrong one, and a precision must not be invented"
+          },
+          {
+            "field": "language",
+            "why": "which language edition the person read"
+          },
+          {
+            "field": "note",
+            "why": "what the record can and cannot support, in the words of whoever read the document"
+          }
+        ]
+      }
+    },
+    {
+      "candidate_id": "cand-28fb8e3876f8",
+      "url": "https://www.edps.europa.eu/organisation/data-protection-within-edps_en",
+      "title": "Data protection within the EDPS",
+      "publisher": "European Data Protection Supervisor",
+      "publication_date": "unknown",
+      "authority_class": "authority:edps",
+      "tier_estimate": "tier:2",
+      "confidence": 0.75,
+      "relevance_band": "high",
+      "relevance": "Mentions ai-act (short_name \"AI Act\", 7×). Whether it is a development in any of them is not established here.",
+      "about": [
+        "ai-act"
+      ],
+      "state": "proposed",
+      "duplicate_candidate_ids": [],
+      "matches_bibliography": null,
+      "matches_prior_digest": {
+        "matched_on": "url",
+        "confidence": "exact",
+        "ref": {
+          "origin": "digest digest-2026-12-15T01-57-15Z",
+          "candidate_id": "cand-28fb8e3876f8",
+          "title": "Data protection within the EDPS",
+          "url": "https://www.edps.europa.eu/organisation/data-protection-within-edps_en"
+        }
+      },
+      "retrieval": {
+        "retrieved_at": "2026-12-21T15:34:21.544Z",
+        "checksum": "55f7e5266d63f30f1cd2c8bbaefb8319f6098b0f6dc868a699b77db79c16fa8f"
+      },
+      "reliability": {
+        "verdict": "verified",
+        "reasons": [
+          "retrieved 2026-12-21T15:34:21.544Z, SHA-256 55f7e5266d63… recorded by the Scout",
+          "Edps.europa.eu is registered with ceiling tier:2",
+          "The address carries no CELEX: the type is not established",
+          "The document names a tracked instrument: ai-act",
+          "The Scout's estimate tier:2 is within the ceiling tier:2"
+        ],
+        "ceiling": "tier:2",
+        "type": {
+          "id": null,
+          "class": null,
+          "celex": null
+        },
+        "publisher": {
+          "host": "edps.europa.eu",
+          "publishers": [
+            "edps"
+          ]
+        }
+      },
+      "draft_record": {
+        "composed": {
+          "tier": "tier:2",
+          "publisher": "edps",
+          "publisher_name": "European Data Protection Supervisor",
+          "title": "Data protection within the EDPS",
+          "url": "https://www.edps.europa.eu/organisation/data-protection-within-edps_en"
+        },
+        "suggested": {
+          "id": "src-edps-data-protection-within-the-edps",
+          "note": "a suggestion only: an id names the record for good and is never renamed once merged — choose it when you write the record"
+        },
+        "open": [
+          {
+            "field": "type",
+            "why": "the address carries no CELEX: the type is not established; the ceiling is tier:2"
+          },
+          {
+            "field": "accessed",
+            "why": "by the contract, when a person last looked at the document: the machine's retrieval is not that"
+          },
+          {
+            "field": "url_status",
+            "why": "a stored assertion tied to the accessed date, which is a person's"
+          },
+          {
+            "field": "published",
+            "why": "read from the document by a person: a date taken from a page's markup can be the wrong one, and a precision must not be invented"
+          },
+          {
+            "field": "language",
+            "why": "which language edition the person read"
+          },
+          {
+            "field": "note",
+            "why": "what the record can and cannot support, in the words of whoever read the document"
+          }
+        ]
+      }
+    },
+    {
+      "candidate_id": "cand-4ed734f8d743",
+      "url": "https://www.edps.europa.eu/organisation/data-protection-within-edps/data-protection-officer-edps_en",
+      "title": "The Data Protection Officer at the EDPS",
+      "publisher": "European Data Protection Supervisor",
+      "publication_date": "unknown",
+      "authority_class": "authority:edps",
+      "tier_estimate": "tier:2",
+      "confidence": 0.75,
+      "relevance_band": "high",
+      "relevance": "Mentions gdpr (alias \"general data protection regulation\", 1×); ai-act (short_name \"AI Act\", 7×). Whether it is a development in any of them is not established here.",
+      "about": [
+        "gdpr",
+        "ai-act"
+      ],
+      "state": "proposed",
+      "duplicate_candidate_ids": [],
+      "matches_bibliography": null,
+      "matches_prior_digest": {
+        "matched_on": "title",
+        "confidence": "weak",
+        "ref": {
+          "origin": "digest digest-2026-12-15T01-57-15Z",
+          "candidate_id": "cand-d290c7a411e7",
+          "title": "The Data Protection Officer at the EDPS",
+          "url": "https://www.edps.europa.eu/about/data-protection-within-edps/data-protection-officer-edps_en"
+        }
+      },
+      "retrieval": {
+        "retrieved_at": "2026-12-21T15:34:22.543Z",
+        "checksum": "df054547e3830ba33016e5ddbdc20468d13ab890f3aa6eabc3e4378714223702"
+      },
+      "reliability": {
+        "verdict": "verified",
+        "reasons": [
+          "retrieved 2026-12-21T15:34:22.543Z, SHA-256 df054547e383… recorded by the Scout",
+          "Edps.europa.eu is registered with ceiling tier:2",
+          "The address carries no CELEX: the type is not established",
+          "The document names 2 tracked instruments: gdpr, ai-act",
+          "The Scout's estimate tier:2 is within the ceiling tier:2"
+        ],
+        "ceiling": "tier:2",
+        "type": {
+          "id": null,
+          "class": null,
+          "celex": null
+        },
+        "publisher": {
+          "host": "edps.europa.eu",
+          "publishers": [
+            "edps"
+          ]
+        }
+      },
+      "draft_record": {
+        "composed": {
+          "tier": "tier:2",
+          "publisher": "edps",
+          "publisher_name": "European Data Protection Supervisor",
+          "title": "The Data Protection Officer at the EDPS",
+          "url": "https://www.edps.europa.eu/organisation/data-protection-within-edps/data-protection-officer-edps_en"
+        },
+        "suggested": {
+          "id": "src-edps-the-data-protection-officer-at-the-edps",
+          "note": "a suggestion only: an id names the record for good and is never renamed once merged — choose it when you write the record"
+        },
+        "open": [
+          {
+            "field": "type",
+            "why": "the address carries no CELEX: the type is not established; the ceiling is tier:2"
+          },
+          {
+            "field": "accessed",
+            "why": "by the contract, when a person last looked at the document: the machine's retrieval is not that"
+          },
+          {
+            "field": "url_status",
+            "why": "a stored assertion tied to the accessed date, which is a person's"
+          },
+          {
+            "field": "published",
+            "why": "read from the document by a person: a date taken from a page's markup can be the wrong one, and a precision must not be invented"
+          },
+          {
+            "field": "language",
+            "why": "which language edition the person read"
+          },
+          {
+            "field": "note",
+            "why": "what the record can and cannot support, in the words of whoever read the document"
+          }
+        ]
+      }
+    },
+    {
+      "candidate_id": "cand-3c148c9ba244",
+      "url": "https://www.edps.europa.eu/organisation/transparency-and-access-documents_en",
+      "title": "Transparency and access to documents",
+      "publisher": "European Data Protection Supervisor",
+      "publication_date": "unknown",
+      "authority_class": "authority:edps",
+      "tier_estimate": "tier:2",
+      "confidence": 0.75,
+      "relevance_band": "high",
+      "relevance": "Mentions ai-act (short_name \"AI Act\", 7×). Whether it is a development in any of them is not established here.",
+      "about": [
+        "ai-act"
+      ],
+      "state": "proposed",
+      "duplicate_candidate_ids": [],
+      "matches_bibliography": null,
+      "matches_prior_digest": {
+        "matched_on": "url",
+        "confidence": "exact",
+        "ref": {
+          "origin": "digest digest-2026-12-15T01-57-15Z",
+          "candidate_id": "cand-3c148c9ba244",
+          "title": "Transparency and access to documents",
+          "url": "https://www.edps.europa.eu/organisation/transparency-and-access-documents_en"
+        }
+      },
+      "retrieval": {
+        "retrieved_at": "2026-12-21T15:34:23.544Z",
+        "checksum": "5370382ca61f87e6e2b9070efc08fec7fa73ac6edef28bc92776a9989802e1af"
+      },
+      "reliability": {
+        "verdict": "verified",
+        "reasons": [
+          "retrieved 2026-12-21T15:34:23.544Z, SHA-256 5370382ca61f… recorded by the Scout",
+          "Edps.europa.eu is registered with ceiling tier:2",
+          "The address carries no CELEX: the type is not established",
+          "The document names a tracked instrument: ai-act",
+          "The Scout's estimate tier:2 is within the ceiling tier:2"
+        ],
+        "ceiling": "tier:2",
+        "type": {
+          "id": null,
+          "class": null,
+          "celex": null
+        },
+        "publisher": {
+          "host": "edps.europa.eu",
+          "publishers": [
+            "edps"
+          ]
+        }
+      },
+      "draft_record": {
+        "composed": {
+          "tier": "tier:2",
+          "publisher": "edps",
+          "publisher_name": "European Data Protection Supervisor",
+          "title": "Transparency and access to documents",
+          "url": "https://www.edps.europa.eu/organisation/transparency-and-access-documents_en"
+        },
+        "suggested": {
+          "id": "src-edps-transparency-and-access-to-documents",
+          "note": "a suggestion only: an id names the record for good and is never renamed once merged — choose it when you write the record"
+        },
+        "open": [
+          {
+            "field": "type",
+            "why": "the address carries no CELEX: the type is not established; the ceiling is tier:2"
+          },
+          {
+            "field": "accessed",
+            "why": "by the contract, when a person last looked at the document: the machine's retrieval is not that"
+          },
+          {
+            "field": "url_status",
+            "why": "a stored assertion tied to the accessed date, which is a person's"
+          },
+          {
+            "field": "published",
+            "why": "read from the document by a person: a date taken from a page's markup can be the wrong one, and a precision must not be invented"
+          },
+          {
+            "field": "language",
+            "why": "which language edition the person read"
+          },
+          {
+            "field": "note",
+            "why": "what the record can and cannot support, in the words of whoever read the document"
+          }
+        ]
+      }
+    },
+    {
+      "candidate_id": "cand-7ce978315d49",
+      "url": "https://www.enisa.europa.eu/news/enisa-reveals-the-state-of-cybersecurity-in-the-union",
+      "title": "ENISA reveals the State of Cybersecurity in the Union | ENISA",
+      "publisher": null,
+      "publication_date": "2026-11-10T13:02:54+02:00",
+      "authority_class": "authority:enisa",
+      "tier_estimate": "tier:2",
+      "confidence": 0.75,
+      "relevance_band": "high",
+      "relevance": "Mentions cra (alias \"cyber resilience act\", 1×); csa (alias \"cyber solidarity act\", 1×); nis2 (short_name \"NIS2\", 6×). Whether it is a development in any of them is not established here.",
+      "about": [
+        "cra",
+        "csa",
+        "nis2"
+      ],
+      "state": "proposed",
+      "duplicate_candidate_ids": [],
+      "matches_bibliography": null,
+      "matches_prior_digest": {
+        "matched_on": "url",
+        "confidence": "exact",
+        "ref": {
+          "origin": "digest digest-2026-11-16T15-54-39Z",
+          "candidate_id": "cand-7ce978315d49",
+          "title": "ENISA reveals the State of Cybersecurity in the Union | ENISA",
+          "url": "https://www.enisa.europa.eu/news/enisa-reveals-the-state-of-cybersecurity-in-the-union"
+        }
+      },
+      "retrieval": {
+        "retrieved_at": "2026-12-21T15:34:25.646Z",
+        "checksum": "13a03b4458725bccd49af32cbd45b8aca5f593fa4eee6ca315471d1b71b704bb"
+      },
+      "reliability": {
+        "verdict": "verified",
+        "reasons": [
+          "retrieved 2026-12-21T15:34:25.646Z, SHA-256 13a03b445872… recorded by the Scout",
+          "Enisa.europa.eu is registered with ceiling tier:2",
+          "The address carries no CELEX: the type is not established",
+          "The document names 3 tracked instruments: cra, csa, nis2",
+          "The Scout's estimate tier:2 is within the ceiling tier:2"
+        ],
+        "ceiling": "tier:2",
+        "type": {
+          "id": null,
+          "class": null,
+          "celex": null
+        },
+        "publisher": {
+          "host": "enisa.europa.eu",
+          "publishers": [
+            "enisa"
+          ]
+        }
+      },
+      "draft_record": {
+        "composed": {
+          "tier": "tier:2",
+          "publisher": "enisa",
+          "publisher_name": "European Union Agency for Cybersecurity",
+          "title": "ENISA reveals the State of Cybersecurity in the Union | ENISA",
+          "url": "https://www.enisa.europa.eu/news/enisa-reveals-the-state-of-cybersecurity-in-the-union"
+        },
+        "suggested": {
+          "id": "src-enisa-enisa-reveals-the-state-of-cybersecurity-in",
+          "note": "a suggestion only: an id names the record for good and is never renamed once merged — choose it when you write the record"
+        },
+        "open": [
+          {
+            "field": "type",
+            "why": "the address carries no CELEX: the type is not established; the ceiling is tier:2"
+          },
+          {
+            "field": "accessed",
+            "why": "by the contract, when a person last looked at the document: the machine's retrieval is not that"
+          },
+          {
+            "field": "url_status",
+            "why": "a stored assertion tied to the accessed date, which is a person's"
+          },
+          {
+            "field": "published",
+            "why": "read from the document by a person: a date taken from a page's markup can be the wrong one, and a precision must not be invented"
+          },
+          {
+            "field": "language",
+            "why": "which language edition the person read"
+          },
+          {
+            "field": "note",
+            "why": "what the record can and cannot support, in the words of whoever read the document"
+          }
+        ]
+      }
+    },
+    {
+      "candidate_id": "cand-e11f3e4fe661",
+      "url": "https://www.enisa.europa.eu/news/exploring-the-evolution-of-the-cyber-threat-landscape-how-dependencies-weaken-our-digital-resilience",
+      "title": "Exploring the evolution of the cyber threat landscape: How dependencies weaken our digital resilience | ENISA",
+      "publisher": null,
+      "publication_date": "2026-09-22T13:02:38+03:00",
+      "authority_class": "authority:enisa",
+      "tier_estimate": "tier:2",
+      "confidence": 0.75,
+      "relevance_band": "high",
+      "relevance": "Mentions nis2 (short_name \"NIS2\", 2×). Whether it is a development in any of them is not established here.",
+      "about": [
+        "nis2"
+      ],
+      "state": "proposed",
+      "duplicate_candidate_ids": [],
+      "matches_bibliography": null,
+      "matches_prior_digest": {
+        "matched_on": "url",
+        "confidence": "exact",
+        "ref": {
+          "origin": "digest digest-2026-10-12T15-34-12Z",
+          "candidate_id": "cand-e11f3e4fe661",
+          "title": "Exploring the evolution of the cyber threat landscape: How dependencies weaken our digital resilience | ENISA",
+          "url": "https://www.enisa.europa.eu/news/exploring-the-evolution-of-the-cyber-threat-landscape-how-dependencies-weaken-our-digital-resilience"
+        }
+      },
+      "retrieval": {
+        "retrieved_at": "2026-12-21T15:34:26.657Z",
+        "checksum": "316e5437c2efb17e19b62e8770e9894614d9437cbf232cf1bf1ddf65e3b53115"
+      },
+      "reliability": {
+        "verdict": "verified",
+        "reasons": [
+          "retrieved 2026-12-21T15:34:26.657Z, SHA-256 316e5437c2ef… recorded by the Scout",
+          "Enisa.europa.eu is registered with ceiling tier:2",
+          "The address carries no CELEX: the type is not established",
+          "The document names a tracked instrument: nis2",
+          "The Scout's estimate tier:2 is within the ceiling tier:2"
+        ],
+        "ceiling": "tier:2",
+        "type": {
+          "id": null,
+          "class": null,
+          "celex": null
+        },
+        "publisher": {
+          "host": "enisa.europa.eu",
+          "publishers": [
+            "enisa"
+          ]
+        }
+      },
+      "draft_record": {
+        "composed": {
+          "tier": "tier:2",
+          "publisher": "enisa",
+          "publisher_name": "European Union Agency for Cybersecurity",
+          "title": "Exploring the evolution of the cyber threat landscape: How dependencies weaken our digital resilience | ENISA",
+          "url": "https://www.enisa.europa.eu/news/exploring-the-evolution-of-the-cyber-threat-landscape-how-dependencies-weaken-our-digital-resilience"
+        },
+        "suggested": {
+          "id": "src-enisa-exploring-the-evolution-of-the-cyber-threat",
+          "note": "a suggestion only: an id names the record for good and is never renamed once merged — choose it when you write the record"
+        },
+        "open": [
+          {
+            "field": "type",
+            "why": "the address carries no CELEX: the type is not established; the ceiling is tier:2"
+          },
+          {
+            "field": "accessed",
+            "why": "by the contract, when a person last looked at the document: the machine's retrieval is not that"
+          },
+          {
+            "field": "url_status",
+            "why": "a stored assertion tied to the accessed date, which is a person's"
+          },
+          {
+            "field": "published",
+            "why": "read from the document by a person: a date taken from a page's markup can be the wrong one, and a precision must not be invented"
+          },
+          {
+            "field": "language",
+            "why": "which language edition the person read"
+          },
+          {
+            "field": "note",
+            "why": "what the record can and cannot support, in the words of whoever read the document"
+          }
+        ]
+      }
+    },
+    {
+      "candidate_id": "cand-44e9b03047e6",
+      "url": "https://www.enisa.europa.eu/news/the-cra-single-reporting-platform-is-launched",
+      "title": "The CRA Single Reporting Platform is launched | ENISA",
+      "publisher": null,
+      "publication_date": "2026-09-11T12:00:00Z",
+      "authority_class": "authority:enisa",
+      "tier_estimate": "tier:2",
+      "confidence": 0.75,
+      "relevance_band": "high",
+      "relevance": "Mentions cra (alias \"cyber resilience act\", 3×). Whether it is a development in any of them is not established here.",
+      "about": [
+        "cra"
+      ],
+      "state": "proposed",
+      "duplicate_candidate_ids": [],
+      "matches_bibliography": null,
+      "matches_prior_digest": {
+        "matched_on": "url",
+        "confidence": "exact",
+        "ref": {
+          "origin": "digest digest-2026-10-12T15-34-12Z",
+          "candidate_id": "cand-44e9b03047e6",
+          "title": "The CRA Single Reporting Platform is launched | ENISA",
+          "url": "https://www.enisa.europa.eu/news/the-cra-single-reporting-platform-is-launched"
+        }
+      },
+      "retrieval": {
+        "retrieved_at": "2026-12-21T15:34:27.739Z",
+        "checksum": "77e4a52c1d2fda8f88da9044ed1d7b06efa3adaca5fb347ee89273001ca16a05"
+      },
+      "reliability": {
+        "verdict": "verified",
+        "reasons": [
+          "retrieved 2026-12-21T15:34:27.739Z, SHA-256 77e4a52c1d2f… recorded by the Scout",
+          "Enisa.europa.eu is registered with ceiling tier:2",
+          "The address carries no CELEX: the type is not established",
+          "The document names a tracked instrument: cra",
+          "The Scout's estimate tier:2 is within the ceiling tier:2"
+        ],
+        "ceiling": "tier:2",
+        "type": {
+          "id": null,
+          "class": null,
+          "celex": null
+        },
+        "publisher": {
+          "host": "enisa.europa.eu",
+          "publishers": [
+            "enisa"
+          ]
+        }
+      },
+      "draft_record": {
+        "composed": {
+          "tier": "tier:2",
+          "publisher": "enisa",
+          "publisher_name": "European Union Agency for Cybersecurity",
+          "title": "The CRA Single Reporting Platform is launched | ENISA",
+          "url": "https://www.enisa.europa.eu/news/the-cra-single-reporting-platform-is-launched"
+        },
+        "suggested": {
+          "id": "src-enisa-the-cra-single-reporting-platform-is-launche",
+          "note": "a suggestion only: an id names the record for good and is never renamed once merged — choose it when you write the record"
+        },
+        "open": [
+          {
+            "field": "type",
+            "why": "the address carries no CELEX: the type is not established; the ceiling is tier:2"
+          },
+          {
+            "field": "accessed",
+            "why": "by the contract, when a person last looked at the document: the machine's retrieval is not that"
+          },
+          {
+            "field": "url_status",
+            "why": "a stored assertion tied to the accessed date, which is a person's"
+          },
+          {
+            "field": "published",
+            "why": "read from the document by a person: a date taken from a page's markup can be the wrong one, and a precision must not be invented"
+          },
+          {
+            "field": "language",
+            "why": "which language edition the person read"
+          },
+          {
+            "field": "note",
+            "why": "what the record can and cannot support, in the words of whoever read the document"
+          }
+        ]
+      }
+    }
+  ],
+  "gaps": [
+    {
+      "gap_id": "gap-3d3d635f9c74",
+      "gap_kind": "retrieval_blocked",
+      "url": "https://eur-lex.europa.eu/",
+      "blocked_by_egress": false,
+      "why_open": "Retrieval failed: origin answered 202 (status 202).",
+      "closes_with": "Retrieving https://eur-lex.europa.eu/ successfully and reading what it says.",
+      "state": "open"
+    }
+  ],
+  "redactions": 0
+}
