@@ -5372,6 +5372,26 @@
       "last_verified": "2026-11-17",
       "requires_verification": false,
       "verification_note": "Read on 17 Nov 2026 in the Official Journal text of Regulation (EU) 2024/900 retrieved from the Publications Office's Cellar (CELEX 32024R0900; SHA-256 in docs/V2C-17-19-READING.md §1): Art. 2(3): 'This Regulation is without prejudice to the rules laid down in the following: … (h) Regulation (EU) 2019/1150; …'. The locator is in the deferring instrument's text, as rel-kind:defers-to requires. Added in V2C-17…19 on the author's decision 5 of 17 Nov 2026 (docs/ROADMAP-v2.md §8)."
+    },
+    {
+      "id": "rel-berec-regulation-open-internet-regulation-amends",
+      "from": "berec-regulation",
+      "to": "open-internet-regulation",
+      "kind": "rel-kind:amends",
+      "symmetric": false,
+      "summary": "berec-regulation amends open-internet-regulation, as the Publications Office's metadata record (CELEX 32018R1971 amends CELEX 32015R2120). Proposed by the maintenance pipeline; what it amends has not been read.",
+      "provisions": [],
+      "claims": [],
+      "sources": [
+        {
+          "source_id": "src-eurlex-berec-regulation",
+          "supports": "supports:direct",
+          "locator": "Art. 3"
+        }
+      ],
+      "last_verified": null,
+      "requires_verification": true,
+      "verification_note": "Proposed by agent/maintenance/ as of 2026-12-12; not read by a person. The Publications Office's metadata relate CELEX 32018R1971 to CELEX 32015R2120 as «amends» (relations-v1 answer snap-358f7d9bc002-32015r2120-relations-v1-sparql-csv, SHA-256 358f7d9bc0024b76d0296f8670094e82669997cb069e9a53f4665a663caa0db0). The text of 32018R1971 held as snap-2072375b2e49-32018r1971-eng-xhtml (SHA-256 2072375b2e49aca56b10d4627bc42d0c2a8cbc512e886fa6cd410ca85e676382) names 32015R2120 as «2015/2120» in the block keyed art_3, recorded as «Art. 3»: a position in the markup, not an article number read as a fact (verification ver-149f0f1ad0f7). What 32018R1971 amends in 32015R2120 has not been read, and last_verified stays null until a person reads it."
     }
   ]
 }
