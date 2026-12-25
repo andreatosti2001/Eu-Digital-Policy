@@ -348,7 +348,7 @@
    "authority": "ec",
    "opened": null,
    "decision_date": "2025-12-05",
-   "action": "Non-compliance decision and fine; action plan accepted by the Commission on 16 July 2026 (six months to implement, then an independent audit). The acceptance does not replace the decision, which X is challenging.",
+   "action": "Non-compliance decision and fine; action plan accepted by the Commission on 15 July 2026 (six months to implement, then an independent audit). The acceptance does not replace the decision, which X is challenging.",
    "fine_eur": 120000000,
    "fine_eur_basis": {
     "evidence": [
@@ -386,11 +386,12 @@
     "src-oj-t121-26-musk-action",
     "src-curia-register-2026-09-27",
     "src-ec-x-action-plan-2026",
+    "src-ec-dsa-supervision-table-2026",
     "src-ec-x-preliminary-2024"
    ],
    "requires_verification": false,
-   "verification_note": "Verified 2026-09-27. Amount and the three grounds from the Commission press release; decision number, date and case numbers from the three Official Journal notices of the actions against it, which also establish the appeals (T-114/26, T-120/26, T-121/26, lodged 16 Feb 2026) and the Court's register (pending, 27 Sep 2026). The per-infringement fines and the 183 pages rest on the decision text as released by the US House Judiciary Committee, not by the Commission. Two framings belong to the linked claims, not to this record, and remain unconfirmed there: the seventeen-month gap from preliminary findings, and 'first DSA fine'. 14 Oct 2026: the Commission's acceptance of X's action plan (16 July 2026) read that day and added; it follows the decision and withdraws nothing, so action_status stays imposed and the appeals stay pending. behavioural_outcome moved from null (not researched) to unknown (researched, not publicly determinable): implementation was due within six months of acceptance and no audit result has been published. The Commission's press release, re-read that day, calls this 'the first non-compliance decision under the DSA'. The appeal state was not re-read on 14 Oct 2026; it is as of 27 Sep 2026.",
-   "last_verified": "2026-10-14",
+   "verification_note": "25 Dec 2026 (docs/ROADMAP-v2.md §8, 'The audit of 25 Dec 2026, second part'): the acceptance of the action plan is dated 15 July 2026, as in the Commission's supervision table read that day, and not 16 July, the date of the press release. Nothing else was re-read. Verified 2026-09-27. Amount and the three grounds from the Commission press release; decision number, date and case numbers from the three Official Journal notices of the actions against it, which also establish the appeals (T-114/26, T-120/26, T-121/26, lodged 16 Feb 2026) and the Court's register (pending, 27 Sep 2026). The per-infringement fines and the 183 pages rest on the decision text as released by the US House Judiciary Committee, not by the Commission. Two framings belong to the linked claims, not to this record, and remain unconfirmed there: the seventeen-month gap from preliminary findings, and 'first DSA fine'. 14 Oct 2026: the Commission's acceptance of X's action plan (16 July 2026) read that day and added; it follows the decision and withdraws nothing, so action_status stays imposed and the appeals stay pending. behavioural_outcome moved from null (not researched) to unknown (researched, not publicly determinable): implementation was due within six months of acceptance and no audit result has been published. The Commission's press release, re-read that day, calls this 'the first non-compliance decision under the DSA'. The appeal state was not re-read on 14 Oct 2026; it is as of 27 Sep 2026.",
+   "last_verified": "2026-12-25",
    "appeal": {
     "status": "appeal:pending",
     "lodged_by": "X Internet ulc and X Holdings Corp. (T-114/26); X.AI Holdings LLC (T-120/26); Elon Musk (T-121/26)",
@@ -412,7 +413,7 @@
    "authority": "ec",
    "opened": "2024-10-31",
    "decision_date": "2026-05-28",
-   "action": "Non-compliance decision and fine (risk assessment, Art. 34); action plan due by 28 August 2026 under Art. 75",
+   "action": "Non-compliance decision and fine (risk assessment, Art. 34); action plan accepted by the Commission on 26 October 2026 (four months to implement, then an independent audit). The acceptance does not replace the decision.",
    "fine_eur": 200000000,
    "fine_eur_basis": {
     "evidence": [
@@ -433,16 +434,19 @@
    "judicial": null,
    "timeline_events": [],
    "claims": [
-    "clm-temu-fine"
+    "clm-temu-fine",
+    "clm-temu-action-plan"
    ],
    "sources": [
     "src-ec-temu-fine-2026",
+    "src-ec-temu-action-plan-2026",
+    "src-ec-dsa-supervision-table-2026",
     "src-techpolicypress-temu",
     "src-curia-register-2026-09-27"
    ],
    "requires_verification": false,
-   "verification_note": "Verified 2026-09-27 against IP/26/1178, read in full: EUR 200 million on 28 May 2026; formal proceedings opened 31 October 2024; preliminary findings July 2025; the breach found is of the risk-assessment obligation (Art. 34) only, so Art. 35 is removed from the legal basis it was wrongly listed under; action plan due by 28 August 2026 (Art. 75). 'Largest DSA fine to date' was commentary and is in any case superseded by AliExpress (EUR 550 million, 20 July 2026). The appeal state is left unknown: the register holds T-536/26 Whaleco Technology v Commission (12 Aug 2026), whose subject is not yet published. 21 Oct 2026 (audit item 5): re-checked. The Commission press corner was searched for the company on 21 Oct 2026 and holds no release after the fine on the action plan, a Board opinion or a final decision under Art. 75; the deadline line of the fine release was re-read. The Commission's DSA pages (digital-strategy.ec.europa.eu) and the Court's register could not be read by this site that day (HTTP 403; InfoCuria answers only to its browser application), so the appeal state is as read on 27 Sep 2026. The remedy stays remedy:ordered: the decision orders it and nothing read records it implemented. The action-plan deadline of 28 August 2026 has passed; whether a plan was submitted is not published, and on the timetable in IP/26/1178 (one month for the Board, a further month for the Commission) a final decision could fall due around the end of October 2026 if a plan was submitted on time.",
-   "last_verified": "2026-10-21",
+   "verification_note": "25 Dec 2026 (docs/ROADMAP-v2.md §8, 'The audit of 25 Dec 2026, second part'): the Commission accepted Temu's action plan on 26 October 2026, read that day in its announcement, its press release and its supervision table; the plan had been submitted in August. A plan accepted is not a remedy implemented, so the remedy stays ordered. The appeal state and the payment were not re-read. The rest of this note is as it stood. Verified 2026-09-27 against IP/26/1178, read in full: EUR 200 million on 28 May 2026; formal proceedings opened 31 October 2024; preliminary findings July 2025; the breach found is of the risk-assessment obligation (Art. 34) only, so Art. 35 is removed from the legal basis it was wrongly listed under; action plan due by 28 August 2026 (Art. 75). 'Largest DSA fine to date' was commentary and is in any case superseded by AliExpress (EUR 550 million, 20 July 2026). The appeal state is left unknown: the register holds T-536/26 Whaleco Technology v Commission (12 Aug 2026), whose subject is not yet published. 21 Oct 2026 (audit item 5): re-checked. The Commission press corner was searched for the company on 21 Oct 2026 and holds no release after the fine on the action plan, a Board opinion or a final decision under Art. 75; the deadline line of the fine release was re-read. The Commission's DSA pages (digital-strategy.ec.europa.eu) and the Court's register could not be read by this site that day (HTTP 403; InfoCuria answers only to its browser application), so the appeal state is as read on 27 Sep 2026. The remedy stays remedy:ordered: the decision orders it and nothing read records it implemented. The action-plan deadline of 28 August 2026 has passed; whether a plan was submitted is not published, and on the timetable in IP/26/1178 (one month for the Board, a further month for the Commission) a final decision could fall due around the end of October 2026 if a plan was submitted on time.",
+   "last_verified": "2026-12-25",
    "appeal": {
     "status": "appeal:unknown",
     "lodged_by": null,
@@ -465,7 +469,7 @@
    "authority": "ec",
    "opened": "2024-03-14",
    "decision_date": "2026-07-20",
-   "action": "Non-compliance decision and fine (risk assessment and mitigation, Arts 34 and 35); action plan due by 20 October 2026",
+   "action": "Non-compliance decision and fine (risk assessment and mitigation, Arts 34 and 35); action plan accepted by the Commission on 16 December 2026 (to be implemented by 4 September 2027, then an independent audit). The acceptance does not replace the decision.",
    "fine_eur": 550000000,
    "fine_eur_basis": {
     "evidence": [
@@ -486,15 +490,18 @@
    "judicial": null,
    "timeline_events": [],
    "claims": [
-    "clm-aliexpress-fine"
+    "clm-aliexpress-fine",
+    "clm-aliexpress-action-plan"
    ],
    "sources": [
     "src-ec-aliexpress-fine-2026",
+    "src-ec-aliexpress-action-plan-2026",
+    "src-ec-dsa-supervision-table-2026",
     "src-curia-register-2026-09-27"
    ],
    "requires_verification": false,
-   "verification_note": "Verified 2026-09-27 against IP/26/1654, read in full: EUR 550 million on 20 July 2026 for failing to diligently assess AND mitigate systemic risks from illegal, unsafe and counterfeit products; formal proceedings opened 14 March 2024; commitments on other grievances made binding and preliminary findings adopted on 18 June 2025; action plan due by 20 October 2026, now from the Commission's own text rather than commentary. The appeal state is left unknown: AliExpress said it would challenge the decision (Lewis Silkin, 24 July 2026), and no action appeared in the Court's register by 27 Sep 2026. 14 Oct 2026: the action-plan deadline of 20 October 2026 re-read in the full press release IP/26/1654. Whether a plan has been submitted, and the appeal state, were not re-checked that day. 21 Oct 2026 (audit item 5): re-checked. The Commission press corner was searched for the company on 21 Oct 2026 and holds no release after the fine on the action plan, a Board opinion or a final decision under Art. 75; the deadline line of the fine release was re-read. The Commission's DSA pages (digital-strategy.ec.europa.eu) and the Court's register could not be read by this site that day (HTTP 403; InfoCuria answers only to its browser application), so the appeal state is as read on 27 Sep 2026. The remedy stays remedy:ordered: the decision orders it and nothing read records it implemented. The action-plan deadline of 20 October 2026 has passed; whether a plan was submitted is not published.",
-   "last_verified": "2026-10-21",
+   "verification_note": "25 Dec 2026 (docs/ROADMAP-v2.md §8, 'The audit of 25 Dec 2026, second part'): the Commission accepted AliExpress's action plan on 16 December 2026, read that day in its announcement and its supervision table; the plan had been submitted in October. A plan accepted is not a remedy implemented, so the remedy stays ordered. The appeal state and the payment were not re-read. The rest of this note is as it stood. Verified 2026-09-27 against IP/26/1654, read in full: EUR 550 million on 20 July 2026 for failing to diligently assess AND mitigate systemic risks from illegal, unsafe and counterfeit products; formal proceedings opened 14 March 2024; commitments on other grievances made binding and preliminary findings adopted on 18 June 2025; action plan due by 20 October 2026, now from the Commission's own text rather than commentary. The appeal state is left unknown: AliExpress said it would challenge the decision (Lewis Silkin, 24 July 2026), and no action appeared in the Court's register by 27 Sep 2026. 14 Oct 2026: the action-plan deadline of 20 October 2026 re-read in the full press release IP/26/1654. Whether a plan has been submitted, and the appeal state, were not re-checked that day. 21 Oct 2026 (audit item 5): re-checked. The Commission press corner was searched for the company on 21 Oct 2026 and holds no release after the fine on the action plan, a Board opinion or a final decision under Art. 75; the deadline line of the fine release was re-read. The Commission's DSA pages (digital-strategy.ec.europa.eu) and the Court's register could not be read by this site that day (HTTP 403; InfoCuria answers only to its browser application), so the appeal state is as read on 27 Sep 2026. The remedy stays remedy:ordered: the decision orders it and nothing read records it implemented. The action-plan deadline of 20 October 2026 has passed; whether a plan was submitted is not published.",
+   "last_verified": "2026-12-25",
    "appeal": {
     "status": "appeal:unknown",
     "lodged_by": null,
