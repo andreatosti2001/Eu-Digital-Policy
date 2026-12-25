@@ -548,35 +548,52 @@
    "instrument": "dsa",
    "legal_basis": [
     "dsa:art-34",
-    "dsa:art-35"
+    "dsa:art-35",
+    "dsa:art-74"
    ],
    "authority": "ec",
    "opened": "2024-02-19",
-   "decision_date": "2026-02-06",
-   "action": "Preliminary findings",
-   "fine_eur": null,
-   "action_status": "action:announced",
-   "payment_status": "payment:not-applicable",
-   "remedy_status": "remedy:unknown",
+   "decision_date": "2026-12-17",
+   "action": "Non-compliance decision and fine (addictive design: risk assessment and mitigation, Arts 34 and 35); action plan due by the end of May 2027",
+   "fine_eur": 1910000000,
+   "fine_eur_basis": {
+    "evidence": [
+     {
+      "claim": "clm-tiktok-dsa-fine",
+      "source": "src-ec-tiktok-fine-2026",
+      "locator": "First paragraph: \"The Commission has fined TikTok €1.91 billion for breaching the Digital Services Act by neglecting the harmful impact of its addictive design on the physical and mental well-being of users\"",
+      "as_stated": "€1.91 billion",
+      "read_on": "2026-12-25"
+     }
+    ],
+    "gap": null
+   },
+   "action_status": "action:imposed",
+   "payment_status": "payment:unknown",
+   "remedy_status": "remedy:ordered",
    "behavioural_outcome": null,
    "judicial": null,
-   "timeline_events": [],
+   "timeline_events": [
+    "tl-dsa-2026-02-06-enforcement"
+   ],
    "claims": [
+    "clm-tiktok-dsa-fine",
     "clm-first-architecture-enforcement"
    ],
    "sources": [
+    "src-ec-tiktok-fine-2026",
     "src-ec-tiktok-addictive-2026"
    ],
    "requires_verification": false,
-   "verification_note": "Preliminary findings are not a decision. Infinite scroll, autoplay and personalised recommenders — platform architecture rather than illegal content. 14 Oct 2026: opening date from IP/26/1679 (24 July 2026), which names these addictive-design findings as part of the formal proceedings opened 19 February 2024; the February 2026 release itself was not re-read. 5 Dec 2026 (data-freshness session): the February 2026 release itself read in full, as IP/26/312 through the Commission's press corner documents API (SHA-256 of the response 044b2d87…; the source's URL is the digital-strategy page of the same announcement): preliminary findings of 6 Feb 2026 on 'infinite scroll, autoplay, push notifications, and its highly personalised recommender system', in the proceedings launched on 19 February 2024; risk assessment and risk mitigation; 'These preliminary findings do not prejudge the outcome of the investigation.' The release names no Article: Arts 34 and 35 are read from those two headings. Still preliminary: the press corner, searched in full text for 'TikTok' from 1 Feb 2026 to 4 Dec 2026, holds no decision or closure on these findings; IP/26/2361 (6 Nov 2026) is a separate preliminary finding in the same proceedings, on the 'rabbit hole effect', not recorded here.",
-   "last_verified": "2026-12-05",
+   "verification_note": "25 Dec 2026 (docs/ROADMAP-v2.md §8, 'The audit of 25 Dec 2026'): the case was decided on 17 December 2026, and this record, which held the preliminary findings of 6 February 2026, now holds the decision, as the Temu and AliExpress records do; the preliminary stage is tl-dsa-2026-02-06-enforcement. Read that day in full as IP/26/2854: a fine of EUR 1.91 billion, given to that precision and not to the euro; a failure to diligently assess the risks of the addictive design and a failure to mitigate them; TikTok 'must now stop the infringement' and has 'until the end of May 2027 to submit an action plan'; the decision is part of the formal proceedings opened on 19 February 2024 and its text is not yet published. The remedy is recorded as ordered, not implemented. Payment: the release does not say whether the fine has been paid, and a web search that day found no report of payment or of a guarantee. The findings on the 'rabbit hole effect', on minors' accounts and on researchers' data access are separate and remain preliminary in that release. The rest of this note is the record of the preliminary stage. Preliminary findings are not a decision. Infinite scroll, autoplay and personalised recommenders — platform architecture rather than illegal content. 14 Oct 2026: opening date from IP/26/1679 (24 July 2026), which names these addictive-design findings as part of the formal proceedings opened 19 February 2024; the February 2026 release itself was not re-read. 5 Dec 2026 (data-freshness session): the February 2026 release itself read in full, as IP/26/312 through the Commission's press corner documents API (SHA-256 of the response 044b2d87…; the source's URL is the digital-strategy page of the same announcement): preliminary findings of 6 Feb 2026 on 'infinite scroll, autoplay, push notifications, and its highly personalised recommender system', in the proceedings launched on 19 February 2024; risk assessment and risk mitigation; 'These preliminary findings do not prejudge the outcome of the investigation.' The release names no Article: Arts 34 and 35 are read from those two headings. Still preliminary: the press corner, searched in full text for 'TikTok' from 1 Feb 2026 to 4 Dec 2026, holds no decision or closure on these findings; IP/26/2361 (6 Nov 2026) is a separate preliminary finding in the same proceedings, on the 'rabbit hole effect', not recorded here.",
+   "last_verified": "2026-12-25",
    "appeal": {
-    "status": "appeal:none",
+    "status": "appeal:unknown",
     "lodged_by": null,
     "forum": null,
     "lodged_date": null,
     "case_ref": null,
-    "note": "Preliminary findings are not a decision and are not appealable."
+    "note": "TikTok is reported to have said it will appeal in the EU courts (press reports, among them ForkLog, read 25 Dec 2026; the company's own statement was not read). A web search that day located no action and no case number; the Court's register was not queried. The time limit runs from notification, whose date is not published."
    }
   },
   {

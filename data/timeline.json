@@ -1030,6 +1030,38 @@
    "last_verified": "2026-08-27"
   },
   {
+   "id": "tl-dsa-2026-02-06-enforcement",
+   "instrument": "dsa",
+   "date": "2026-02-06",
+   "date_precision": "precision:day",
+   "event_type": "event:enforcement",
+   "obligation": "The Commission preliminarily finds TikTok's addictive design in breach of the DSA. Preliminary only: no decision is adopted on this date; the decision followed on 17 December 2026.",
+   "required_action": null,
+   "affected_actors": [
+    "actor:vlop"
+   ],
+   "sectors": [],
+   "authority": [
+    "ec"
+   ],
+   "provisions": [
+    "dsa:art-34",
+    "dsa:art-35"
+   ],
+   "claims": [
+    "clm-first-architecture-enforcement"
+   ],
+   "sources": [
+    "src-ec-tiktok-addictive-2026",
+    "src-ec-tiktok-fine-2026"
+   ],
+   "status": "occurred",
+   "supersedes": null,
+   "requires_verification": false,
+   "verification_note": "Added 25 Dec 2026 (docs/ROADMAP-v2.md §8, 'The audit of 25 Dec 2026'): until that day the date was the decision date of enf-tiktok-ec-2026-addictive, which now carries the decision of 17 December 2026. Read that day in full as IP/26/312 (SHA-256 of the press corner's response 044b2d87…, the same as on 5 Dec 2026): 'preliminarily found TikTok in breach of the Digital Services Act for its addictive design'; 'These preliminary findings do not prejudge the outcome of the investigation.' The release names no Article: Arts 34 and 35 are those IP/26/2854 names for the decision.",
+   "last_verified": "2026-12-25"
+  },
+  {
    "id": "tl-ai-omnibus-2026-07-27-entry-into-force",
    "date": "2026-07-27",
    "date_precision": "precision:day",
@@ -1181,22 +1213,59 @@
    "sectors": [
     "sector:digital-infrastructure"
    ],
-   "obligation": "Twelve months from the 18 November 2025 opening of the market investigations into whether Amazon Web Services and Microsoft Azure should be designated: the period within which the Commission 'shall endeavour to conclude' a market investigation for designating gatekeepers (DMA Art. 17(1)), and the Commission's stated aim for these two.",
-   "required_action": "If AWS and Azure are designated, Amazon and Microsoft would have six months to bring those services into compliance with the DMA obligations.",
+   "obligation": "Twelve months from the 18 November 2025 opening of the market investigations into whether Amazon Web Services and Microsoft Azure should be designated: the period within which the Commission 'shall endeavour to conclude' a market investigation for designating gatekeepers (DMA Art. 17(1)), and the Commission's stated aim for these two. The designation decisions came on 8 December 2026.",
+   "required_action": null,
    "authority": [
     "ec"
    ],
-   "status": "scheduled",
+   "status": "occurred",
    "supersedes": null,
-   "claims": [],
+   "claims": [
+    "clm-cloud-gatekeeper-designation-2026"
+   ],
    "sources": [
     "src-ec-dma-cloud-mi-2025",
     "src-ec-cloud-gatekeeper-preliminary-2026",
+    "src-ec-cloud-gatekeeper-designation-2026",
     "src-eurlex-dma"
    ],
    "requires_verification": false,
-   "verification_note": "The date is derived, not published: IP/25/2717 says the Commission 'aims to conclude' within 12 months of 18 November 2025, hence November 2026 at month precision. It is an administrative target, not a deadline in the Regulation. A preliminary position in favour of designation was reached on 25 June 2026 (IP/26/1444). requires_verification cleared on 2026-09-26 by the author's decision: the date and its status as a target both come from the Commission's own press release. 5 Dec 2026 (data-freshness session; the author's decision of that day, roadmap §8, «The data-freshness session, four questions», 2): the phrase 'a target, not a legal deadline' is replaced. Art. 17(1) of Regulation (EU) 2022/1925, read that day in the Official Journal text retrieved from the Publications Office's Cellar by CELEX (32022R1925, SHA-256 d6af21a4…): 'The Commission shall endeavour to conclude its market investigation within 12 months from the date referred to in Article 16(3), point (a)'; the period is in the Regulation, in those words. IP/25/2717 re-read that day through the press corner documents API (8f49651e…, identical to 18 Nov 2026): 'The Commission aims to conclude the market investigations on Microsoft Azure and Amazon Web Services within 12 months'; IP/26/1444 (3dec465b…) re-read: on confirmation the Commission 'will adopt decisions designating Amazon and Microsoft'. **The period has passed and no designation was found:** the press corner searched in full text for 'Azure', 'Amazon Web Services' and 'gatekeeper' (releases to 4 Dec 2026), the DMA website's news list and its Gatekeepers Portal (23 core platform services, none a cloud service), all read 5 Dec 2026. The status stays 'scheduled': the outcome is not recorded, and the event is not counted as met. SPARQL, queried that day, lists no act amending or repealing the DMA; its corrigenda were not re-read.",
-   "last_verified": "2026-12-05"
+   "verification_note": "25 Dec 2026 (docs/ROADMAP-v2.md §8, 'The audit of 25 Dec 2026'): the period has ended and its outcome is recorded: IP/26/2704, read that day, announces the designation of both on 8 December 2026, twenty days after the twelve months (tl-dma-2026-12-08-designation). 'Occurred' says that the period ended, not that the aim was met. The required action, which began 'If AWS and Azure are designated', moved to that event. The rest of this note is as it stood on 5 Dec 2026. The date is derived, not published: IP/25/2717 says the Commission 'aims to conclude' within 12 months of 18 November 2025, hence November 2026 at month precision. It is an administrative target, not a deadline in the Regulation. A preliminary position in favour of designation was reached on 25 June 2026 (IP/26/1444). requires_verification cleared on 2026-09-26 by the author's decision: the date and its status as a target both come from the Commission's own press release. 5 Dec 2026 (data-freshness session; the author's decision of that day, roadmap §8, «The data-freshness session, four questions», 2): the phrase 'a target, not a legal deadline' is replaced. Art. 17(1) of Regulation (EU) 2022/1925, read that day in the Official Journal text retrieved from the Publications Office's Cellar by CELEX (32022R1925, SHA-256 d6af21a4…): 'The Commission shall endeavour to conclude its market investigation within 12 months from the date referred to in Article 16(3), point (a)'; the period is in the Regulation, in those words. IP/25/2717 re-read that day through the press corner documents API (8f49651e…, identical to 18 Nov 2026): 'The Commission aims to conclude the market investigations on Microsoft Azure and Amazon Web Services within 12 months'; IP/26/1444 (3dec465b…) re-read: on confirmation the Commission 'will adopt decisions designating Amazon and Microsoft'. **The period has passed and no designation was found:** the press corner searched in full text for 'Azure', 'Amazon Web Services' and 'gatekeeper' (releases to 4 Dec 2026), the DMA website's news list and its Gatekeepers Portal (23 core platform services, none a cloud service), all read 5 Dec 2026. The status stays 'scheduled': the outcome is not recorded, and the event is not counted as met. SPARQL, queried that day, lists no act amending or repealing the DMA; its corrigenda were not re-read.",
+   "last_verified": "2026-12-25"
+  },
+  {
+   "id": "tl-dma-2026-12-08-designation",
+   "date": "2026-12-08",
+   "date_precision": "precision:day",
+   "event_type": "event:designation",
+   "instrument": "dma",
+   "provisions": [
+    "dma:art-3"
+   ],
+   "affected_actors": [
+    "actor:gatekeeper",
+    "actor:cloud-provider"
+   ],
+   "sectors": [
+    "sector:digital-infrastructure"
+   ],
+   "obligation": "The Commission designates Amazon, for Amazon Web Services, and Microsoft, for Microsoft Azure, as gatekeepers: the first designations for cloud computing services under the DMA.",
+   "required_action": "Amazon and Microsoft have six months to bring those cloud services into compliance with the DMA obligations (Art. 3(10)).",
+   "authority": [
+    "ec"
+   ],
+   "status": "occurred",
+   "supersedes": null,
+   "claims": [
+    "clm-cloud-gatekeeper-designation-2026"
+   ],
+   "sources": [
+    "src-ec-cloud-gatekeeper-designation-2026",
+    "src-eurlex-dma"
+   ],
+   "requires_verification": false,
+   "verification_note": "Added 25 Dec 2026 (docs/ROADMAP-v2.md §8, 'The audit of 25 Dec 2026'). Date, companies, services and the six months read that day in the Commission's announcement and in press release IP/26/2704. Art. 3(10) of Regulation (EU) 2022/1925, read that day in the Official Journal text retrieved from the Publications Office's Cellar by CELEX (32022R1925, SHA-256 d6af21a4…): 'within 6 months after a core platform service has been listed in the designation decision'. The day that period ends is not published and is not recorded as an event.",
+   "last_verified": "2026-12-25"
   },
   {
    "id": "tl-ai-act-2026-12-02-application",

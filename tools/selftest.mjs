@@ -514,7 +514,7 @@ const READ_V2_23 = Object.freeze({
   'ap-ai-act-06': '2026-11-18',
   'ap-gdpr-04': '2026-11-18',
   'ap-dsa-03': '2026-11-18',
-  'ap-dma-04': '2026-11-18',
+  'ap-dma-04': '2026-12-25', /* §8, 25 Dec 2026, the TikTok fine and the AWS and Azure designation: re-read and changed */
 });
 /** The date a rule was last read, as the closures above set it; every other rule keeps 2026-10-29. */
 const dateOf = (id) => READ_V2_23[id] ?? (READ_2026_11_04.includes(id) ? '2026-11-04' : '2026-10-29');
@@ -1743,12 +1743,19 @@ test('O4 · the Data Omnibus is a proposal: no binding date, and the October Cor
 
 test('O5 · DSA: a preliminary finding carries no fine, and an accepted action plan does not undo an infringement decision', () => {
   const enf = new Map(readData('enforcement.json').enforcement.map((r) => [r.id, r]));
-  for (const id of ['enf-meta-ec-2026-addictive', 'enf-tiktok-ec-2026-minors', 'enf-tiktok-ec-2026-addictive']) {
+  for (const id of ['enf-meta-ec-2026-addictive', 'enf-tiktok-ec-2026-minors', 'enf-meta-ec-2026-under13']) {
     const r = enf.get(id);
     assert.equal(r.fine_eur, null, id);
     assert.equal(procedure(r).stage, 'procedure:preliminary-finding', id);
   }
   assert.equal(enf.get('enf-tiktok-ec-2026-minors').opened, enf.get('enf-tiktok-ec-2026-addictive').opened, 'one proceeding, two sets of findings');
+  /* 25 Dec 2026 (§8, «The audit of 25 Dec 2026 …»): the addictive-design case was decided on 17 Dec 2026 (IP/26/2854); its
+     preliminary stage is the timeline event, not a second state of the record */
+  const t = enf.get('enf-tiktok-ec-2026-addictive');
+  assert.deepEqual([t.decision_date, t.fine_eur, t.action_status, t.remedy_status], ['2026-12-17', 1910000000, 'action:imposed', 'remedy:ordered']);
+  assert.equal(procedure(t).stage, procedure(enf.get('enf-aliexpress-ec-2026')).stage, 'a decision, like the other DSA fines');
+  assert.deepEqual(t.timeline_events, ['tl-dsa-2026-02-06-enforcement']);
+  assert.equal(readData('timeline.json').events.find((e) => e.id === 'tl-dsa-2026-02-06-enforcement').date, '2026-02-06');
   const x = enf.get('enf-x-ec-2025');
   assert.equal(x.fine_eur, 120000000);
   assert.equal(x.action_status, 'action:imposed');
@@ -1786,13 +1793,38 @@ test('O8 · the masthead says when the records were checked, from the records, w
   assert.match(src, /checkedLine\(instruments, \[\.\.\.ix\.event\.values\(\)\], records\)/);
 });
 
+/* ---------------------------------------------- audit of 25 Dec 2026 */
+
+/* What the site said until 25 Dec 2026 and no page may say again: the ranking check (A1) reads claims.json, and nothing read the
+   sentences in the four editions (docs/VERIFICATION-POLICY.md: the validators do not read prose). */
+const GONE_2026_12_25 = Object.freeze([
+  /(largest|alta|élevée|lourde|mayor)[^.;]{0,40}\(AliExpress\)|AliExpress[^.;]{0,30}550[^.;)]{0,40}(largest|più alta|plus lourde|mayor multa)/i,
+  /aims to conclude the AWS and Azure|preliminary position in favour on 25 June|posizione preliminare favorevole|position préliminaire en ce sens|posición preliminar favorable/i,
+]);
+const plainText = (h) => h.replace(/<(script|style)\b[\s\S]*?<\/\1>/g, ' ').replace(/<[^>]+>/g, ' ')
+  .replace(/&ugrave;/g, 'ù').replace(/&eacute;/g, 'é').replace(/&oacute;/g, 'ó').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ');
+
+test('Z1 · 25 Dec 2026: no edition calls AliExpress\'s fine the largest or says the AWS and Azure designation is awaited', () => {
+  for (const f of ['index.html', 'it/index.html', 'fr/index.html', 'es/index.html']) {
+    const t = plainText(readFileSync(join(ROOT, f), 'utf8'));
+    for (const re of GONE_2026_12_25) assert.doesNotMatch(t, re, f);
+  }
+  /* each sentence as it stood is caught, in the four languages */
+  for (const [i, old] of [[0, '€550m largest so far (AliExpress)'], [0, 'AliExpress fined EUR 550 million, the largest DSA fine to date'],
+    [0, '550 mln € la più alta finora (AliExpress)'], [0, '550 M€, la plus élevée à ce jour (AliExpress)'], [0, 'AliExpress, multada con 550 millones de euros, la mayor multa del DSA hasta la fecha'],
+    [1, 'and reached a preliminary position in favour on 25 June 2026'], [1, 'è giunta a una posizione preliminare favorevole'], [1, 'llegó a una posición preliminar favorable']]) assert.match(old, GONE_2026_12_25[i]);
+  const rule = readData('applicability.json').rules.find((r) => r.id === 'ap-dma-04');
+  assert.match(rule.rationale, /8 December 2026 the Commission designated/);
+  assert.doesNotMatch(JSON.stringify([rule.rationale, rule.depends_on]), /pending|preliminary view/);
+});
+
 /* ---------------------------------------------- audit of 21 Oct 2026 */
 
 test('A1 · a "largest to date" claim is recomputed from the records, and fails when a larger one is added', () => {
   const claims = readData('claims.json').claims;
   const enf = readData('enforcement.json').enforcement;
   const ranked = claims.filter((c) => c.ranking);
-  assert.ok(ranked.some((c) => c.id === 'clm-google-dma-largest-total') && ranked.some((c) => c.id === 'clm-aliexpress-fine'),
+  assert.ok(ranked.some((c) => c.id === 'clm-google-dma-largest-total') && ranked.some((c) => c.id === 'clm-tiktok-dsa-fine'),
     'both "largest" claims in the brief carry a ranking block');
   for (const c of ranked) assert.deepEqual(rankingProblems(c, enf), [], `${c.id} holds over the records as they stand`);
   const g = ranked.find((c) => c.id === 'clm-google-dma-largest-total');
@@ -3357,7 +3389,7 @@ test('Y4 · 15.1: the DSA\'s five and the DMA\'s four rules are v2, publishable,
   assert.deepEqual(ruleOf(db, 'ap-dsa-05').dates, ['tl-dsa-2023-08-01-application', 'tl-dsa-2025-10-29-delegated-act']);
   assert.deepEqual(ruleOf(db, 'ap-dma-02').dates, []);
   assert.deepEqual(ruleOf(db, 'ap-dma-03').dates, ['tl-dma-2023-05-01-application']);
-  assert.deepEqual(ruleOf(db, 'ap-dma-04').dates, ['tl-dma-2026-11-01-designation', 'tl-dma-2027-05-01-market-investigation']);
+  assert.deepEqual(ruleOf(db, 'ap-dma-04').dates, ['tl-dma-2026-12-08-designation', 'tl-dma-2027-05-01-market-investigation']);
   assert.deepEqual(db.timeline.events.find((e) => e.id === 'tl-dsa-2023-08-01-application').provisions,
     ['dsa:art-34', 'dsa:art-35', 'dsa:art-38', 'dsa:art-39', 'dsa:art-40']);
   /* question 6d: the two DMA headings, as the Official Journal prints them */
@@ -3696,7 +3728,7 @@ test('AT9 · A-8 names what the check cannot resolve, as WARNINGs, and skips not
     /* the tree's own (§8, F-18 decision 7), first in file order */
     ...DMA01_A8,
     'ATTESTATION_NOT_CHECKABLE applicability/ap-dma-04: the rule cites src-ec-dma-cloud-mi-2025 (not tier-1) in sources, and attestation.read does not name it',
-    'ATTESTATION_NOT_CHECKABLE applicability/ap-dma-04: the rule cites src-ec-cloud-gatekeeper-preliminary-2026 (not tier-1) in sources, and attestation.read does not name it',
+    'ATTESTATION_NOT_CHECKABLE applicability/ap-dma-04: the rule cites src-ec-cloud-gatekeeper-designation-2026 (not tier-1) in sources, and attestation.read does not name it',
     /* the tree's own (§8, 24.1) */
     ...EIDAS2_A8,
   ]);
@@ -3845,10 +3877,10 @@ const enfOf = (db, id) => db.enforcement.enforcement.find((r) => r.id === id);
 const fb = (db, id) => checkFineBasis(enfOf(db, id), basisIndex(db));
 const mcOf = (res) => [...new Set(res.findings.map((x) => x.mc))].sort();
 
-test('FB0 · the control: every one of the 13 fined records has an established basis; a record with no fine has none', () => {
+test('FB0 · the control: every one of the 14 fined records has an established basis; a record with no fine has none', () => {
   const db = loadData();
   const fined = db.enforcement.enforcement.filter((r) => r.fine_eur != null);
-  assert.equal(fined.length, 13);
+  assert.equal(fined.length, 14);
   for (const r of fined) assert.equal(fb(db, r.id).state, 'established', `${r.id}: ${fb(db, r.id).problems.join('; ')}`);
   for (const r of db.enforcement.enforcement.filter((x) => x.fine_eur == null)) assert.equal(fb(db, r.id).state, 'none');
   /* the four of F-A3 now rest on a fact claim and an official source each */
@@ -3990,10 +4022,11 @@ test('MC0 · the control: the fines card holds MC-1…MC-15 on this tree, and th
   const r = await ev();
   assert.deepEqual(r.findings, []); assert.equal(r.publishable, true);
   const f = r.result;
-  assert.equal(f.announced.eur, 9_015_990_000); assert.equal(f.fined, 13); assert.equal(f.population, 20);
+  /* §5.2 measured 9_015_990_000 over 13 records on 9 Nov 2026; TikTok's EUR 1.91bn of 17 Dec 2026 is the fourteenth (§8, 25 Dec 2026) */
+  assert.equal(f.announced.eur, 10_925_990_000); assert.equal(f.fined, 14); assert.equal(f.population, 20);
   assert.deepEqual(Object.fromEntries(Object.entries(f.parts).map(([k, v]) => [k, [v.eur, v.records.length]])),
-    { annulled: [761_000_000, 2], appeal: [6_614_990_000, 8], final: [0, 0], standing: [1_640_000_000, 3] });
-  assert.equal(f.collected.state, 'not_determinable'); assert.equal(f.collected.eur, null); assert.equal(f.collected.unknown.length, 10);
+    { annulled: [761_000_000, 2], appeal: [6_614_990_000, 8], final: [0, 0], standing: [3_550_000_000, 4] });
+  assert.equal(f.collected.state, 'not_determinable'); assert.equal(f.collected.eur, null); assert.equal(f.collected.unknown.length, 11);
   assert.deepEqual(f.weak.map((w) => w.id).sort(), ['enf-apple-ec-2025', 'enf-meta-dpc-2023-transfers', 'enf-openai-garante-2024'], 'after P0.3 only the three unverified records rest on weak evidence');
 });
 
@@ -4059,7 +4092,7 @@ test('MC6 · K6 and P1: collected is never €0 beside unknowns; payment_status 
   assert.ok(mcOf(await ev({}, { compute: zero })).includes('MC-6'));
   const db = loadData(); enfOf(db, 'enf-temu-ec-2026').payment_status = null;
   const f = finesFigure(db.enforcement.enforcement);
-  assert.deepEqual(f.collected.not_researched, ['enf-temu-ec-2026']); assert.equal(f.collected.unknown.length, 9);
+  assert.deepEqual(f.collected.not_researched, ['enf-temu-ec-2026']); assert.equal(f.collected.unknown.length, 10);
   assert.equal(f.collected.state, 'not_determinable');
   /* before P0.2 the three views counted 10 · 10 · 9 here (DATA-READINESS P1); there is now one function */
   for (const c of FINES_CARD.consumers) assert.doesNotMatch(readFileSync(join(ROOT, c), 'utf8'), /payment_status\s*===\s*'payment:unknown'|endsWith\('unknown'\)\)\.length/, c);
@@ -4076,7 +4109,7 @@ test('MC8 · K8: parts computed by independent filters put a record in two parts
   const r = await ev({}, { compute: twice });
   assert.deepEqual(mcOf(r), ['MC-8']);
   assert.match(r.findings.map((x) => x.message).join(), /enf-amazon-cnpd-2021 is in 2 parts/);
-  assert.match(r.findings.map((x) => x.message).join(), /the parts add to 9776990000, the total is 9015990000/);
+  assert.match(r.findings.map((x) => x.message).join(), /the parts add to 11686990000, the total is 10925990000/);
   assert.equal(posturePart(enfOf(loadData(), 'enf-amazon-cnpd-2021')), 'annulled', 'the ordered derivation puts an annulled decision under appeal in one part');
 });
 
@@ -4169,7 +4202,7 @@ test('MC15 · I4 and the fines card: a $note caveat about a field the figure rea
 
 test('MC16 · P3: an amount planted on the recorded inaction does not enter the figure, and the record\'s own checks refuse it', async () => {
   const db = loadData(); enfOf(db, 'enf-hungary-commission-none').fine_eur = 1000000;
-  assert.equal(finesFigure(db.enforcement.enforcement).announced.eur, 9_015_990_000, 'actionsOnly() keeps the inaction out');
+  assert.equal(finesFigure(db.enforcement.enforcement).announced.eur, 10_925_990_000, 'actionsOnly() keeps the inaction out');
   assert.match(fb(db, 'enf-hungary-commission-none').problems.join(), /no fine_eur_basis/);
   const dir = dataScratch();
   try {

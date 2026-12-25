@@ -1273,6 +1273,20 @@
       "note": null
     },
     {
+      "id": "src-ec-tiktok-fine-2026",
+      "tier": "tier:2",
+      "type": "source-type:press-release",
+      "publisher": "ec",
+      "publisher_name": "European Commission",
+      "title": "Commission fines TikTok €1.91 billion for breaching the Digital Services Act",
+      "url": "https://digital-strategy.ec.europa.eu/en/news/commission-fines-tiktok-eur191-billion-breaching-digital-services-act",
+      "url_status": "url:live",
+      "published": "2026-12-17",
+      "accessed": "2026-12-25",
+      "language": "en",
+      "note": "Read 25 Dec 2026 with the full press release IP/26/2854 (17 December 2026, through the press corner documents API; SHA-256 of the response c5238903…). The page itself carries the amount and the ground; the press release carries the rest: the failure to assess and the failure to mitigate, 'the infringements of Articles 34 and 35 of the DSA', and 'TikTok now has until the end of May 2027 to submit an action plan'. The decision itself is not yet published: the Commission says it will be, after confidentiality claims are assessed. The amount is given as €1.91 billion, not to the euro. No ranking language."
+    },
+    {
       "id": "src-ec-meta-addictive-2026",
       "tier": "tier:2",
       "type": "source-type:press-release",
@@ -2641,7 +2655,21 @@
       "published": "2026-06-25",
       "accessed": "2026-09-26",
       "language": "en",
-      "note": "Preliminary position only. Press release reference IP/26/1444. No designation decision had been adopted at the date recorded here."
+      "note": "Preliminary position only. Press release reference IP/26/1444. No designation decision had been adopted at the date recorded here. The designation followed on 8 December 2026: src-ec-cloud-gatekeeper-designation-2026."
+    },
+    {
+      "id": "src-ec-cloud-gatekeeper-designation-2026",
+      "tier": "tier:2",
+      "type": "source-type:press-release",
+      "publisher": "ec",
+      "publisher_name": "European Commission",
+      "title": "Commission designates Amazon's and Microsoft's cloud services under the Digital Markets Act",
+      "url": "https://digital-markets-act.ec.europa.eu/commission-designates-amazons-and-microsofts-cloud-services-under-digital-markets-act-2026-12-08_en",
+      "url_status": "url:live",
+      "published": "2026-12-08",
+      "accessed": "2026-12-25",
+      "language": "en",
+      "note": "Read 25 Dec 2026 at this URL and as press release IP/26/2704 (8 December 2026, through the press corner documents API; SHA-256 of the response ffa3b518…). The press release opens: 'The European Commission has today designated the first gatekeepers for cloud computing services under the Digital Markets Act (DMA): Amazon, with respect to Amazon Web Services (AWS), and Microsoft, with respect to Microsoft Azure (Azure). The companies now have six months to ensure full compliance of their cloud services with the applicable DMA obligations.' The page's first paragraph stops at the two companies and gives the six months under 'Next steps for AWS and Azure'. It describes the qualitative route, used when the quantitative thresholds are not met, 'as in this case'. The third, sector-wide investigation of 18 November 2025 'is still ongoing'. The decisions themselves were not read."
     },
     {
       "id": "src-ec-ai-act-framework",
