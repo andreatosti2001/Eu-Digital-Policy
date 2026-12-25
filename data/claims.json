@@ -2334,7 +2334,7 @@
     {
       "id": "clm-dsa-enforcement-escalation",
       "type": "claim-type:interpretation",
-      "statement": "DSA enforcement escalated across 2025–2026, from the X and Temu fines to preliminary findings against TikTok and Meta on addictive design and minors' safety.",
+      "statement": "DSA enforcement escalated across 2025–2026, from the X, Temu and AliExpress fines to a EUR 1.91 billion fine on TikTok over its addictive design, with preliminary findings against Meta on addictive design and against TikTok on minors' safety.",
       "instruments": [
         "dsa"
       ],
@@ -2366,6 +2366,11 @@
           "locator": null
         },
         {
+          "source_id": "src-ec-tiktok-fine-2026",
+          "supports": "supports:partial",
+          "locator": "IP/26/2854, first paragraph"
+        },
+        {
           "source_id": "src-ec-meta-addictive-2026",
           "supports": "supports:partial",
           "locator": null
@@ -2380,11 +2385,12 @@
       "brief_part": "part-3",
       "published": "2026-07-24",
       "last_verified": "2026-09-26",
-      "verification_note": "Each underlying action is directly sourced; the aggregate characterisation is the author's and is computable from the enforcement records. Retyped from fact to interpretation on 2026-09-26 (audit T-28): 'escalated' is a reading of the sequence, not a fact any one source states.",
+      "verification_note": "Each underlying action is directly sourced; the aggregate characterisation is the author's and is computable from the enforcement records. Retyped from fact to interpretation on 2026-09-26 (audit T-28): 'escalated' is a reading of the sequence, not a fact any one source states. 25 Dec 2026: the statement named TikTok's addictive-design case as preliminary findings; the Commission decided it on 17 December 2026 (clm-tiktok-dsa-fine), and the AliExpress fine, already a premise, is now named. The other sources were not re-read that day, so last_verified is unchanged.",
       "premises": [
         "clm-x-fine",
         "clm-temu-fine",
-        "clm-aliexpress-fine"
+        "clm-aliexpress-fine",
+        "clm-tiktok-dsa-fine"
       ]
     },
     {
@@ -2640,7 +2646,7 @@
       "brief_part": "part-4",
       "published": "2026-08-19",
       "last_verified": "2026-10-14",
-      "verification_note": "Resolved 28 Aug 2026 against the Commission's own register. Seven undertakings, 23 designated core platform services. 14 Oct 2026: re-read on the Commission's register; seven undertakings and 23 core platform services, the 23 listed services counted that day. The statement now carries its date, because the count changes with every designation (AWS and Azure: preliminary position only, 25 June 2026)."
+      "verification_note": "Resolved 28 Aug 2026 against the Commission's own register. Seven undertakings, 23 designated core platform services. 14 Oct 2026: re-read on the Commission's register; seven undertakings and 23 core platform services, the 23 listed services counted that day. The statement now carries its date, because the count changes with every designation (AWS and Azure: preliminary position only, 25 June 2026). 25 Dec 2026: on 8 December 2026 the Commission designated Amazon and Microsoft for AWS and Azure as well (clm-cloud-gatekeeper-designation-2026). The seven undertakings are unchanged; the 23 services are the count of 14 October 2026 and do not include those two. The Gatekeepers Portal, read on 25 Dec 2026, still gave 23 and named no cloud service, so no new total is stated."
     },
     {
       "id": "clm-dma-commission-exclusive",
@@ -2939,7 +2945,7 @@
     {
       "id": "clm-dma-scope-gap",
       "type": "claim-type:critique",
-      "statement": "The main substantive criticism of the DMA is now its scope gap: cloud computing is already a core platform service under Article 2, but neither AWS nor Azure met the quantitative designation thresholds, and generative AI is not listed; the Commission opened market investigations into AWS and Azure on 18 November 2025 and reached a preliminary position in favour of designation on 25 June 2026.",
+      "statement": "The main substantive criticism of the DMA is now its scope gap: cloud computing is already a core platform service under Article 2, but neither AWS nor Azure met the quantitative designation thresholds, and generative AI is not listed; the Commission opened market investigations into AWS and Azure on 18 November 2025 and designated both on 8 December 2026.",
       "instruments": [
         "dma"
       ],
@@ -2972,6 +2978,11 @@
           "locator": null
         },
         {
+          "source_id": "src-ec-cloud-gatekeeper-designation-2026",
+          "supports": "supports:partial",
+          "locator": "First paragraph; Background (the qualitative route, used when the quantitative threshold is not met, 'as in this case')"
+        },
+        {
           "source_id": "src-brief-original",
           "supports": "supports:direct",
           "locator": "Part IV"
@@ -2983,7 +2994,7 @@
       "brief_part": "part-4",
       "published": "2026-08-19",
       "last_verified": "2026-09-26",
-      "verification_note": "Corrected on 2026-09-26 (audit T-09): the earlier statement said cloud sat 'largely outside' the core-platform-service list, but cloud computing services are Art. 2(2)(i). Read from an unofficial reproduction of the text (EUR-Lex returns HTTP 202 with no body here), so graded partial. The two press releases are each graded partial too: each carries only the dated facts, not the critique. The 18 November 2025 opening, and that AWS and Azure do not meet the quantitative thresholds, are from IP/25/2717; the 25 June 2026 preliminary position from IP/26/1444. That the scope gap is the 'main' criticism remains the brief's own critique. The prose no longer frames the WhatsApp/Meta matter as a DMA test case: see clm-whatsapp-ai-art102."
+      "verification_note": "Corrected on 2026-09-26 (audit T-09): the earlier statement said cloud sat 'largely outside' the core-platform-service list, but cloud computing services are Art. 2(2)(i). Read from an unofficial reproduction of the text (EUR-Lex returns HTTP 202 with no body here), so graded partial. The two press releases are each graded partial too: each carries only the dated facts, not the critique. The 18 November 2025 opening, and that AWS and Azure do not meet the quantitative thresholds, are from IP/25/2717; the 25 June 2026 preliminary position from IP/26/1444. That the scope gap is the 'main' criticism remains the brief's own critique. The prose no longer frames the WhatsApp/Meta matter as a DMA test case: see clm-whatsapp-ai-art102. 25 Dec 2026: the statement ended 'and reached a preliminary position in favour of designation on 25 June 2026'; it now gives the designation of 8 December 2026 (IP/26/2704, read that day). Whether the scope gap is still the 'main' criticism once cloud services are designated is the brief's argument and was not touched. The other sources were not re-read, so last_verified is unchanged."
     },
     {
       "id": "clm-whatsapp-ai-art102",
@@ -5439,7 +5450,7 @@
     },
     {
       "id": "clm-cloud-gatekeeper-preliminary-2026",
-      "statement": "On 25 June 2026 the Commission reached a preliminary position that Amazon Web Services and Microsoft Azure should be designated as gatekeepers under the DMA. No designation decision had been adopted as at the verification date.",
+      "statement": "On 25 June 2026 the Commission reached a preliminary position that Amazon Web Services and Microsoft Azure should be designated as gatekeepers under the DMA.",
       "type": "claim-type:fact",
       "brief_part": "part-4",
       "instruments": [
@@ -5465,7 +5476,37 @@
       "published": "2026-06-25",
       "last_verified": "2026-09-27",
       "requires_verification": false,
-      "verification_note": "A preliminary position is not a designation. Recorded so that the gatekeeper count remains readable as current without implying a decision that has not been taken. Locators added 27 Sep 2026: each source was re-read that day and the locator quotes the sentence that carries the claim."
+      "verification_note": "A preliminary position is not a designation. Recorded so that the gatekeeper count remains readable as current without implying a decision that has not been taken. Locators added 27 Sep 2026: each source was re-read that day and the locator quotes the sentence that carries the claim. 25 Dec 2026: the statement ended 'No designation decision had been adopted as at the verification date.', true on 27 Sep 2026 and removed because the decisions were adopted on 8 December 2026 (clm-cloud-gatekeeper-designation-2026). The June announcement was not re-read, so last_verified is unchanged."
+    },
+    {
+      "id": "clm-cloud-gatekeeper-designation-2026",
+      "statement": "On 8 December 2026 the Commission designated Amazon, for Amazon Web Services, and Microsoft, for Microsoft Azure, as gatekeepers for cloud computing services under the DMA, and gave them six months to comply.",
+      "type": "claim-type:fact",
+      "brief_part": "part-4",
+      "instruments": [
+        "dma"
+      ],
+      "provisions": [
+        "dma:art-3"
+      ],
+      "institutions": [
+        "ec"
+      ],
+      "enforcement": [],
+      "legal_basis": [
+        "dma:art-3"
+      ],
+      "sources": [
+        {
+          "source_id": "src-ec-cloud-gatekeeper-designation-2026",
+          "supports": "supports:direct",
+          "locator": "First paragraph, and \"Next steps for AWS and Azure\": \"Amazon and Microsoft have six months to ensure that AWS and Azure are compliant with the relevant obligations under the DMA\". In the press release (IP/26/2704) the first paragraph carries both: \"has today designated the first gatekeepers for cloud computing services under the Digital Markets Act (DMA): Amazon, with respect to Amazon Web Services (AWS), and Microsoft, with respect to Microsoft Azure (Azure). The companies now have six months to ensure full compliance\""
+        }
+      ],
+      "published": "2026-12-08",
+      "last_verified": "2026-12-25",
+      "requires_verification": false,
+      "verification_note": "Added 25 Dec 2026 (docs/ROADMAP-v2.md §8, 'The audit of 25 Dec 2026'), read that day in the Commission's announcement and in press release IP/26/2704. The six months are Art. 3(10) of Regulation (EU) 2022/1925, which counts them from the listing of the core platform service in the designation decision; neither the release nor this site states the day they end. Both undertakings were already designated for other services, so the number of designated undertakings does not change. No total of core platform services is given here: the Commission's Gatekeepers Portal, read the same day, still counted 23 and named no cloud service. Whether either company has brought an action was not established."
     },
     {
       "id": "clm-dma-art-5-prohibitions",
@@ -5574,7 +5615,7 @@
     {
       "id": "clm-aliexpress-fine",
       "type": "claim-type:fact",
-      "statement": "On 20 July 2026 the Commission fined AliExpress EUR 550 million under the DSA for failure to adequately assess and mitigate systemic risks from the sale of illegal, unsafe and counterfeit products — the largest DSA fine to date.",
+      "statement": "On 20 July 2026 the Commission fined AliExpress EUR 550 million under the DSA for failure to adequately assess and mitigate systemic risks from the sale of illegal, unsafe and counterfeit products.",
       "instruments": [
         "dsa"
       ],
@@ -5601,7 +5642,39 @@
       "brief_part": "part-3",
       "published": "2026-07-20",
       "last_verified": "2026-09-27",
-      "verification_note": "The amount, date and ground are directly sourced from the Commission's press release. The 'largest to date' characterisation and the 20 October 2026 action-plan deadline rest on secondary legal commentary (Lewis Silkin, Il Sole 24 Ore, JURIST), not on the Commission text, which contains no ranking language. Locators added 27 Sep 2026: each source was re-read that day and the locator quotes the sentence that carries the claim. The release does not say \"the largest DSA fine to date\": that comparison is the site's, against the other DSA fines in enforcement.json (X EUR 120m, Temu EUR 200m). 21 Oct 2026 (audit item 5): 'the largest DSA fine to date' now carries a ranking block, which tools/evidence-audit.mjs recomputes from the DSA enforcement records on every run (EUR 550 million against X's EUR 120 million and Temu's EUR 200 million); no later DSA fine appears in the Commission's press corner as at 21 Oct 2026.",
+      "verification_note": "The amount, date and ground are directly sourced from the Commission's press release. The 'largest to date' characterisation and the 20 October 2026 action-plan deadline rest on secondary legal commentary (Lewis Silkin, Il Sole 24 Ore, JURIST), not on the Commission text, which contains no ranking language. Locators added 27 Sep 2026: each source was re-read that day and the locator quotes the sentence that carries the claim. The release does not say \"the largest DSA fine to date\": that comparison is the site's, against the other DSA fines in enforcement.json (X EUR 120m, Temu EUR 200m). 21 Oct 2026 (audit item 5): 'the largest DSA fine to date' now carries a ranking block, which tools/evidence-audit.mjs recomputes from the DSA enforcement records on every run (EUR 550 million against X's EUR 120 million and Temu's EUR 200 million); no later DSA fine appears in the Commission's press corner as at 21 Oct 2026. 25 Dec 2026: the statement ended '— the largest DSA fine to date' until that day. It stopped being true on 17 December 2026, when the Commission fined TikTok EUR 1.91 billion (clm-tiktok-dsa-fine); the words and the ranking block moved to that claim. Only the ranking was re-read that day, so last_verified is unchanged."
+    },
+    {
+      "id": "clm-tiktok-dsa-fine",
+      "type": "claim-type:fact",
+      "statement": "On 17 December 2026 the Commission fined TikTok EUR 1.91 billion under the DSA for failing to assess and mitigate the risks that its addictive design poses to users' physical and mental well-being — the largest DSA fine to date.",
+      "instruments": [
+        "dsa"
+      ],
+      "provisions": [
+        "dsa:art-34",
+        "dsa:art-35"
+      ],
+      "institutions": [
+        "ec"
+      ],
+      "enforcement": [
+        "enf-tiktok-ec-2026-addictive"
+      ],
+      "sources": [
+        {
+          "source_id": "src-ec-tiktok-fine-2026",
+          "supports": "supports:direct",
+          "locator": "IP/26/2854, first paragraph: \"the Commission fined TikTok €1.91 billion for breaching the Digital Services Act by neglecting the harmful impact of its addictive design on the physical and mental well-being of users\"; Next steps: \"remedy the infringements of Articles 34 and 35 of the DSA\""
+        }
+      ],
+      "legal_basis": [
+        "dsa:art-74"
+      ],
+      "brief_part": "part-3",
+      "published": "2026-12-17",
+      "last_verified": "2026-12-25",
+      "verification_note": "Added 25 Dec 2026 (docs/ROADMAP-v2.md §8, 'The audit of 25 Dec 2026'). The amount, date and grounds are read from the Commission's press release IP/26/2854. The release does not say 'the largest DSA fine to date': that comparison is the site's, against the other DSA fines in enforcement.json (X EUR 120m, Temu EUR 200m, AliExpress EUR 550m), and the ranking block is recomputed from those records by tools/evidence-audit.mjs on every run. The release names Articles 34 and 35 only; that the power to fine is Article 74 is read from the Official Journal text of Regulation (EU) 2022/2065, retrieved that day from the Publications Office's Cellar (CELEX 32022R2065).",
       "ranking": {
         "dataset": "enforcement",
         "where": {
@@ -5609,7 +5682,7 @@
           "authority": "ec"
         },
         "by": "fine_eur",
-        "subject": "enf-aliexpress-ec-2026",
+        "subject": "enf-tiktok-ec-2026-addictive",
         "rank": 1
       }
     },
