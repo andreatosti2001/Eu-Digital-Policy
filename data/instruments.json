@@ -1468,8 +1468,8 @@
       "scope_class": "scope:core",
       "brief_part": "part-7",
       "legislative_status": "status:transposition-overdue",
-      "status_as_of": "2026-10-21",
-      "status_note": "A directive: obligations bite at national dates. The transposition deadline of 17 October 2024 has passed; on 29 April 2026 the Commission referred Bulgaria, France, Luxembourg, the Netherlands, Poland, Spain and Sweden to the Court of Justice for failing to transpose. Re-evaluated 21 Oct 2026 (audit items 9 and 10): the Commission's April 2026 infringements package (INF/26/720, 29 Apr 2026) refers Bulgaria, Spain, France, Luxembourg, the Netherlands, Poland and Sweden to the Court of Justice for failing to transpose Directive (EU) 2022/2557, which was due by 17 October 2024; the October 2026 package (INF/26/1760) records no closure. Still transposition-overdue. Only the status was re-read that day; the other fields were last re-read on 27 Aug 2026.",
+      "status_as_of": "2026-12-25",
+      "status_note": "A directive: obligations bite at national dates. AMENDED by Directive (EU) 2026/2824 of 16 December 2026 (OJ L, 2026/2824, 22.12.2026), read on 25 Dec 2026: it adds definitions of small and medium-sized enterprises and small mid-cap enterprises to Art. 2 and rewrites Art. 4(2)(h), so that each national strategy also describes the measures that help small mid-cap critical entities comply. It enters into force on 11 January 2027; Member States must transpose it by 12 April 2028 and apply it from 13 April 2028. Its Art. 2 amends nothing else in this Directive. The transposition deadline of 17 October 2024 has passed; on 29 April 2026 the Commission referred Bulgaria, France, Luxembourg, the Netherlands, Poland, Spain and Sweden to the Court of Justice for failing to transpose. Re-evaluated 21 Oct 2026 (audit items 9 and 10): the Commission's April 2026 infringements package (INF/26/720, 29 Apr 2026) refers Bulgaria, Spain, France, Luxembourg, the Netherlands, Poland and Sweden to the Court of Justice for failing to transpose Directive (EU) 2022/2557, which was due by 17 October 2024; the October 2026 package (INF/26/1760) records no closure. Still transposition-overdue. Only the status was re-read that day; the other fields were last re-read on 27 Aug 2026. Re-evaluated 25 Dec 2026: the Commission's December 2026 infringements package (INF/26/2491) does not mention the Directive, so no closure is recorded; still transposition-overdue.",
       "milestones": [
         "tl-cer-2022-12-14-adoption",
         "tl-cer-2022-12-27-publication",
@@ -1522,9 +1522,10 @@
       "claims": [],
       "sources": [
         "src-eurlex-cer",
+        "src-eurlex-dir-2026-2824",
         "src-ec-cer-referral-2026"
       ],
-      "last_verified": "2026-10-21",
+      "last_verified": "2026-12-25",
       "legal_basis": [
         "tfeu:art-114"
       ]
@@ -2285,8 +2286,8 @@
       "scope_class": "scope:core",
       "brief_part": null,
       "legislative_status": "status:in-force",
-      "status_as_of": "2026-10-27",
-      "status_note": "In force since 20 May 2024 (Art. 2; OJ L 2024/1183, 30.4.2024); it amends Regulation (EU) No 910/2014 and sets no separate application date. Two dated duties follow from the implementing acts under Arts 5a(23) and 5c(6), in force since 24 December 2024: each Member State must provide a European Digital Identity Wallet within 24 months, by 24 December 2026 (Art. 5a(1); clm-eidas2-wallets), and private relying parties that must use strong user authentication — except micro and small enterprises — must accept the wallet at the user's voluntary request within 36 months, by 24 December 2027 (Art. 5f(2); clm-eidas2-private-acceptance). The first is a duty on Member States, the second a qualified duty on some businesses, not on all. Re-read on 27 Oct 2026 in the Official Journal text retrieved from Cellar.",
+      "status_as_of": "2026-12-25",
+      "status_note": "Re-evaluated 25 Dec 2026, after the milestone of 24 December 2026: in force, end of validity 9999-12-31, no amending act and seven corrigenda, per the Publications Office's metadata (Cellar SPARQL, read that day). The first of the two duties below fell due on 24 December 2026; whether each Member State provides a wallet is not established here. Status unchanged. In force since 20 May 2024 (Art. 2; OJ L 2024/1183, 30.4.2024); it amends Regulation (EU) No 910/2014 and sets no separate application date. Two dated duties follow from the implementing acts under Arts 5a(23) and 5c(6), in force since 24 December 2024: each Member State must provide a European Digital Identity Wallet within 24 months, by 24 December 2026 (Art. 5a(1); clm-eidas2-wallets), and private relying parties that must use strong user authentication — except micro and small enterprises — must accept the wallet at the user's voluntary request within 36 months, by 24 December 2027 (Art. 5f(2); clm-eidas2-private-acceptance). The first is a duty on Member States, the second a qualified duty on some businesses, not on all. Re-read on 27 Oct 2026 in the Official Journal text retrieved from Cellar.",
       "status_basis": [
         {
           "source_id": "src-eurlex-eidas2",
@@ -2483,7 +2484,7 @@
         "src-eurlex-eudi-2024-2981",
         "src-eurlex-eudi-2024-2977"
       ],
-      "last_verified": "2026-10-27",
+      "last_verified": "2026-12-25",
       "legal_basis": [
         "tfeu:art-114"
       ],
@@ -3878,13 +3879,13 @@
       "scope_class": "scope:referenced",
       "brief_part": null,
       "legislative_status": "status:political-agreement",
-      "status_as_of": "2026-10-27",
-      "status_note": "NOT LAW. A Commission proposal of 28 June 2023 (COM(2023) 366), procedure 2023/0209(COD). The Legislative Observatory records Parliament's first-reading position of 23 April 2024 (T9-0297/2024), the committee decision to enter interinstitutional negotiations announced on 13 November 2024, and, on 5 May 2026, the 'approval in committee of the text agreed at early 2nd reading interinstitutional negotiations' (PE787.673): a text agreed with the Council, which is what status:political-agreement records. Stage reached: 'Awaiting Council's 1st reading position'; indicative plenary date 14 December 2026 (a forecast on the procedure file, not an event). Council documents were not read. Read on 25 Oct 2026 and re-read on 27 Oct 2026.",
+      "status_as_of": "2026-12-25",
+      "status_note": "SIGNED, NOT YET PUBLISHED, and so not in force. Read on 25 Dec 2026 on Parliament's procedure file: the Council's position was published on 5 November 2026 (08535/1/2026), Parliament decided at second reading on 15 December 2026 (T10-0414/2026) and the final act was signed on 16 December 2026. The same page still shows the stage 'Awaiting Council decision, 2nd reading', which its own last event has overtaken. No act was found in the Publications Office's metadata that day, so the text has not been read, it has no number here, and this record stays a proposal with the status of the agreed text until it is published. Earlier, as on 27 Oct 2026: NOT LAW. A Commission proposal of 28 June 2023 (COM(2023) 366), procedure 2023/0209(COD). The Legislative Observatory records Parliament's first-reading position of 23 April 2024 (T9-0297/2024), the committee decision to enter interinstitutional negotiations announced on 13 November 2024, and, on 5 May 2026, the 'approval in committee of the text agreed at early 2nd reading interinstitutional negotiations' (PE787.673): a text agreed with the Council, which is what status:political-agreement records. Stage reached: 'Awaiting Council's 1st reading position'; indicative plenary date 14 December 2026 (a forecast on the procedure file, not an event). Council documents were not read. Read on 25 Oct 2026 and re-read on 27 Oct 2026.",
       "status_basis": [
         {
           "source_id": "src-oeil-2023-0209",
           "supports": "supports:direct",
-          "locator": "Key events, 05/05/2026: 'Approval in committee of the text agreed at early 2nd reading interinstitutional negotiations', PE787.673; Technical information: 'Stage reached in procedure'"
+          "locator": "Key events, 05/05/2026: 'Approval in committee of the text agreed at early 2nd reading interinstitutional negotiations', PE787.673; Technical information: 'Stage reached in procedure'; Key events, 15/12/2026: 'Decision by Parliament, 2nd reading', T10-0414/2026; 16/12/2026: 'Final act signed'"
         },
         {
           "source_id": "src-eurlex-psd3-proposal",
@@ -3903,7 +3904,7 @@
         "src-eurlex-psd3-proposal",
         "src-oeil-2023-0209"
       ],
-      "last_verified": "2026-10-27",
+      "last_verified": "2026-12-25",
       "legal_basis": null,
       "scope_decision": {
         "disposition": "watched",
@@ -3948,13 +3949,13 @@
       "scope_class": "scope:referenced",
       "brief_part": null,
       "legislative_status": "status:political-agreement",
-      "status_as_of": "2026-10-27",
-      "status_note": "NOT LAW. A Commission proposal of 28 June 2023 (COM(2023) 367), procedure 2023/0210(COD). The Legislative Observatory records Parliament's first-reading position of 23 April 2024 (T9-0298/2024), the committee decision to enter interinstitutional negotiations announced on 13 November 2024, and, on 5 May 2026, the 'approval in committee of the text agreed at early 2nd reading interinstitutional negotiations' (PE787.675). Stage reached: 'Awaiting Council's 1st reading position'; indicative plenary date 14 December 2026 (a forecast, not an event). Council documents were not read. Read on 25 Oct 2026 and re-read on 27 Oct 2026.",
+      "status_as_of": "2026-12-25",
+      "status_note": "SIGNED, NOT YET PUBLISHED, and so not in force. Read on 25 Dec 2026 on Parliament's procedure file: the Council's position was published on 5 November 2026 (08543/1/2026), Parliament decided at second reading on 15 December 2026 (T10-0415/2026) and the final act was signed on 16 December 2026. Stage reached: 'Procedure completed, awaiting publication in Official Journal'. No act was found in the Publications Office's metadata that day, so the text has not been read, it has no number here, and this record stays a proposal with the status of the agreed text until it is published. Earlier, as on 27 Oct 2026: NOT LAW. A Commission proposal of 28 June 2023 (COM(2023) 367), procedure 2023/0210(COD). The Legislative Observatory records Parliament's first-reading position of 23 April 2024 (T9-0298/2024), the committee decision to enter interinstitutional negotiations announced on 13 November 2024, and, on 5 May 2026, the 'approval in committee of the text agreed at early 2nd reading interinstitutional negotiations' (PE787.675). Stage reached: 'Awaiting Council's 1st reading position'; indicative plenary date 14 December 2026 (a forecast, not an event). Council documents were not read. Read on 25 Oct 2026 and re-read on 27 Oct 2026.",
       "status_basis": [
         {
           "source_id": "src-oeil-2023-0210",
           "supports": "supports:direct",
-          "locator": "Key events, 05/05/2026: 'Approval in committee of the text agreed at early 2nd reading interinstitutional negotiations', PE787.675; Technical information: 'Stage reached in procedure'"
+          "locator": "Key events, 05/05/2026: 'Approval in committee of the text agreed at early 2nd reading interinstitutional negotiations', PE787.675; Technical information: 'Stage reached in procedure'; Key events, 15/12/2026: 'Decision by Parliament, 2nd reading', T10-0415/2026; 16/12/2026: 'Final act signed'"
         },
         {
           "source_id": "src-eurlex-psr-proposal",
@@ -3973,7 +3974,7 @@
         "src-eurlex-psr-proposal",
         "src-oeil-2023-0210"
       ],
-      "last_verified": "2026-10-27",
+      "last_verified": "2026-12-25",
       "legal_basis": null,
       "scope_decision": {
         "disposition": "watched",

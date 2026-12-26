@@ -220,7 +220,7 @@
     {
       "id": "clm-platform-work-transposition",
       "type": "claim-type:law",
-      "statement": "Member States must transpose the Platform Work Directive, Directive (EU) 2024/2831, by 2 December 2026.",
+      "statement": "Member States had to transpose the Platform Work Directive, Directive (EU) 2024/2831, by 2 December 2026.",
       "instruments": [],
       "provisions": [],
       "institutions": [],
@@ -235,8 +235,8 @@
       "legal_basis": [],
       "brief_part": "part-1",
       "published": "2024-11-11",
-      "last_verified": "2026-09-27",
-      "verification_note": "Registered on 27 Sep 2026 for a row of the 'also in the rulebook' box in Part I and read that day in the Official Journal text (Publications Office's Cellar). The instrument is not modelled in data/instruments.json."
+      "last_verified": "2026-12-25",
+      "verification_note": "Registered on 27 Sep 2026 for a row of the 'also in the rulebook' box in Part I and read that day in the Official Journal text (Publications Office's Cellar). The instrument is not modelled in data/instruments.json. 25 Dec 2026 (docs/ROADMAP-v2.md §8, 'The audit of 25 Dec 2026, second part'): 'must' became 'had to', the date having passed; Art. 29(1) re-read that day in the Official Journal text (CELEX 32024L2831, SHA-256 5f8f31b0…). Which Member States have transposed it is not established here."
     },
     {
       "id": "clm-ehds-dates",
@@ -291,8 +291,8 @@
       "legal_basis": [],
       "brief_part": "part-1",
       "published": "2024-04-30",
-      "last_verified": "2026-10-27",
-      "verification_note": "Registered on 27 Sep 2026 for a row of the 'also in the rulebook' box in Part I and read that day in the Official Journal text (Publications Office's Cellar). The implementing acts are Commission Implementing Regulations (EU) 2024/2977, 2024/2979, 2024/2980, 2024/2981 (adopted under Art. 5c(6)) and 2024/2982, all of 28 November 2024; the Publications Office's metadata records each entering into force on 24 December 2024. The 24 December 2026 date is the site's arithmetic on those two texts. 14 Oct 2026: re-read Art. 5a(1) on EUR-Lex and the entry-into-force clauses of Implementing Regulations (EU) 2024/2977 (under Art. 5a(23)) and 2024/2981 (under Art. 5c(6)) in the Official Journal: both published 4 December 2024, in force on the twentieth day, 24 December 2024. The 24-month arithmetic stands. No EU-level penalty for missing this date is stated in the provision, and none is claimed. 27 Oct 2026: re-read for item 2.2 in the Official Journal texts retrieved from the Publications Office's Cellar by CELEX (32024R1183, 32024R2977, 32024R2981), with the Publications Office's SPARQL metadata (each implementing regulation in force, entry into force 2024-12-24); unchanged."
+      "last_verified": "2026-12-25",
+      "verification_note": "25 Dec 2026 (docs/ROADMAP-v2.md §8, 'The audit of 25 Dec 2026, second part'): the deadline has passed. The statement is of the duty and its date, and is unchanged; Art. 5a(1) and the two implementing regulations were re-read that day in the Official Journal texts (the same SHA-256 as on 5 Dec 2026). Whether each Member State provides a wallet is not established here. Earlier: Registered on 27 Sep 2026 for a row of the 'also in the rulebook' box in Part I and read that day in the Official Journal text (Publications Office's Cellar). The implementing acts are Commission Implementing Regulations (EU) 2024/2977, 2024/2979, 2024/2980, 2024/2981 (adopted under Art. 5c(6)) and 2024/2982, all of 28 November 2024; the Publications Office's metadata records each entering into force on 24 December 2024. The 24 December 2026 date is the site's arithmetic on those two texts. 14 Oct 2026: re-read Art. 5a(1) on EUR-Lex and the entry-into-force clauses of Implementing Regulations (EU) 2024/2977 (under Art. 5a(23)) and 2024/2981 (under Art. 5c(6)) in the Official Journal: both published 4 December 2024, in force on the twentieth day, 24 December 2024. The 24-month arithmetic stands. No EU-level penalty for missing this date is stated in the provision, and none is claimed. 27 Oct 2026: re-read for item 2.2 in the Official Journal texts retrieved from the Publications Office's Cellar by CELEX (32024R1183, 32024R2977, 32024R2981), with the Publications Office's SPARQL metadata (each implementing regulation in force, entry into force 2024-12-24); unchanged."
     },
     {
       "id": "clm-eidas2-private-acceptance",
@@ -2203,7 +2203,7 @@
     {
       "id": "clm-x-action-plan",
       "type": "claim-type:fact",
-      "statement": "On 16 July 2026 the Commission accepted X's action plan for its ad repository and researchers' access to data, giving X six months to implement it and then submit an independent audit; the Commission presents the plan as following its December 2025 infringement decision and fine, and records no withdrawal of either.",
+      "statement": "On 15 July 2026 the Commission accepted X's action plan for its ad repository and researchers' access to data, giving X six months to implement it and then submit an independent audit; the Commission presents the plan as following its December 2025 infringement decision and fine, and records no withdrawal of either.",
       "instruments": [
         "dsa"
       ],
@@ -2222,13 +2222,18 @@
           "source_id": "src-ec-x-action-plan-2026",
           "supports": "supports:direct",
           "locator": "\"The European Commission has accepted X's action plan\"; \"Following the Commission's decision that X is in breach of the DSA and a fine in December 2025, X committed to …\"; \"X has six months to implement the measures set out in its action plan and it must then issue, and submit to the Commission, an audit of the measures.\""
+        },
+        {
+          "source_id": "src-ec-dsa-supervision-table-2026",
+          "supports": "supports:partial",
+          "locator": "The line for X: \"15.07.2026: Commission accepts X's action plan\""
         }
       ],
       "legal_basis": [],
       "brief_part": "part-3",
-      "published": "2026-07-16",
-      "last_verified": "2026-10-14",
-      "verification_note": "Registered 14 Oct 2026 and read that day. The Board for Digital Services had found the plan insufficient overall (opinion of 15 June 2026); the Commission accepted it with clarifications. 'Records no withdrawal' describes the Commission's text, which says nothing of withdrawing the decision; X's three actions for annulment are recorded on enf-x-ec-2025. Whether X has implemented the plan is not established."
+      "published": "2026-07-15",
+      "last_verified": "2026-12-25",
+      "verification_note": "25 Dec 2026 (docs/ROADMAP-v2.md §8, 'The audit of 25 Dec 2026, second part'): the date was 16 July 2026, that of the press release, which says that the Commission 'has accepted' the plan and not when. The Commission's supervision table and its detailed announcement of the measures (digital-strategy.ec.europa.eu, published 15 July 2026) both give 15 July. The rest of the statement was re-read that day in the press release and holds. Registered 14 Oct 2026 and read that day. The Board for Digital Services had found the plan insufficient overall (opinion of 15 June 2026); the Commission accepted it with clarifications. 'Records no withdrawal' describes the Commission's text, which says nothing of withdrawing the decision; X's three actions for annulment are recorded on enf-x-ec-2025. Whether X has implemented the plan is not established."
     },
     {
       "id": "clm-temu-fine",
@@ -2266,6 +2271,40 @@
       "published": "2026-05-28",
       "last_verified": "2026-09-27",
       "verification_note": "CORRECTED 27 Sep 2026 against the Commission's press release IP/26/1178, read in full: the breach found is of the risk-ASSESSMENT obligation only; the release says nothing of mitigation, and the action plan it requires is to 'remedy the breach of its risk-assessment obligations'. The earlier 'assess and mitigate' was carried over from AliExpress's decision, which found both. Prose corrected in all four languages. The amount and ground are directly sourced. The characterisation as the LARGEST DSA fine to date is not in the Commission text, rests on commentary, and is in any case superseded: AliExpress was fined EUR 550 million on 20 July 2026 (clm-aliexpress-fine). Locators added 27 Sep 2026: each source was re-read that day and the locator quotes the sentence that carries the claim."
+    },
+    {
+      "id": "clm-temu-action-plan",
+      "type": "claim-type:fact",
+      "statement": "On 26 October 2026 the Commission accepted Temu's action plan to remedy its breach of the DSA's risk-assessment obligation, giving Temu four months to implement it and then submit an independent audit.",
+      "instruments": [
+        "dsa"
+      ],
+      "provisions": [
+        "dsa:art-34"
+      ],
+      "institutions": [
+        "ec"
+      ],
+      "enforcement": [
+        "enf-temu-ec-2026"
+      ],
+      "sources": [
+        {
+          "source_id": "src-ec-temu-action-plan-2026",
+          "supports": "supports:direct",
+          "locator": "\"The European Commission has accepted Temu’s action plan\"; Next steps: \"Temu now has four months to implement its action plan\"; \"Temu will submit the audit report to the Commission within four months after implementing the measures\""
+        },
+        {
+          "source_id": "src-ec-dsa-supervision-table-2026",
+          "supports": "supports:partial",
+          "locator": "The line for Temu: \"26.10.2026: Commission accepts Temu’s action plan\""
+        }
+      ],
+      "legal_basis": [],
+      "brief_part": "part-3",
+      "published": "2026-10-26",
+      "last_verified": "2026-12-25",
+      "verification_note": "Added 25 Dec 2026 (docs/ROADMAP-v2.md §8, 'The audit of 25 Dec 2026, second part') and read that day. The Board for Digital Services found the plan 'partially adequate' and not detailed enough to assess fully (opinion of 24 September 2026); the Commission accepted it with clarifications. The acceptance follows the infringement decision and the fine; the Commission's text says nothing of withdrawing either. Whether the plan has been carried out is not established."
     },
     {
       "id": "clm-commission-prefers-compliance",
@@ -5643,6 +5682,41 @@
       "published": "2026-07-20",
       "last_verified": "2026-09-27",
       "verification_note": "The amount, date and ground are directly sourced from the Commission's press release. The 'largest to date' characterisation and the 20 October 2026 action-plan deadline rest on secondary legal commentary (Lewis Silkin, Il Sole 24 Ore, JURIST), not on the Commission text, which contains no ranking language. Locators added 27 Sep 2026: each source was re-read that day and the locator quotes the sentence that carries the claim. The release does not say \"the largest DSA fine to date\": that comparison is the site's, against the other DSA fines in enforcement.json (X EUR 120m, Temu EUR 200m). 21 Oct 2026 (audit item 5): 'the largest DSA fine to date' now carries a ranking block, which tools/evidence-audit.mjs recomputes from the DSA enforcement records on every run (EUR 550 million against X's EUR 120 million and Temu's EUR 200 million); no later DSA fine appears in the Commission's press corner as at 21 Oct 2026. 25 Dec 2026: the statement ended '— the largest DSA fine to date' until that day. It stopped being true on 17 December 2026, when the Commission fined TikTok EUR 1.91 billion (clm-tiktok-dsa-fine); the words and the ranking block moved to that claim. Only the ranking was re-read that day, so last_verified is unchanged."
+    },
+    {
+      "id": "clm-aliexpress-action-plan",
+      "type": "claim-type:fact",
+      "statement": "On 16 December 2026 the Commission accepted AliExpress's action plan to remedy its breaches of the DSA's risk-assessment and mitigation obligations, giving AliExpress until 4 September 2027 to implement it and then submit an independent audit.",
+      "instruments": [
+        "dsa"
+      ],
+      "provisions": [
+        "dsa:art-34",
+        "dsa:art-35"
+      ],
+      "institutions": [
+        "ec"
+      ],
+      "enforcement": [
+        "enf-aliexpress-ec-2026"
+      ],
+      "sources": [
+        {
+          "source_id": "src-ec-aliexpress-action-plan-2026",
+          "supports": "supports:direct",
+          "locator": "\"The European Commission has accepted AliExpress’ action plan\"; Next steps: \"AliExpress has now until 4 September 2027 to implement its action plan\"; \"AliExpress will submit the audit report to the Commission within six months after implementing the measures\""
+        },
+        {
+          "source_id": "src-ec-dsa-supervision-table-2026",
+          "supports": "supports:partial",
+          "locator": "The line for AliExpress: \"16.12.2026: Commission accepts AliExpress action plan\""
+        }
+      ],
+      "legal_basis": [],
+      "brief_part": "part-3",
+      "published": "2026-12-16",
+      "last_verified": "2026-12-25",
+      "verification_note": "Added 25 Dec 2026 (docs/ROADMAP-v2.md §8, 'The audit of 25 Dec 2026, second part') and read that day. The Board for Digital Services found the plan 'partially adequate', with room for improvement (opinion of 19 November 2026); the Commission accepted it with clarifications. The acceptance follows the infringement decision and the fine; the Commission's text says nothing of withdrawing either. Whether the plan has been carried out is not established."
     },
     {
       "id": "clm-tiktok-dsa-fine",

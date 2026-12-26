@@ -306,6 +306,20 @@
       "note": "Title and number confirmed by fetch."
     },
     {
+      "id": "src-eurlex-dir-2026-2824",
+      "tier": "tier:1",
+      "type": "source-type:regulation",
+      "publisher": "eu",
+      "publisher_name": "EUR-Lex",
+      "title": "Directive (EU) 2026/2824 of 16 December 2026 amending Directives 2014/65/EU and (EU) 2022/2557 as regards the extension of certain mitigating measures available for small and medium-sized enterprises to small mid-cap enterprises with a view to simplification",
+      "url": "http://publications.europa.eu/resource/celex/32026L2824",
+      "url_status": "url:live",
+      "published": "2026-12-22",
+      "accessed": "2026-12-25",
+      "language": "en",
+      "note": "OJ L, 2026/2824, 22.12.2026. Read 25 Dec 2026 in the Official Journal text retrieved from the Publications Office's Cellar by CELEX (32026L2824, SHA-256 f0ba8329…): Art. 2 (the amendments to Directive (EU) 2022/2557), Art. 4 (transposition), Art. 5 (entry into force). Art. 1, on Directive 2014/65/EU, is outside this dataset. Entry into force 2027-01-11 in the Publications Office's metadata."
+    },
+    {
       "id": "src-ec-cer-referral-2026",
       "tier": "tier:2",
       "type": "source-type:press-release",
@@ -3064,6 +3078,48 @@
       "note": "Read 14 Oct 2026 (publication 16 July 2026, last update 17 July 2026). 'Following the Commission's decision that X is in breach of the DSA and a fine in December 2025', X committed to improve its ad repository and researchers' access to public data; an independent external audit will assess the changes. The Board for Digital Services, in its opinion of 15 June, found the overall plan insufficient; the Commission accepted it and clarified several points. X has six months to implement the measures and must then submit an audit. The acceptance follows the infringement decision and does not withdraw it."
     },
     {
+      "id": "src-ec-dsa-supervision-table-2026",
+      "tier": "tier:2",
+      "type": "source-type:guidance",
+      "publisher": "ec",
+      "publisher_name": "European Commission",
+      "title": "Supervision of the designated very large online platforms and search engines under DSA",
+      "url": "https://digital-strategy.ec.europa.eu/en/policies/list-designated-vlops-and-vloses",
+      "url_status": "url:live",
+      "published": null,
+      "accessed": "2026-12-25",
+      "language": "en",
+      "note": "The Commission's own table of its DSA actions, one dated line each. Read 25 Dec 2026 (SHA-256 of the page 47472b95…): '15.07.2026: Commission accepts X's action plan'; '26.10.2026: Commission accepts Temu’s action plan'; '16.12.2026: Commission accepts AliExpress action plan'. A living page. Cited for those three dates; its other lines were not checked against the records here."
+    },
+    {
+      "id": "src-ec-temu-action-plan-2026",
+      "tier": "tier:2",
+      "type": "source-type:press-release",
+      "publisher": "ec",
+      "publisher_name": "European Commission",
+      "title": "Commission accepts Temu's corrective measures to terminate breach of the Digital Services Act",
+      "url": "https://digital-strategy.ec.europa.eu/en/news/commission-accepts-temus-corrective-measures-terminate-breach-digital-services-act",
+      "url_status": "url:live",
+      "published": "2026-10-26",
+      "accessed": "2026-12-25",
+      "language": "en",
+      "note": "Read 25 Dec 2026 with the press release of the same day, 'Commission accepts Temu's action plan to remedy the breach of the Digital Services Act' (digital-strategy.ec.europa.eu). The plan was submitted in August; five measures on the risk assessment; the Board for Digital Services, in its opinion of 24 September, found the changes 'partially adequate'. 'Temu now has four months to implement its action plan. Temu must conduct an interim risk assessment that covers a six-month period, until 30 November 2026.' An independent audit report is due 'within four months after implementing the measures'. The acceptance follows the decision and fine of May 2026 and does not withdraw them."
+    },
+    {
+      "id": "src-ec-aliexpress-action-plan-2026",
+      "tier": "tier:2",
+      "type": "source-type:press-release",
+      "publisher": "ec",
+      "publisher_name": "European Commission",
+      "title": "AliExpress outlines corrective measures to terminate breaches of the Digital Services Act",
+      "url": "https://digital-strategy.ec.europa.eu/en/news/aliexpress-outlines-corrective-measures-terminate-breaches-digital-services-act",
+      "url_status": "url:live",
+      "published": "2026-12-16",
+      "accessed": "2026-12-25",
+      "language": "en",
+      "note": "Read 25 Dec 2026. 'The European Commission has accepted AliExpress’ action plan to remedy its infringements of the Digital Services Act (DSA).' The plan was submitted in October; the Board for Digital Services, in its opinion of 19 November, found the changes 'partially adequate', with room for improvement during implementation. 'AliExpress has now until 4 September 2027 to implement its action plan.' An audit report is due 'within six months after implementing the measures'. The acceptance follows the decision and fine of July 2026 and does not withdraw them."
+    },
+    {
       "id": "src-ec-google-dma-specification-2026",
       "tier": "tier:2",
       "type": "source-type:press-release",
@@ -3255,9 +3311,9 @@
       "url": "https://oeil.secure.europarl.europa.eu/oeil/en/procedure-file?reference=2023/0209(COD)",
       "url_status": "url:live",
       "published": null,
-      "accessed": "2026-10-27",
+      "accessed": "2026-12-25",
       "language": "en",
-      "note": "Read on 25 and 27 Oct 2026. Key events: proposal 28/06/2023; Parliament first reading 23/04/2024 (T9-0297/2024); decision to enter interinstitutional negotiations announced 13/11/2024; approval in committee of the text agreed at early second-reading negotiations 05/05/2026 (PE787.673). Stage reached: 'Awaiting Council's 1st reading position'. A living page: what it says changes as the procedure moves."
+      "note": "Re-read on 25 Dec 2026. Key events since: Council position published 05/11/2026 (08535/1/2026); committee recommendation for second reading 03/12/2026 (A10-0323/2026); decision by Parliament, 2nd reading, 15/12/2026 (T10-0414/2026); final act signed 16/12/2026. Stage reached: 'Awaiting Council decision, 2nd reading', which its own last key event has overtaken. Earlier: read on 25 and 27 Oct 2026. Key events: proposal 28/06/2023; Parliament first reading 23/04/2024 (T9-0297/2024); decision to enter interinstitutional negotiations announced 13/11/2024; approval in committee of the text agreed at early second-reading negotiations 05/05/2026 (PE787.673). Stage reached: 'Awaiting Council's 1st reading position'. A living page: what it says changes as the procedure moves."
     },
     {
       "id": "src-oeil-2023-0210",
@@ -3269,9 +3325,9 @@
       "url": "https://oeil.secure.europarl.europa.eu/oeil/en/procedure-file?reference=2023/0210(COD)",
       "url_status": "url:live",
       "published": null,
-      "accessed": "2026-10-27",
+      "accessed": "2026-12-25",
       "language": "en",
-      "note": "Read on 25 and 27 Oct 2026. Key events: proposal 28/06/2023; Parliament first reading 23/04/2024 (T9-0298/2024); decision to enter interinstitutional negotiations announced 13/11/2024; approval in committee of the text agreed at early second-reading negotiations 05/05/2026 (PE787.675). Stage reached: 'Awaiting Council's 1st reading position'. A living page."
+      "note": "Re-read on 25 Dec 2026. Key events since: Council position published 05/11/2026 (08543/1/2026); committee recommendation for second reading 03/12/2026 (A10-0322/2026); decision by Parliament, 2nd reading, 15/12/2026 (T10-0415/2026); final act signed 16/12/2026. Stage reached: 'Procedure completed, awaiting publication in Official Journal'. Earlier: read on 25 and 27 Oct 2026. Key events: proposal 28/06/2023; Parliament first reading 23/04/2024 (T9-0298/2024); decision to enter interinstitutional negotiations announced 13/11/2024; approval in committee of the text agreed at early second-reading negotiations 05/05/2026 (PE787.675). Stage reached: 'Awaiting Council's 1st reading position'. A living page."
     },
     {
       "id": "src-eurlex-eecc",

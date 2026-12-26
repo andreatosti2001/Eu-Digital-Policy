@@ -894,7 +894,7 @@ test('SR6 · a host enters the register by decision only with its row in §8: ED
 test('SR4 · the CELEX-class map is the corpus: every record with a CELEX in its address has the type its class gives, and every class is used', () => {
   const db = JSON.parse(readFileSync(join(ROOT, 'data', 'sources.json'), 'utf8'));
   const withCelex = db.sources.filter((r) => r.url != null && celexOfUrl(r.url) !== null);
-  assert.equal(withCelex.length, 61, 'the records that carry a CELEX in their address');
+  assert.equal(withCelex.length, 62, 'the records that carry a CELEX in their address');
   const wrong = [];
   const used = new Set();
   for (const r of withCelex) {
@@ -1802,7 +1802,7 @@ const GONE_2026_12_25 = Object.freeze([
   /aims to conclude the AWS and Azure|preliminary position in favour on 25 June|posizione preliminare favorevole|position préliminaire en ce sens|posición preliminar favorable/i,
 ]);
 const plainText = (h) => h.replace(/<(script|style)\b[\s\S]*?<\/\1>/g, ' ').replace(/<[^>]+>/g, ' ')
-  .replace(/&ugrave;/g, 'ù').replace(/&eacute;/g, 'é').replace(/&oacute;/g, 'ó').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ');
+  .replace(/&ugrave;/g, 'ù').replace(/&eacute;/g, 'é').replace(/&oacute;/g, 'ó').replace(/&iacute;/g, 'í').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ');
 
 test('Z1 · 25 Dec 2026: no edition calls AliExpress\'s fine the largest or says the AWS and Azure designation is awaited', () => {
   for (const f of ['index.html', 'it/index.html', 'fr/index.html', 'es/index.html']) {
@@ -1816,6 +1816,41 @@ test('Z1 · 25 Dec 2026: no edition calls AliExpress\'s fine the largest or says
   const rule = readData('applicability.json').rules.find((r) => r.id === 'ap-dma-04');
   assert.match(rule.rationale, /8 December 2026 the Commission designated/);
   assert.doesNotMatch(JSON.stringify([rule.rationale, rule.depends_on]), /pending|preliminary view/);
+});
+
+/* Sentences time overtook, corrected in the second part of the same audit: one pattern per statement, each caught in the four languages. */
+const GONE_2026_12_25_B = Object.freeze([
+  /plan was due by|azione era dovuto entro|action était attendu|acción debía presentarse/i,
+  /(accepted|accettato il|accepté le|aceptado el) 16 (Jul|lug|juil)/i,
+  /must transpose it by December|devono recepirla entro|doivent la transposer|deben transponerla/i,
+  /must offer EU Digital Identity|devono offrire i portafogli|doivent proposer des portefeuilles|deben ofrecer carteras/i,
+]);
+
+test('Z2 · 25 Dec 2026: the action plans, the two passed deadlines, the payment acts and the CER amendment, as read', () => {
+  for (const f of ['index.html', 'it/index.html', 'fr/index.html', 'es/index.html']) {
+    const t = plainText(readFileSync(join(ROOT, f), 'utf8'));
+    for (const re of GONE_2026_12_25_B) assert.doesNotMatch(t, re, f);
+  }
+  for (const [i, old] of [[0, 'Action plan was due by 28 August 2026'], [0, "Il piano d'azione era dovuto entro il 20 ottobre 2026"], [0, "Le plan d'action était attendu au plus tard le 28 août 2026"], [0, 'El plan de acción debía presentarse a más tardar el 20 de octubre de 2026'],
+    [1, 'Action plan accepted 16 Jul 2026'], [1, "Piano d'azione accettato il 16 lug 2026"], [1, "Plan d'action accepté le 16 juil. 2026"], [1, 'Plan de acción aceptado el 16 jul 2026'],
+    [2, 'Member States must transpose it by December 2026'], [2, 'gli Stati membri devono recepirla entro dicembre 2026'], [2, 'doivent la transposer'], [2, 'deben transponerla'],
+    [3, 'Member States must offer EU Digital Identity Wallets'], [3, 'devono offrire i portafogli europei'], [3, 'doivent proposer des portefeuilles'], [3, 'deben ofrecer carteras europeas']]) assert.match(old, GONE_2026_12_25_B[i]);
+  const claims = new Map(readData('claims.json').claims.map((c) => [c.id, c]));
+  const enf = new Map(readData('enforcement.json').enforcement.map((r) => [r.id, r]));
+  for (const [c, date, e] of [['clm-x-action-plan', '2026-07-15', 'enf-x-ec-2025'], ['clm-temu-action-plan', '2026-10-26', 'enf-temu-ec-2026'], ['clm-aliexpress-action-plan', '2026-12-16', 'enf-aliexpress-ec-2026']]) {
+    assert.equal(claims.get(c).published, date, c);
+    assert.deepEqual(claims.get(c).enforcement, [e]);
+    assert.ok(enf.get(e).claims.includes(c));
+    assert.equal(enf.get(e).remedy_status, 'remedy:ordered', `${e}: a plan accepted is not a remedy implemented`);
+  }
+  assert.equal(readData('timeline.json').events.find((e) => e.id === 'tl-eidas2-2026-12-24-compliance-deadline').status, 'occurred');
+  const inst = new Map(readData('instruments.json').instruments.map((i) => [i.id, i]));
+  for (const id of ['psd3', 'psr']) {
+    assert.equal(inst.get(id).legislative_status, 'status:political-agreement', `${id}: no legal text can be cited yet (M-07)`);
+    assert.match(inst.get(id).status_note, /^SIGNED, NOT YET PUBLISHED, and so not in force/);
+  }
+  assert.match(inst.get('cer').status_note, /AMENDED by Directive \(EU\) 2026\/2824/);
+  assert.ok(inst.get('cer').sources.includes('src-eurlex-dir-2026-2824'));
 });
 
 /* ---------------------------------------------- audit of 21 Oct 2026 */
